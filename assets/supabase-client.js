@@ -219,6 +219,14 @@ async function uploadImage(bucket, pathBase, file, maxSide) {
 
 // ── Məhsul kartı HTML-i yarat
 const NEW_BADGE_DAYS = 7;
+// Ürək və boş avatar SVG-dir: emoji hər telefonda fərqli görünür
+const HEART = '<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+const NO_AVATAR = '<span class="no-avatar"></span>';
+function setHeart(btn, on) {
+  btn.classList.toggle('on', on);
+  btn.setAttribute('aria-pressed', String(on));
+}
+
 function createProductCard(product) {
   const img = product.images && product.images.length > 0 ? getProductImageUrl(product.images[0]) : '';
   const discount = discountPercent(product);
@@ -235,7 +243,7 @@ function createProductCard(product) {
         }
         ${isVip ? '<span class="card-badge badge-vip">👑 VIP</span>' : ''}
         ${product.is_sold ? badge('badge-sold', 'Satılıb') : discount ? badge('badge-sale', `−${discount}%`) : isNew ? badge('badge-new', 'Yeni') : ''}
-        <div class="fav-btn" role="button" tabindex="0" aria-label="Sevimlilərə əlavə et" data-product-id="${escapeHtml(product.id)}">🤍</div>
+        <div class="fav-btn" role="button" tabindex="0" aria-label="Sevimlilərə əlavə et" data-product-id="${escapeHtml(product.id)}">${HEART}</div>
       </div>
       <div class="card-body">
         <div class="card-brand" lang="en">${escapeHtml(product.brand || '')}</div>
@@ -253,7 +261,7 @@ function createProductCard(product) {
   `;
 }
 
-// ── Kartları göstər və istifadəçinin sevimlilərini ❤️ ilə işarələ
+// ── Kartları göstər və istifadəçinin sevimlilərini işarələ
 async function renderProductCards(grid, products) {
   grid.innerHTML = products.map(createProductCard).join('');
   const { data: { session } } = await db.auth.getSession();
@@ -262,7 +270,7 @@ async function renderProductCards(grid, products) {
     .eq('user_id', session.user.id).in('product_id', products.map(p => p.id));
   const favs = new Set((data || []).map(f => String(f.product_id)));
   grid.querySelectorAll('.fav-btn').forEach(btn => {
-    if (favs.has(btn.dataset.productId)) btn.textContent = '❤️';
+    if (favs.has(btn.dataset.productId)) setHeart(btn, true);
   });
 }
 
@@ -290,7 +298,7 @@ async function toggleFavorite(btn, productId) {
     const user = await getCurrentUser();
     if (!user) { goLogin(); return; }
     const state = await setFavorite(user.id, productId, !(await isFavorite(user.id, productId)));
-    if (state !== null) btn.textContent = state ? '❤️' : '🤍';
+    if (state !== null) setHeart(btn, state);
   } finally {
     delete btn.dataset.busy;
   }

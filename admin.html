@@ -2,14 +2,16 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
   <title>Admin Panel — Dolab.az</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <meta name="theme-color" content="#1a1f36"/>
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261226"/>
   <style>
     body { background:#f0f0f5; }
-    .admin-wrap { max-width:1200px; margin:0 auto; padding:28px 2rem 80px; }
+    .admin-wrap { max-width:1224px; margin:0 auto; padding:28px 2rem 80px; }
     .admin-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
     .admin-title { font-size:40px; color:var(--navy); }
     .admin-grid { display:grid; grid-template-columns:220px 1fr; gap:24px; align-items:start; }
@@ -20,7 +22,7 @@
     .admin-nav-item:last-child { border-bottom:none; }
     .admin-nav-item:hover { background:var(--cream2); color:var(--navy); }
     .admin-nav-item.active { background:var(--olive); color:white; }
-    .admin-nav-badge { margin-left:auto; background:#e74c3c; color:white; font-size:11px; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+    .admin-nav-badge { margin-left:auto; background:#c93f3f; color:white; font-size:12px; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
     .admin-nav-item.active .admin-nav-badge { background:rgba(255,255,255,0.3); }
 
     /* CONTENT */
@@ -31,27 +33,27 @@
     /* CARDS */
     .stat-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
     .stat-card { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:20px; text-align:center; }
-    .stat-card .num { font-family:'Amatic SC',cursive; font-size:40px; font-weight:700; color:var(--olive); line-height:1; }
+    .stat-card .num { font-family:inherit; font-size:29px; font-weight:700; color:var(--olive); line-height:1; }
     .stat-card .lbl { font-size:12px; color:var(--muted); margin-top:4px; }
 
     /* TABLE */
     .admin-table { background:var(--white); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
-    .admin-table-head { display:grid; padding:12px 16px; background:var(--cream2); border-bottom:1px solid var(--border); font-size:12px; color:var(--muted); font-weight:400; text-transform:uppercase; letter-spacing:0.05em; }
-    .admin-row { display:grid; padding:14px 16px; border-bottom:1px solid var(--border); align-items:center; gap:12px; font-size:13.5px; }
+    .admin-table-head { display:grid; padding:12px 16px; background:var(--cream2); border-bottom:1px solid var(--border); font-size:12px; color:var(--muted); font-weight:500; text-transform:uppercase; letter-spacing:0.05em; }
+    .admin-row { display:grid; padding:14px 16px; border-bottom:1px solid var(--border); align-items:center; gap:12px; font-size:14px; }
     .admin-row:last-child { border-bottom:none; }
     .admin-row:hover { background:var(--cream2); }
-    .badge { display:inline-flex; align-items:center; font-size:11px; padding:3px 10px; border-radius:20px; }
+    .badge { display:inline-flex; align-items:center; font-size:12px; padding:3px 10px; border-radius:20px; }
     .badge-pending { background:#fffbea; color:#856000; border:1px solid #f0e080; }
     .badge-approved { background:#d4f5e2; color:#1a7a40; }
     .badge-rejected { background:#fde8e8; color:#c0392b; }
-    .btn-approve { font-family:inherit; font-size:12px; color:white; background:#2ecc71; border:none; border-radius:6px; padding:6px 12px; cursor:pointer; }
-    .btn-reject { font-family:inherit; font-size:12px; color:white; background:#e74c3c; border:none; border-radius:6px; padding:6px 12px; cursor:pointer; }
+    .btn-approve { font-family:inherit; font-size:12px; color:white; background:#1c7d45; border:none; border-radius:6px; padding:6px 12px; cursor:pointer; }
+    .btn-reject { font-family:inherit; font-size:12px; color:white; background:#c93f3f; border:none; border-radius:6px; padding:6px 12px; cursor:pointer; }
     .btn-verify { font-family:inherit; font-size:12px; color:white; background:var(--olive); border:none; border-radius:6px; padding:6px 12px; cursor:pointer; }
-    .btn-view { font-family:inherit; font-size:12px; color:var(--olive); background:none; border:1.5px solid var(--olive); border-radius:6px; padding:5px 10px; cursor:pointer; text-decoration:none; display:inline-flex; }
+    .btn-view { font-family:inherit; font-size:12px; color:var(--olive); background:none; border:1.5px solid var(--olive); border-radius:6px; padding:5px 10px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; }
     .empty-msg { text-align:center; padding:40px; color:var(--muted); font-size:14px; }
 
     /* MESSAGE DETAIL */
-    .msg-detail { background:var(--cream2); border-radius:10px; padding:14px; margin-top:8px; font-size:13.5px; color:var(--navy); line-height:1.6; display:none; }
+    .msg-detail { background:var(--cream2); border-radius:10px; padding:14px; margin-top:8px; font-size:14px; color:var(--navy); line-height:1.6; display:none; }
     .msg-detail.open { display:block; }
 
     /* CHAT THREAD */
@@ -70,7 +72,7 @@
     .filter-btn.active { border-color:var(--olive); background:var(--olive); color:white; }
     .pending-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
     .pending-row small { font-size:12px; color:var(--muted); }
-    .pending-row strong { display:block; font-size:14px; color:var(--navy); font-weight:400; overflow-wrap:anywhere; }
+    .pending-row strong { display:block; font-size:14px; color:var(--navy); font-weight:500; overflow-wrap:anywhere; }
     .row-actions { display:flex; gap:6px; flex-wrap:wrap; }
     .admin-row > div { min-width:0; overflow-wrap:anywhere; }
     .admin-nav-badge { width:auto; min-width:20px; padding:0 5px; border-radius:10px; }
@@ -81,10 +83,17 @@
       .admin-wrap { padding:20px 12px 60px; }
       .admin-grid { gap:16px; }
       .admin-grid > * { min-width:0; }
-      .admin-table { overflow-x:auto; }
-      .admin-table-head, .admin-table .admin-row { min-width:680px; }
+      /* Telefonda hər sətir kartdır: düymələr ekrandan kənarda qalmır */
+      .admin-table-head { display:none; }
+      .admin-table .admin-row { display:flex; flex-direction:column; align-items:stretch; gap:10px; padding:16px; }
+      .admin-row > div[data-label] { display:flex; justify-content:space-between; align-items:baseline; gap:16px; }
+      .admin-row > div[data-label]::before { content:attr(data-label); flex-shrink:0; font-size:12px; color:var(--muted); }
+      .admin-row > div[data-label] > .cell { min-width:0; text-align:right; }
+      .admin-row > div:first-child { font-weight:500; font-size:15px; }
+      .admin-row .row-actions { gap:8px; }
+      .admin-row .row-actions > * { flex:1 1 40%; min-height:42px; font-size:14px; }
       .nav-right { margin-left:auto; }
-      .nav-right .btn-auth, .nav-right .btn-sell { display:inline-flex !important; padding:8px 12px; font-size:12.5px; }
+      .nav-right .btn-auth, .nav-right .btn-sell { display:inline-flex !important; padding:8px 12px; font-size:13px; }
       nav > span { display:none; }
       .admin-grid { grid-template-columns:1fr; }
       .admin-sidebar { position:static; display:flex; overflow-x:auto; border-radius:12px; }
@@ -101,7 +110,7 @@
   <a class="logo-wrap" href="index.html">
     <img src="assets/logo.png" alt="Dolab.az" width="112" height="38">
   </a>
-  <span style="font-family:'Amatic SC',cursive;font-size:22px;color:var(--navy);">Admin Panel</span>
+  <span style="font-family:inherit;font-size:17px;font-weight:600;color:var(--navy);">Admin Panel</span>
   <div class="nav-right">
     <a class="btn-auth" href="index.html">← Sayta qayıt</a>
     <button class="btn-sell" onclick="doLogout()">Çıxış</button>
@@ -146,8 +155,8 @@
             <div class="stat-card"><div class="num" id="s-pending">—</div><div class="lbl">Gözləyən</div></div>
           </div>
           <div class="admin-table">
-            <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-size:16px;color:var(--navy);font-weight:400;">⏳ Baxış gözləyir</div>
-            <div id="dashboardPending" style="padding:16px;font-size:13.5px;color:var(--muted);">Yüklənir...</div>
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-size:16px;color:var(--navy);font-weight:500;">⏳ Baxış gözləyir</div>
+            <div id="dashboardPending" style="padding:16px;font-size:14px;color:var(--muted);">Yüklənir...</div>
           </div>
         </div>
 
@@ -223,8 +232,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261225"></script>
-<script src="assets/site.js?v=20261225"></script>
+<script src="assets/supabase-client.js?v=20261226"></script>
+<script src="assets/site.js?v=20261226"></script>
 <script>
 const $ = id => document.getElementById(id);
 const filters = { profiles: 'all', vips: 'pending', blogs: 'pending', products: 'active' };
@@ -252,7 +261,7 @@ const small = html => `<div style="font-size:12px;">${html}</div>`;
 function table(columns, heads, rows) {
   const grid = `style="grid-template-columns:${columns};gap:12px;"`;
   return `<div class="admin-table-head" ${grid}>${heads.map(h => `<span>${h}</span>`).join('')}</div>` +
-    rows.map(cells => `<div class="admin-row" ${grid}>${cells.map(c => `<div>${c}</div>`).join('')}</div>`).join('');
+    rows.map(cells => `<div class="admin-row" ${grid}>${cells.map((c, i) => `<div${i && i < cells.length - 1 ? ` data-label="${heads[i]}"` : ''}><div class="cell">${c}</div></div>`).join('')}</div>`).join('');
 }
 
 // RLS icazə verməyəndə Supabase xəta yox, 0 sətir qaytarır — hər iki halı göstər
@@ -337,7 +346,7 @@ function renderProfiles() {
   $('profilesTable').innerHTML = !list.length ? muted('İstifadəçi yoxdur') : table('2fr 1.4fr 1fr 1fr 1.5fr',
     ['Ad', 'Telefon', 'Məkan', 'Status', 'Əməliyyat'],
     list.map(p => [
-      `${escapeHtml(p.full_name || 'Adsız')}${p.is_admin ? ' 🔐' : ''}<div style="font-size:11px;color:var(--muted);">${formatDate(p.created_at)}</div>`,
+      `${escapeHtml(p.full_name || 'Adsız')}${p.is_admin ? ' 🔐' : ''}<div style="font-size:12px;color:var(--muted);">${formatDate(p.created_at)}</div>`,
       small(escapeHtml(p.phone || '—')),
       small(escapeHtml(p.location || '—')),
       p.is_approved ? chip('approved', '✅ Aktiv') : chip('pending', '⏳ Gözləyir'),
@@ -378,11 +387,11 @@ function renderVips() {
       const gone = v.products?.is_active === false ? 'Elan silinib' : v.products?.is_sold ? 'Elan satılıb' : '';
       const id = jsString(v.id);
       return [
-        `${escapeHtml(v.products?.title || '—')}${gone ? `<div style="font-size:11px;color:#c0392b;">${gone}</div>` : ''}<div style="font-size:11px;color:var(--muted);">${time(v.created_at)}</div>`,
-        `${escapeHtml(v.seller?.full_name || 'Adsız')}<br><a href="tel:${escapeHtml(v.phone.replace(/[^\d+]/g, ''))}" style="font-size:13px;color:var(--olive);">📞 ${escapeHtml(v.phone)}</a>`,
+        `${escapeHtml(v.products?.title || '—')}${gone ? `<div style="font-size:12px;color:#c0392b;">${gone}</div>` : ''}<div style="font-size:12px;color:var(--muted);">${time(v.created_at)}</div>`,
+        `${escapeHtml(v.seller?.full_name || 'Adsız')}<br><a href="tel:${escapeHtml(v.phone.replace(/[^\d+]/g, ''))}" style="font-size:13px;color:var(--olive);white-space:nowrap;">📞 ${escapeHtml(v.phone)}</a>`,
         `${escapeHtml(v.days)} gün<br><span style="color:var(--olive);">${formatPrice(v.amount)}</span>`,
         v.status === 'pending' ? chip('pending', '⏳ Gözləyir') : v.status === 'rejected' ? chip('rejected', 'Rədd edilib')
-          : `${isVipActive(v) ? chip('approved', '👑 Aktiv') : chip('pending', 'Bitib')}<div style="font-size:11px;color:var(--muted);margin-top:4px;">${time(v.ends_at)}-dək</div>`,
+          : `${isVipActive(v) ? chip('approved', '👑 Aktiv') : chip('pending', 'Bitib')}<div style="font-size:12px;color:var(--muted);margin-top:4px;">${time(v.ends_at)}-dək</div>`,
         `<div class="row-actions">
           <a class="btn-view" href="product.html?id=${encodeURIComponent(v.product_id)}" target="_blank">Bax</a>
           <a class="btn-view" href="profile.html?id=${encodeURIComponent(v.seller_id)}" target="_blank">Yaz</a>
@@ -481,7 +490,7 @@ async function loadMessages() {
     return `
     <div class="chat-thread">
       <div class="chat-thread-header" role="button" tabindex="0" onclick="$('thread-${i}').classList.toggle('open')" onkeydown="if(event.key==='Enter')this.click()">
-        <div class="chat-thread-avatar">${first.sender?.avatar_url ? `<img src="${safeUrl(first.sender.avatar_url)}" alt="">` : '👤'}</div>
+        <div class="chat-thread-avatar">${first.sender?.avatar_url ? `<img src="${safeUrl(first.sender.avatar_url)}" alt="">` : NO_AVATAR}</div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:14px;color:var(--navy);">${escapeHtml(first.sender?.full_name || '?')} → ${escapeHtml(first.receiver?.full_name || '?')}</div>
           <div style="font-size:12px;color:var(--muted);">${first.products ? '📦 ' + escapeHtml(first.products.title) + ' · ' : ''}${msgs.length} mesaj</div>
@@ -489,7 +498,7 @@ async function loadMessages() {
         <div style="font-size:12px;color:var(--muted);">${formatDate(last.created_at)}</div>
       </div>
       <div class="chat-msgs" id="thread-${i}">
-        ${msgs.map(m => `<div class="chat-msg ${m.sender_id === first.sender_id ? 'sent' : 'recv'}" style="overflow-wrap:anywhere;">${escapeHtml(messagePreview(m.content))}<div style="font-size:10px;opacity:0.7;margin-top:2px;">${formatTime(m.created_at)}</div></div>`).join('')}
+        ${msgs.map(m => `<div class="chat-msg ${m.sender_id === first.sender_id ? 'sent' : 'recv'}" style="overflow-wrap:anywhere;">${escapeHtml(messagePreview(m.content))}<div style="font-size:12px;opacity:0.7;margin-top:2px;">${formatTime(m.created_at)}</div></div>`).join('')}
       </div>
     </div>`;
   }).join('');

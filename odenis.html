@@ -2,48 +2,51 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
   <title>Ödəniş — Dolab.az</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <meta name="theme-color" content="#1a1f36"/>
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261226"/>
   <style>
     .page-hero { background:var(--cream2); border-bottom:1px solid var(--border); padding:52px 2rem 40px; }
     .page-hero-inner { max-width:960px; margin:0 auto; }
     .page-title { font-size:52px; color:var(--navy); margin-bottom:10px; }
     .page-subtitle { font-size:15px; color:var(--muted); line-height:1.7; max-width:560px; }
-    .content-wrap { max-width:960px; margin:0 auto; padding:52px 2rem 80px; }
+    .content-wrap { max-width:1024px; margin:0 auto; padding:52px 2rem 80px; }
 
     .highlight-box { background:var(--olive); border-radius:20px; padding:40px; text-align:center; margin-bottom:40px; color:white; }
-    .highlight-box .big { font-family:'Amatic SC',cursive; font-size:72px; font-weight:700; line-height:1; margin-bottom:8px; }
+    .highlight-box .big { font-family:inherit; font-size:56px; font-weight:700; line-height:1; margin-bottom:8px; }
     .highlight-box p { font-size:16px; opacity:0.85; line-height:1.6; max-width:480px; margin:0 auto; }
 
     .payment-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-bottom:40px; }
     .payment-card { background:var(--white); border:1px solid var(--border); border-radius:16px; padding:24px; text-align:center; }
     .payment-icon { font-size:36px; margin-bottom:12px; }
-    .payment-title { font-size:20px; color:var(--navy); margin-bottom:8px; }
-    .payment-desc { font-size:13.5px; color:var(--muted); line-height:1.65; }
+    .payment-title { font-size:18px; font-weight:600; color:var(--navy); margin-bottom:8px; }
+    .payment-desc { font-size:14px; color:var(--muted); line-height:1.65; }
 
     .coming-section { background:var(--white); border:1px solid var(--border); border-radius:18px; padding:32px; margin-bottom:32px; }
     .coming-section h2 { font-size:32px; color:var(--navy); margin-bottom:8px; }
     .coming-section p { font-size:14px; color:var(--muted); line-height:1.7; margin-bottom:20px; }
     .coming-item { display:flex; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid var(--border); }
     .coming-item:last-child { border-bottom:none; }
-    .coming-badge { font-size:11px; padding:3px 10px; border-radius:20px; background:#fffbea; color:#856000; border:1px solid #f0e080; white-space:nowrap; }
+    .coming-badge { font-size:12px; padding:3px 10px; border-radius:20px; background:#fffbea; color:#856000; border:1px solid #f0e080; white-space:nowrap; }
     .coming-text { font-size:14px; color:var(--navy); }
     .coming-sub { font-size:12px; color:var(--muted); margin-top:2px; }
 
     @media (max-width:768px) {
       .payment-grid { grid-template-columns:1fr; gap:14px; }
+      .page-hero { padding:32px 12px 26px; }
       .page-title { font-size:38px; }
       .content-wrap { padding:28px 12px 80px; }
-      .highlight-box .big { font-size:52px; }
+      .highlight-box .big { font-size:38px; }
     }
   </style>
 </head>
 <body>
 
-<div class="topbar">🎉 Dolab.az-a xoş gəldiniz — <strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
+<div class="topbar">🎉 <span class="topbar-hi">Dolab.az-a xoş gəldiniz — </span><strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
 <nav>
   <a class="logo-wrap" href="index.html"><img src="assets/logo.png" alt="Dolab.az" width="112" height="38"></a>
   <div class="catalog-wrap">
@@ -205,8 +208,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261225"></script>
-<script src="assets/site.js?v=20261225"></script>
+<script src="assets/supabase-client.js?v=20261226"></script>
+<script src="assets/site.js?v=20261226"></script>
 <script>updateNavAuth();</script>
 </body>
 </html>

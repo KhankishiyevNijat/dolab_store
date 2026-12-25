@@ -2,11 +2,13 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover" />
   <title>Necə satmalı? — Dolab.az</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <meta name="theme-color" content="#1a1f36"/>
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261225" />
+  <link rel="stylesheet" href="assets/shared.css?v=20261226" />
   <style>
     .page-hero {
       position: relative;
@@ -35,7 +37,7 @@
     .page-hero-inner {
       position: relative;
       z-index: 2;
-      max-width: 1160px;
+      max-width: 1224px;
       margin: 0 auto;
       padding: 64px 2rem;
       width: 100%;
@@ -60,7 +62,7 @@
       border: 1px solid rgba(107,124,74,0.18);
       border-radius: 999px;
       padding: 8px 14px;
-      font-size: 12.5px;
+      font-size: 13px;
       margin-bottom: 16px;
     }
 
@@ -116,7 +118,7 @@
     }
 
     .page-wrap {
-      max-width: 1160px;
+      max-width: 1224px;
       margin: 0 auto;
       padding: 56px 2rem 80px;
     }
@@ -150,7 +152,7 @@
     }
 
     .intro-card p {
-      font-size: 14.5px;
+      font-size: 15px;
       color: var(--muted);
       line-height: 1.85;
       margin-bottom: 14px;
@@ -171,7 +173,7 @@
     }
 
     .mini-card h3 {
-      font-size: 24px;
+      font-size: 18px;
       color: var(--navy);
       margin-bottom: 8px;
     }
@@ -194,7 +196,7 @@
     }
 
     .section-head p {
-      font-size: 14.5px;
+      font-size: 15px;
       color: var(--muted);
     }
 
@@ -235,8 +237,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Amatic SC', cursive;
-      font-size: 34px;
+      font-family: inherit;
+      font-size: 24px;
       font-weight: 700;
       letter-spacing: 0.04em;
     }
@@ -246,13 +248,13 @@
     }
 
     .step-content h3 {
-      font-size: 30px;
+      font-size: 22px;
       color: var(--navy);
       margin-bottom: 10px;
     }
 
     .step-content p {
-      font-size: 14.5px;
+      font-size: 15px;
       color: var(--muted);
       line-height: 1.85;
       margin-bottom: 12px;
@@ -270,7 +272,7 @@
     }
 
     .tip-pill {
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--navy);
       background: var(--cream2);
       border: 1px solid var(--border);
@@ -317,7 +319,7 @@
     }
 
     .banner-content p {
-      font-size: 14.5px;
+      font-size: 15px;
       color: rgba(255,255,255,0.78);
       line-height: 1.85;
       margin-bottom: 16px;
@@ -330,7 +332,7 @@
       color: var(--white);
       border-radius: 999px;
       padding: 8px 14px;
-      font-size: 12.5px;
+      font-size: 13px;
     }
 
     .faq-wrap {
@@ -350,7 +352,7 @@
     }
 
     .faq-title p {
-      font-size: 14.5px;
+      font-size: 15px;
       color: var(--muted);
     }
 
@@ -424,7 +426,7 @@
     .cta-box p {
       max-width: 680px;
       margin: 0 auto 20px;
-      font-size: 14.5px;
+      font-size: 15px;
       color: var(--muted);
       line-height: 1.85;
     }
@@ -489,8 +491,8 @@
     @media (max-width: 640px) {
       .page-hero-inner,
       .page-wrap {
-        padding-left: 1rem;
-        padding-right: 1rem;
+        padding-left: 12px;
+        padding-right: 12px;
       }
 
       .hero-card,
@@ -521,7 +523,7 @@
 </head>
 <body>
 
-<div class="topbar">🎉 Dolab.az-a xoş gəldiniz — <strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
+<div class="topbar">🎉 <span class="topbar-hi">Dolab.az-a xoş gəldiniz — </span><strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
 
 <nav>
   <a class="logo-wrap" href="index.html"><img src="assets/logo.png" alt="Dolab.az" width="112" height="38"></a>
@@ -866,8 +868,8 @@
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261225"></script>
-<script src="assets/site.js?v=20261225"></script>
+<script src="assets/supabase-client.js?v=20261226"></script>
+<script src="assets/site.js?v=20261226"></script>
 <script>updateNavAuth();</script>
 </body>
 </html>

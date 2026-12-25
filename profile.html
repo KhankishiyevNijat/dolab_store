@@ -2,53 +2,55 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
   <title>Profil — Dolab.az</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <meta name="theme-color" content="#1a1f36"/>
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261226"/>
   <style>
-    .profile-header { background:var(--white); border-bottom:1px solid var(--border); padding:40px 2.5rem 32px; }
+    .profile-header { background:var(--white); border-bottom:1px solid var(--border); padding:40px 2rem 32px; }
     .profile-header-inner { max-width:1160px; margin:0 auto; display:flex; align-items:flex-start; gap:28px; flex-wrap:wrap; }
     .profile-name, .chat-bubble, .msg-thread-text { overflow-wrap:anywhere; }
     .avatar { width:96px; height:96px; border-radius:50%; overflow:hidden; border:3px solid var(--border); flex-shrink:0; background:var(--cream2); display:flex; align-items:center; justify-content:center; font-size:40px; }
     .avatar img { width:100%; height:100%; object-fit:cover; }
     .profile-info { flex:1; }
-    .profile-name { font-size:40px; color:var(--navy); margin-bottom:6px; }
-    .profile-meta { display:flex; flex-wrap:wrap; gap:16px; font-size:13.5px; color:var(--muted); margin-bottom:16px; }
+    .profile-name { font-family:inherit; font-weight:600; letter-spacing:-0.01em; font-size:29px; color:var(--navy); margin-bottom:6px; }
+    .profile-meta { display:flex; flex-wrap:wrap; gap:16px; font-size:14px; color:var(--muted); margin-bottom:16px; }
     .profile-stats { display:flex; gap:32px; flex-wrap:wrap; }
     .stat-item { text-align:center; }
-    .stat-num { font-family:'Amatic SC',cursive; font-size:30px; font-weight:700; color:var(--navy); line-height:1; }
+    .stat-num { font-family:inherit; font-size:22px; font-weight:700; color:var(--navy); line-height:1; }
     .stat-label { font-size:12px; color:var(--muted); margin-top:3px; }
     .profile-actions { display:flex; flex-direction:column; gap:10px; align-items:flex-end; margin-left:auto; }
-    .btn-follow { font-family:inherit; font-size:14px; font-weight:400; color:var(--white); background:var(--olive); border:none; border-radius:9px; padding:11px 28px; cursor:pointer; transition:background 0.18s; }
+    .btn-follow { font-family:inherit; font-size:14px; font-weight:500; color:var(--white); background:var(--olive); border:none; border-radius:9px; padding:11px 28px; cursor:pointer; transition:background 0.18s; }
     .btn-follow:hover { background:var(--olive-dark); }
-    .btn-msg { font-family:inherit; font-size:14px; font-weight:300; color:var(--navy); background:transparent; border:1.5px solid var(--border); border-radius:9px; padding:10px 28px; cursor:pointer; transition:border-color 0.18s; }
+    .btn-msg { font-family:inherit; font-size:14px; font-weight:400; color:var(--navy); background:transparent; border:1.5px solid var(--border); border-radius:9px; padding:10px 28px; cursor:pointer; transition:border-color 0.18s; }
     .btn-msg:hover { border-color:var(--navy); }
-    .btn-logout { font-family:inherit; font-size:13px; font-weight:300; color:#d94f4f; background:transparent; border:1.5px solid rgba(217,79,79,0.3); border-radius:9px; padding:8px 20px; cursor:pointer; }
+    .btn-logout { font-family:inherit; font-size:13px; font-weight:400; color:#c93f3f; background:transparent; border:1.5px solid rgba(217,79,79,0.3); border-radius:9px; padding:8px 20px; cursor:pointer; }
     .btn-logout:hover { background:#fff0f0; }
     .pending-badge { background:#fffbea; border:1px solid #f0e080; border-radius:8px; padding:8px 14px; font-size:13px; color:#856000; }
 
-    .profile-tabs { background:var(--white); border-bottom:1px solid var(--border); padding:0 2.5rem; display:flex; overflow-x:auto; }
-    .tab { font-family:inherit; font-size:14px; font-weight:300; color:var(--muted); padding:14px 22px; cursor:pointer; border-bottom:2px solid transparent; transition:all 0.18s; white-space:nowrap; background:none; border-left:none; border-right:none; border-top:none; }
+    .profile-tabs { background:var(--white); border-bottom:1px solid var(--border); padding:0 max(2rem, calc((100% - 1160px) / 2)); display:flex; overflow-x:auto; }
+    .tab { font-family:inherit; font-size:14px; font-weight:400; color:var(--muted); padding:14px 22px; cursor:pointer; border-bottom:2px solid transparent; transition:all 0.18s; white-space:nowrap; background:none; border-left:none; border-right:none; border-top:none; }
     .tab:hover { color:var(--navy); }
-    .tab.active { color:var(--navy); font-weight:400; border-bottom-color:var(--olive); }
-    .profile-content { max-width:1160px; margin:0 auto; padding:36px 2rem 64px; }
+    .tab.active { color:var(--navy); font-weight:500; border-bottom-color:var(--olive); }
+    .profile-content { max-width:1224px; margin:0 auto; padding:36px 2rem 64px; }
     .tab-content { display:none; }
     .tab-content.active { display:block; }
     .sold-overlay { position:absolute; inset:0; background:rgba(250,248,245,0.8); display:flex; align-items:center; justify-content:center; }
     .sold-tag { background:var(--navy); color:white; font-size:12px; padding:5px 14px; border-radius:20px; }
     .empty-state { grid-column:1/-1; text-align:center; padding:48px; color:var(--muted); }
-    .empty-state h3 { font-size:26px; color:var(--navy); margin-bottom:8px; }
+    .empty-state h3 { font-size:20px; color:var(--navy); margin-bottom:8px; }
 
     /* Edit profile form */
     .edit-card { background:var(--white); border:1px solid var(--border); border-radius:16px; padding:28px 32px; max-width:560px; }
-    .edit-card h3 { font-size:26px; color:var(--navy); margin-bottom:20px; }
+    .edit-card h3 { font-size:20px; color:var(--navy); margin-bottom:20px; }
     .form-group { margin-bottom:18px; }
-    .form-label { display:block; font-size:13px; font-weight:400; color:var(--navy); margin-bottom:7px; }
-    .form-input { width:100%; font-family:inherit; font-size:14px; font-weight:300; color:var(--navy); background:var(--cream2); border:1.5px solid var(--border); border-radius:9px; padding:12px 14px; outline:none; transition:border-color 0.18s; }
+    .form-label { display:block; font-size:13px; font-weight:500; color:var(--navy); margin-bottom:7px; }
+    .form-input { width:100%; font-family:inherit; font-size:14px; font-weight:400; color:var(--navy); background:var(--cream2); border:1.5px solid var(--border); border-radius:9px; padding:12px 14px; outline:none; transition:border-color 0.18s; }
     .form-input:focus { border-color:var(--olive); background:var(--white); }
-    .btn-save { font-family:inherit; font-size:15px; font-weight:400; color:var(--white); background:var(--olive); border:none; border-radius:10px; padding:13px 32px; cursor:pointer; transition:background 0.18s; }
+    .btn-save { font-family:inherit; font-size:15px; font-weight:500; color:var(--white); background:var(--olive); border:none; border-radius:10px; padding:13px 32px; cursor:pointer; transition:background 0.18s; }
     .btn-save:hover { background:var(--olive-dark); }
 
     /* MESSAGES */
@@ -57,65 +59,65 @@
     .msg-thread-header { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
     .msg-thread-avatar { width:42px; height:42px; border-radius:50%; background:var(--cream2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; overflow:hidden; }
     .msg-thread-avatar img { width:100%; height:100%; object-fit:cover; }
-    .msg-thread-name { font-size:15px; font-weight:400; color:var(--navy); }
+    .msg-thread-name { font-size:15px; font-weight:500; color:var(--navy); }
     .msg-thread-product { font-size:12px; color:var(--olive); }
-    .msg-thread-time { font-size:12px; color:var(--muted); margin-left:auto; }
-    .msg-thread-text { font-size:13.5px; color:var(--muted); line-height:1.5; }
+    .msg-thread-time { white-space:nowrap; font-size:12px; color:var(--muted); margin-left:auto; }
+    .msg-thread-text { font-size:14px; color:var(--muted); line-height:1.5; }
     .msg-unread { border-left:3px solid var(--olive); }
-    .msg-unread .msg-thread-text { color:var(--navy); font-weight:400; }
-    .msg-badge { display:inline-flex; align-items:center; justify-content:center; background:#d94f4f; color:white; font-size:10px; width:18px; height:18px; border-radius:50%; margin-left:6px; }
+    .msg-unread .msg-thread-text { color:var(--navy); font-weight:500; }
+    .msg-badge { display:inline-flex; align-items:center; justify-content:center; background:#c93f3f; color:white; font-size:12px; width:18px; height:18px; border-radius:50%; margin-left:6px; }
 
     /* CHAT VIEW */
-    .chat-back { display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--olive); cursor:pointer; margin-bottom:20px; background:none; border:none; font-family:inherit; }
+    .chat-back { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--olive); cursor:pointer; margin-bottom:20px; background:none; border:none; font-family:inherit; }
     .chat-header { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:16px 20px; margin-bottom:16px; display:flex; align-items:center; gap:12px; }
     .chat-messages { display:flex; flex-direction:column; gap:10px; margin-bottom:16px; max-height:400px; overflow-y:auto; }
     .chat-bubble { width:fit-content; white-space:pre-line; max-width:75%; padding:12px 16px; border-radius:14px; font-size:14px; line-height:1.5; }
     .chat-row { display:flex; }
     .chat-row.sent { justify-content:flex-end; }
-    .chat-row .chat-bubble-time { font-size:11px; color:var(--muted); margin-top:3px; }
+    .chat-row .chat-bubble-time { font-size:12px; color:var(--muted); margin-top:3px; }
     .chat-row.sent .chat-bubble-time { text-align:right; }
     .chat-bubble.image { padding:0; background:none; }
     .chat-bubble.sent { background:var(--olive); color:white; border-bottom-right-radius:4px; }
     .chat-bubble.received { background:var(--white); border:1px solid var(--border); color:var(--navy); border-bottom-left-radius:4px; }
     .chat-input-row { display:flex; gap:10px; }
-    .chat-input { min-width:0; flex:1; font-family:inherit; font-size:14px; font-weight:300; background:var(--cream2); border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; outline:none; transition:border-color 0.18s; }
+    .chat-input { min-width:0; flex:1; font-family:inherit; font-size:14px; font-weight:400; background:var(--cream2); border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; outline:none; transition:border-color 0.18s; }
     .chat-input:focus { border-color:var(--olive); background:var(--white); }
-    .chat-send { font-family:inherit; font-size:14px; font-weight:400; color:var(--white); background:var(--olive); border:none; border-radius:10px; padding:12px 20px; cursor:pointer; }
+    .chat-send { font-family:inherit; font-size:14px; font-weight:500; color:var(--white); background:var(--olive); border:none; border-radius:10px; padding:12px 20px; cursor:pointer; }
     /* CHAT IMAGE */
     #chatImgInput { display:none; }
     .chat-img-btn { width:40px; height:40px; border:1.5px solid var(--border); border-radius:10px; background:var(--cream2); display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; transition:border-color 0.18s; }
     .chat-img-btn:hover { border-color:var(--olive); }
     .chat-img-preview { width:100%; margin-bottom:8px; display:none; }
     .chat-img-preview img { max-width:200px; max-height:200px; border-radius:10px; border:1px solid var(--border); }
-    .chat-img-preview-remove { font-size:12px; color:#d94f4f; cursor:pointer; margin-top:4px; display:block; background:none; border:none; font-family:inherit; }
+    .chat-img-preview-remove { font-size:12px; color:#c93f3f; cursor:pointer; margin-top:4px; display:block; background:none; border:none; font-family:inherit; }
     .chat-bubble img { max-width:220px; max-height:260px; border-radius:10px; display:block; }
 
     #avatarInput { display:none; }
     .offer-bubble { border:1.5px solid var(--border); border-radius:14px; padding:14px 16px; max-width:260px; background:var(--cream2); display:flex; flex-direction:column; }
     .offer-bubble.sent { border-color:var(--olive); align-self:flex-end; }
-    .offer-amount { font-family:'Amatic SC',cursive; font-size:28px; font-weight:700; color:var(--olive); }
+    .offer-amount { font-family:inherit; font-size:21px; font-weight:700; color:var(--olive); }
     .offer-label { font-size:12px; color:var(--muted); margin-bottom:4px; }
     .offer-actions { display:flex; gap:8px; margin-top:10px; }
-    .offer-accept { flex:1; font-family:inherit; font-size:13px; color:white; background:#2ecc71; border:none; border-radius:8px; padding:8px; cursor:pointer; }
-    .offer-reject { flex:1; font-family:inherit; font-size:13px; color:white; background:#e74c3c; border:none; border-radius:8px; padding:8px; cursor:pointer; }
+    .offer-accept { flex:1; font-family:inherit; font-size:13px; color:white; background:#1f8a4c; border:none; border-radius:8px; padding:8px; cursor:pointer; }
+    .offer-reject { flex:1; font-family:inherit; font-size:13px; color:white; background:#c93f3f; border:none; border-radius:8px; padding:8px; cursor:pointer; }
     .offer-status { display:inline-block; font-size:12px; padding:3px 10px; border-radius:20px; margin-top:6px; }
     .offer-accepted { background:#d4f5e2; color:#1a7a40; }
     .offer-rejected { background:#fde8e8; color:#c0392b; }
     .offer-input-wrap { background:var(--cream2); border:1.5px solid var(--olive); border-radius:12px; padding:14px; margin-bottom:10px; display:none; }
     .offer-input-wrap.show { display:block; }
     .offer-input-wrap label { font-size:12px; color:var(--muted); display:block; margin-bottom:6px; }
-    .offer-price-input { width:100%; font-family:'Amatic SC',cursive; font-size:24px; font-weight:700; color:var(--olive); background:var(--white); border:1.5px solid var(--border); border-radius:8px; padding:10px 14px; outline:none; box-sizing:border-box; }
+    .offer-price-input { width:100%; font-family:inherit; font-size:18px; font-weight:700; color:var(--olive); background:var(--white); border:1.5px solid var(--border); border-radius:8px; padding:10px 14px; outline:none; box-sizing:border-box; }
     .offer-send-btn { width:100%; font-family:inherit; font-size:14px; color:white; background:var(--olive); border:none; border-radius:8px; padding:11px; cursor:pointer; margin-top:8px; }
     @media (max-width: 768px) {
       .profile-header { padding: 24px 14px 20px; }
       .profile-header-inner { flex-direction:column; align-items:center; text-align:center; gap:12px; flex-wrap:nowrap; }
       .avatar { width:80px; height:80px; font-size:32px; flex-shrink:0; }
       .profile-info { flex:none; width:100%; }
-      .profile-name { font-size:30px; margin-bottom:6px; }
+      .profile-name { font-size:22px; margin-bottom:6px; }
       .profile-meta { justify-content:center; gap:8px; font-size:12px; margin-bottom:10px; }
       .profile-stats { justify-content:center; gap:28px; }
-      .stat-num { font-size:24px; }
-      .stat-label { font-size:11px; }
+      .stat-num { font-size:18px; }
+      .stat-label { font-size:12px; }
       .profile-actions { flex-direction:row; justify-content:center; margin-left:0; align-items:center; gap:8px; width:100%; }
       .btn-follow, .btn-msg, .btn-logout { padding:9px 20px; font-size:13px; }
       .profile-tabs { padding:0 4px; }
@@ -130,7 +132,7 @@
 </head>
 <body>
 
-<div class="topbar">🎉 Dolab.az-a xoş gəldiniz — <strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
+<div class="topbar">🎉 <span class="topbar-hi">Dolab.az-a xoş gəldiniz — </span><strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
 
 <nav>
   <a class="logo-wrap" href="index.html"><img src="assets/logo.png" alt="Dolab.az" width="112" height="38"></a>
@@ -218,10 +220,10 @@
       <div class="form-group">
         <label class="form-label">Profil şəkli</label>
         <div style="display:flex;align-items:center;gap:16px;">
-          <div id="editAvatar" style="width:72px;height:72px;border-radius:50%;overflow:hidden;border:2px solid var(--border);background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;">👤</div>
+          <div id="editAvatar" style="width:72px;height:72px;border-radius:50%;overflow:hidden;border:2px solid var(--border);background:var(--cream2);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;"><span class="no-avatar"></span></div>
           <div>
             <input type="file" id="avatarInput" accept="image/*" onchange="uploadAvatar(this)">
-            <button type="button" onclick="document.getElementById('avatarInput').click()" style="font-family:inherit;font-size:13.5px;font-weight:300;color:var(--olive);background:none;border:1.5px solid var(--olive);border-radius:8px;padding:8px 16px;cursor:pointer;">Şəkil seç</button>
+            <button type="button" onclick="document.getElementById('avatarInput').click()" style="font-family:inherit;font-size:14px;font-weight:400;color:var(--olive);background:none;border:1.5px solid var(--olive);border-radius:8px;padding:8px 16px;cursor:pointer;">Şəkil seç</button>
             <div id="avatarStatus" style="font-size:12px;color:var(--muted);margin-top:6px;"></div>
           </div>
         </div>
@@ -290,8 +292,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261225"></script>
-<script src="assets/site.js?v=20261225"></script>
+<script src="assets/supabase-client.js?v=20261226"></script>
+<script src="assets/site.js?v=20261226"></script>
 <script>
 const profileIdParam = new URLSearchParams(window.location.search).get('id');
 const $ = id => document.getElementById(id);
@@ -339,7 +341,7 @@ async function loadProfile() {
   const name = profile.full_name || 'İstifadəçi';
   document.title = name + ' — Dolab.az';
   $('profileHeader').innerHTML = `
-    <div class="avatar">${profile.avatar_url ? `<img src="${safeUrl(profile.avatar_url)}" alt="${escapeHtml(name)}">` : '👤'}</div>
+    <div class="avatar">${profile.avatar_url ? `<img src="${safeUrl(profile.avatar_url)}" alt="${escapeHtml(name)}">` : NO_AVATAR}</div>
     <div class="profile-info">
       <h1 class="profile-name">${escapeHtml(name)}</h1>
       <div class="profile-meta">
@@ -453,7 +455,7 @@ async function uploadAvatar(input) {
     status.style.color = 'var(--olive)';
   } catch (e) {
     status.textContent = e.message;
-    status.style.color = '#d94f4f';
+    status.style.color = '#c93f3f';
   }
 }
 
@@ -492,7 +494,7 @@ async function loadMessages() {
   container.innerHTML = threads.length ? threads.map((t, i) => `
     <div class="msg-thread ${t.unread ? 'msg-unread' : ''}" role="button" tabindex="0" onclick="openThread(${i})" onkeydown="if(event.key==='Enter')openThread(${i})">
       <div class="msg-thread-header">
-        <div class="msg-thread-avatar">${t.other?.avatar_url ? `<img src="${safeUrl(t.other.avatar_url)}" alt="">` : '👤'}</div>
+        <div class="msg-thread-avatar">${t.other?.avatar_url ? `<img src="${safeUrl(t.other.avatar_url)}" alt="">` : NO_AVATAR}</div>
         <div>
           <div class="msg-thread-name">${escapeHtml(t.other?.full_name || 'İstifadəçi')}</div>
           <div class="msg-thread-product">${t.product ? '📦 ' + escapeHtml(t.product.title) : 'Birbaşa mesaj'}</div>
@@ -520,7 +522,7 @@ async function openThread(i) {
   $('messagesContainer').innerHTML = `
     <button class="chat-back" onclick="loadMessages()">← Geriyə</button>
     <div class="chat-header">
-      <div class="msg-thread-avatar">${t.other?.avatar_url ? `<img src="${safeUrl(t.other.avatar_url)}" alt="">` : '👤'}</div>
+      <div class="msg-thread-avatar">${t.other?.avatar_url ? `<img src="${safeUrl(t.other.avatar_url)}" alt="">` : NO_AVATAR}</div>
       <div style="min-width:0;">
         <a href="profile.html?id=${encodeURIComponent(t.otherId)}" class="msg-thread-name" style="text-decoration:none;">${escapeHtml(t.other?.full_name || 'İstifadəçi')}</a>
         <div class="msg-thread-product">${t.product ? '📦 ' + escapeHtml(t.product.title) : 'Birbaşa mesaj'}</div>
@@ -734,8 +736,8 @@ function openDirectMsg() {
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;';
   modal.innerHTML = `
     <div style="background:var(--white);border-radius:16px;padding:28px;width:100%;max-width:480px;">
-      <h3 style="font-size:26px;color:var(--navy);margin-bottom:6px;">${escapeHtml(document.querySelector('.profile-name').textContent)}</h3>
-      <p style="font-size:13.5px;color:var(--muted);margin-bottom:16px;">Birbaşa mesaj göndər</p>
+      <h3 style="font-size:20px;color:var(--navy);margin-bottom:6px;">${escapeHtml(document.querySelector('.profile-name').textContent)}</h3>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:16px;">Birbaşa mesaj göndər</p>
       <textarea id="directMsgText" maxlength="2000" style="width:100%;font-family:inherit;font-size:14px;color:var(--navy);background:var(--cream2);border:1.5px solid var(--border);border-radius:10px;padding:14px;outline:none;resize:vertical;min-height:100px;" placeholder="Mesajınızı yazın..."></textarea>
       <div style="display:flex;gap:10px;margin-top:16px;">
         <button onclick="$('directMsgModal').remove()" style="font-family:inherit;font-size:14px;color:var(--muted);background:none;border:1.5px solid var(--border);border-radius:10px;padding:12px 20px;cursor:pointer;">Ləğv et</button>
@@ -782,7 +784,7 @@ async function loadReviews(sellerId) {
   const avg = count > 0 ? (list.reduce((s, r) => s + stars(r.rating), 0) / count).toFixed(1) : 0;
   if (count > 0) {
     const badge = document.getElementById('reviewsBadge');
-    if (badge) badge.innerHTML = `<span style="background:var(--olive);color:white;font-size:10px;padding:2px 7px;border-radius:10px;margin-left:4px;">${count}</span>`;
+    if (badge) badge.innerHTML = `<span style="background:var(--olive);color:white;font-size:12px;padding:2px 7px;border-radius:10px;margin-left:4px;">${count}</span>`;
   }
   const bars = [5,4,3,2,1].map(s => ({ s, c: list.filter(r => stars(r.rating) === s).length }));
   let formHtml = '';
@@ -790,7 +792,7 @@ async function loadReviews(sellerId) {
     const alreadyReviewed = list.some(r => r.reviewer_id === currentUser.id);
     if (!alreadyReviewed) {
       formHtml = `<div style="background:var(--cream2);border:1.5px solid var(--olive);border-radius:14px;padding:20px;margin-bottom:20px;">
-        <h4 style="font-size:20px;color:var(--navy);margin-bottom:14px;">Rəy yaz</h4>
+        <h4 style="font-size:16px;color:var(--navy);margin-bottom:14px;">Rəy yaz</h4>
         <div style="display:flex;gap:6px;margin-bottom:12px;" id="starSelect">
           ${[1,2,3,4,5].map(s => `<button style="font-size:24px;cursor:pointer;opacity:0.4;background:none;border:none;padding:0;" data-val="${s}" onclick="selectStar(${s})">★</button>`).join('')}
         </div>
@@ -802,7 +804,7 @@ async function loadReviews(sellerId) {
   container.innerHTML = `
     ${count > 0 ? `<div style="display:flex;align-items:center;gap:24px;background:var(--white);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:24px;">
       <div style="text-align:center;flex-shrink:0;">
-        <div style="font-family:'Amatic SC',cursive;font-size:56px;font-weight:700;color:var(--navy);line-height:1;">${avg}</div>
+        <div style="font-family:inherit;font-size:42px;font-weight:700;color:var(--navy);line-height:1;">${avg}</div>
         <div style="font-size:20px;margin:4px 0;">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))}</div>
         <div style="font-size:13px;color:var(--muted);">${count} rəy</div>
       </div>
@@ -821,10 +823,10 @@ async function loadReviews(sellerId) {
     ${list.map(r => `<div style="background:var(--white);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:12px;">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
         <div style="width:38px;height:38px;border-radius:50%;background:var(--cream2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;flex-shrink:0;">
-          ${r.reviewer?.avatar_url ? `<img src="${safeUrl(r.reviewer.avatar_url)}" style="width:100%;height:100%;object-fit:cover;">` : '👤'}
+          ${r.reviewer?.avatar_url ? `<img src="${safeUrl(r.reviewer.avatar_url)}" style="width:100%;height:100%;object-fit:cover;">` : NO_AVATAR}
         </div>
         <div>
-          <div style="font-size:14px;color:var(--navy);font-weight:400;">${escapeHtml(r.reviewer?.full_name || 'İstifadəçi')}</div>
+          <div style="font-size:14px;color:var(--navy);font-weight:500;">${escapeHtml(r.reviewer?.full_name || 'İstifadəçi')}</div>
           <div style="font-size:12px;color:var(--muted);">${formatDate(r.created_at)}</div>
         </div>
         <div style="margin-left:auto;font-size:14px;">${'★'.repeat(stars(r.rating))}${'☆'.repeat(5 - stars(r.rating))}</div>

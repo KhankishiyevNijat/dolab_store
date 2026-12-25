@@ -2,19 +2,21 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
   <title>Blog — Dolab.az</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <meta name="theme-color" content="#1a1f36"/>
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261226"/>
   <style>
     .page-hero { background:var(--cream2); border-bottom:1px solid var(--border); padding:52px 2rem 40px; }
-    .page-hero-inner { max-width:1100px; margin:0 auto; }
+    .page-hero-inner { max-width:1160px; margin:0 auto; }
     .page-title { font-size:52px; color:var(--navy); margin-bottom:10px; }
     .page-subtitle { font-size:15px; color:var(--muted); line-height:1.7; max-width:600px; }
-    .blog-wrap { max-width:1100px; margin:0 auto; padding:48px 2rem 72px; }
+    .blog-wrap { max-width:1224px; margin:0 auto; padding:48px 2rem 72px; }
     .admin-create { background:var(--white); border:1.5px dashed var(--olive); border-radius:16px; padding:24px; margin-bottom:40px; display:none; }
-    .admin-create h3 { font-size:26px; color:var(--navy); margin-bottom:18px; }
+    .admin-create h3 { font-size:20px; color:var(--navy); margin-bottom:18px; }
     .form-group { margin-bottom:14px; }
     .form-label { display:block; font-size:13px; color:var(--navy); margin-bottom:6px; }
     .form-input { width:100%; font-family:inherit; font-size:14px; color:var(--navy); background:var(--cream2); border:1.5px solid var(--border); border-radius:9px; padding:10px 14px; outline:none; box-sizing:border-box; }
@@ -29,12 +31,12 @@
     .blog-card:hover { transform:translateY(-4px); box-shadow:0 12px 32px rgba(0,0,0,0.09); }
     .blog-thumb { height:220px; overflow:hidden; background:linear-gradient(135deg,#f3efe9,#e8d5c4); display:flex; align-items:center; justify-content:center; font-size:54px; position:relative; }
     .blog-thumb img { width:100%; height:100%; object-fit:cover; }
-    .blog-category { position:absolute; top:14px; left:14px; background:var(--olive); color:white; font-size:11px; padding:4px 10px; border-radius:20px; text-transform:uppercase; }
+    .blog-category { position:absolute; top:14px; left:14px; background:var(--olive); color:white; font-size:12px; padding:4px 10px; border-radius:20px; text-transform:uppercase; }
     .blog-body { padding:22px; }
     .blog-meta { font-size:12px; color:var(--muted); margin-bottom:8px; }
-    .blog-card h2 { font-size:26px; color:var(--navy); margin-bottom:10px; line-height:1.2; }
+    .blog-card h2 { font-family:inherit; font-weight:600; letter-spacing:-0.01em; font-size:20px; color:var(--navy); margin-bottom:10px; line-height:1.2; }
     .blog-card p { font-size:14px; color:var(--muted); line-height:1.75; margin-bottom:14px; }
-    .read-more { color:var(--olive); font-size:13.5px; }
+    .read-more { color:var(--olive); font-size:14px; }
     .blog-skel { background:linear-gradient(90deg,var(--cream2) 25%,var(--border) 50%,var(--cream2) 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:18px; height:340px; }
     @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
     .btn-new-post { font-family:inherit; font-size:14px; color:var(--olive); background:none; border:1.5px solid var(--olive); border-radius:9px; padding:9px 20px; cursor:pointer; display:none; }
@@ -42,13 +44,14 @@
       .blog-wrap { padding:24px 12px 80px; }
       .blog-grid { grid-template-columns:1fr; gap:16px; }
       .form-row { grid-template-columns:1fr; }
+      .page-hero { padding:32px 12px 26px; }
       .page-title { font-size:38px; }
     }
   </style>
 </head>
 <body>
 
-<div class="topbar">🎉 Dolab.az-a xoş gəldiniz — <strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
+<div class="topbar">🎉 <span class="topbar-hi">Dolab.az-a xoş gəldiniz — </span><strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
 
 <nav>
   <a class="logo-wrap" href="index.html"><img src="assets/logo.png" alt="Dolab.az" width="112" height="38"></a>
@@ -195,8 +198,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261225"></script>
-<script src="assets/site.js?v=20261225"></script>
+<script src="assets/supabase-client.js?v=20261226"></script>
+<script src="assets/site.js?v=20261226"></script>
 <script>
 let currentUser = null;
 let coverFile = null;
@@ -223,11 +226,11 @@ async function loadPosts() {
   const { data: posts, error } = await query;
 
   if (error) {
-    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);"><h3 style="font-size:28px;color:var(--navy);">Yazılar yüklənmədi</h3><p>Səhifəni yeniləyib bir daha cəhd edin.</p></div>';
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);"><h3 style="font-size:21px;color:var(--navy);">Yazılar yüklənmədi</h3><p>Səhifəni yeniləyib bir daha cəhd edin.</p></div>';
     return;
   }
   if (!posts.length) {
-    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);"><h3 style="font-size:28px;color:var(--navy);">Hələ post yoxdur</h3><p>İlk blog postunu yaz!</p></div>`;
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);"><h3 style="font-size:21px;color:var(--navy);">Hələ post yoxdur</h3><p>İlk blog postunu yaz!</p></div>`;
     return;
   }
 
@@ -236,7 +239,7 @@ async function loadPosts() {
       <div class="blog-thumb">
         ${p.cover_image ? `<img src="${safeUrl(p.cover_image)}" alt="${escapeHtml(p.title)}">` : getBlogEmoji(p.category)}
         ${p.category ? `<span class="blog-category">${escapeHtml(p.category)}</span>` : ''}
-        ${!p.is_verified ? '<span style="position:absolute;top:14px;right:14px;background:#856000;color:white;font-size:11px;padding:4px 10px;border-radius:20px;">⏳ Gözləyir</span>' : ''}
+        ${!p.is_verified ? '<span style="position:absolute;top:14px;right:14px;background:#856000;color:white;font-size:12px;padding:4px 10px;border-radius:20px;">⏳ Gözləyir</span>' : ''}
       </div>
       <div class="blog-body">
         <div class="blog-meta">${formatDate(p.created_at)}</div>

@@ -2,18 +2,20 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
   <title>Blog — Dolab.az</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <meta name="theme-color" content="#1a1f36"/>
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261226"/>
   <style>
     .post-wrap { max-width:780px; margin:0 auto; padding:40px 2rem 80px; }
-    .post-back { display:inline-flex; align-items:center; gap:6px; font-size:13.5px; color:var(--olive); text-decoration:none; margin-bottom:28px; }
+    .post-back { display:inline-flex; align-items:center; gap:6px; font-size:14px; color:var(--olive); text-decoration:none; margin-bottom:28px; }
     .post-back:hover { color:var(--navy); }
-    .post-category { display:inline-block; background:var(--olive); color:white; font-size:11px; padding:4px 12px; border-radius:20px; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:14px; }
-    .post-title { font-size:52px; color:var(--navy); line-height:1.1; margin-bottom:16px; }
-    .post-meta { font-size:13.5px; color:var(--muted); margin-bottom:28px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+    .post-category { display:inline-block; background:var(--olive); color:white; font-size:12px; padding:4px 12px; border-radius:20px; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:14px; }
+    .post-title { font-family:inherit; font-weight:600; letter-spacing:-0.01em; font-size:38px; color:var(--navy); line-height:1.1; margin-bottom:16px; }
+    .post-meta { font-size:14px; color:var(--muted); margin-bottom:28px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
     .post-cover { width:100%; border-radius:16px; overflow:hidden; margin-bottom:36px; max-height:480px; }
     .post-cover img { width:100%; height:100%; object-fit:cover; }
     .post-title, .post-content { overflow-wrap:anywhere; }
@@ -31,7 +33,7 @@
     /* ADMIN EDIT */
     .admin-actions { display:none; gap:10px; margin-bottom:20px; }
     .btn-edit-post { font-family:inherit; font-size:13px; color:var(--olive); background:none; border:1.5px solid var(--olive); border-radius:8px; padding:8px 16px; cursor:pointer; }
-    .btn-delete-post { font-family:inherit; font-size:13px; color:#d94f4f; background:none; border:1.5px solid rgba(217,79,79,0.3); border-radius:8px; padding:8px 16px; cursor:pointer; }
+    .btn-delete-post { font-family:inherit; font-size:13px; color:#c93f3f; background:none; border:1.5px solid rgba(217,79,79,0.3); border-radius:8px; padding:8px 16px; cursor:pointer; }
 
     /* EDIT FORM */
     .edit-form { background:var(--white); border:1.5px solid var(--olive); border-radius:16px; padding:24px; margin-bottom:28px; display:none; }
@@ -44,7 +46,7 @@
 
     /* RELATED */
     .related-section { margin-top:56px; }
-    .related-section h3 { font-size:32px; color:var(--navy); margin-bottom:20px; }
+    .related-section h3 { font-size:24px; color:var(--navy); margin-bottom:20px; }
     .related-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:20px; }
     .related-card { background:var(--white); border:1px solid var(--border); border-radius:14px; overflow:hidden; text-decoration:none; transition:transform 0.2s; display:block; }
     .related-card:hover { transform:translateY(-3px); }
@@ -59,7 +61,7 @@
 
     @media (max-width:768px) {
       .post-wrap { padding:20px 14px 80px; }
-      .post-title { font-size:34px; }
+      .post-title { font-size:24px; }
       .post-content { font-size:15px; }
       .related-grid { grid-template-columns:1fr 1fr; gap:12px; }
     }
@@ -67,7 +69,7 @@
 </head>
 <body>
 
-<div class="topbar">🎉 Dolab.az-a xoş gəldiniz — <strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
+<div class="topbar">🎉 <span class="topbar-hi">Dolab.az-a xoş gəldiniz — </span><strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
 
 <nav>
   <a class="logo-wrap" href="index.html"><img src="assets/logo.png" alt="Dolab.az" width="112" height="38"></a>
@@ -131,7 +133,7 @@
 
   <!-- EDIT FORM -->
   <div class="edit-form" id="editForm">
-    <h3 style="font-size:24px;color:var(--navy);margin-bottom:16px;">Postu düzəlt</h3>
+    <h3 style="font-size:18px;color:var(--navy);margin-bottom:16px;">Postu düzəlt</h3>
     <div class="form-group">
       <label class="form-label">Başlıq</label>
       <input class="form-input" id="editTitle">
@@ -219,8 +221,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261225"></script>
-<script src="assets/site.js?v=20261225"></script>
+<script src="assets/supabase-client.js?v=20261226"></script>
+<script src="assets/site.js?v=20261226"></script>
 <script>
 const postId = new URLSearchParams(window.location.search).get('id');
 if (!postId) location.replace('blog.html');
@@ -359,7 +361,7 @@ async function saveEdit() {
 function showVerifyState() {
   const btn = document.getElementById('verifyBtn');
   btn.textContent = currentPost.is_verified ? '✅ Yayımdadır — gizlət' : '⏳ Təsdiqlə və yayımla';
-  btn.style.background = currentPost.is_verified ? '#1f9d55' : '#856000';
+  btn.style.background = currentPost.is_verified ? '#1f8a4c' : '#856000';
 }
 
 async function toggleVerify() {
