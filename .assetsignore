@@ -1,0 +1,8 @@
+# Saytda yayımlanmamalı fayllar (Cloudflare Workers assets)
+.git
+.gitignore
+README.md
+SECURITY.md
+wrangler.jsonc
+node_modules
+.wrangler
