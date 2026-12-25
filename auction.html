@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Auksiyon — Dolab.az</title>
   <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="assets/shared.css"/>
+  <link rel="icon" type="image/png" href="assets/favicon.png"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261224"/>
   <style>
     /* ── HERO ── */
     .auction-hero { background:linear-gradient(135deg,var(--navy) 0%,#2d3555 100%); padding:48px 2.5rem 40px; text-align:center; }
@@ -35,7 +36,7 @@
     .type-timed { background:var(--navy); color:white; }
     .type-offer { background:var(--olive); color:white; }
     .acard-timer { position:absolute; bottom:10px; left:10px; right:10px; background:rgba(26,31,54,0.85); border-radius:8px; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; }
-    .acard-timer-label { font-size:10px; color:rgba(255,255,255,0.6); }
+    .acard-timer-label { font-size:12px; color:rgba(255,255,255,0.8); }
     .acard-timer-val { font-family:'Amatic SC',cursive; font-size:20px; font-weight:700; color:var(--nude); }
     .acard-timer-val.urgent { color:#ff6b6b; }
     .acard-body { padding:16px 18px 18px; }
@@ -47,7 +48,8 @@
     .acard-current-price { font-family:'Amatic SC',cursive; font-size:28px; font-weight:700; color:var(--olive); }
     .acard-start { display:flex; flex-direction:column; align-items:flex-end; }
     .acard-start-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
-    .acard-start-price { font-size:14px; color:var(--muted); text-decoration:line-through; }
+    .acard-start-price { font-size:14px; color:var(--muted); }
+    .acard.ended { opacity:0.7; }
     .acard-meta { display:flex; align-items:center; justify-content:space-between; padding-top:10px; border-top:1px solid var(--border); }
     .acard-bids { font-size:12px; color:var(--muted); }
     .acard-bids span { color:var(--navy); font-weight:400; }
@@ -133,6 +135,14 @@
       .create-modal-box { padding:20px 16px; }
       .form-row { grid-template-columns:1fr; }
     }
+    @media (max-width:768px) {
+      .modal-body { padding:18px 18px 22px; }
+      .modal-title { font-size:21px; }
+      .modal-timer-val { font-size:28px; }
+      .modal-price-row { grid-template-columns:repeat(3,1fr); gap:8px; }
+      .modal-price-box { padding:10px; }
+      .modal-price-box-label { font-size:9px; }
+    }
   </style>
 </head>
 <body>
@@ -140,64 +150,63 @@
 <div class="topbar">🎉 Dolab.az-a xoş gəldiniz — <strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
 
 <nav>
-  <a class="logo-wrap" href="index.html">
-    <img src="assets/dolablogo.png" alt="Dolab.az" style="mix-blend-mode:multiply;">
-  </a>
- <div style="position:relative;">
-  <button class="catalog-btn" onclick="this.nextElementSibling.classList.toggle('open')">
-    <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="0" y1="1" x2="14" y2="1"/><line x1="0" y1="5" x2="14" y2="5"/><line x1="0" y1="9" x2="14" y2="9"/></svg>
-    Kataloq
-    <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="1 1 5 5 9 1"/></svg>
-  </button>
-  <div class="catalog-dropdown">
-    <div class="dropdown-sub">
-    <button class="dropdown-sub-btn" onclick="var m=this.nextElementSibling;m.classList.toggle('open');event.stopPropagation()">
-        🛍️ Məhsullar
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-      </button>
-      <div class="dropdown-sub-menu">
-        <a href="category.html">Hamısı</a>
-        <a href="category.html?cat=Qadın">👗 Qadın</a>
-        <a href="category.html?cat=Kişi">👔 Kişi</a>
-        <a href="category.html?cat=Dizayner">Brendlər</a>
-        <a href="category.html?cat=Uşaq">🧒 Uşaq</a>
-        <a href="category.html?cat=Ayaqqabı">👟 Ayaqqabı</a>
-        <a href="category.html?cat=İdman">🏃 İdman</a>
-        <a href="category.html?cat=Aksessuar">💍 Aksessuar</a>
-        <a href="category.html?cat=Xüsusi gün geyimi">💐 Xüsusi gün geyimi</a>
-        <a href="category.html?cat=Çantalar">👜 Çantalar</a>
-        <a href="category.html?cat=Baxım">💄 Baxım</a>
-        <a href="category.html?cat=Ev əşyaları">🏠 Ev əşyaları</a>
-        <a href="category.html?cat=Parfüm">🌸 Parfüm</a>
-        <a href="category.html?cat=Digər">📦 Digər</a>
+  <a class="logo-wrap" href="index.html"><img src="assets/logo.png" alt="Dolab.az" width="112" height="38"></a>
+  <div class="catalog-wrap">
+    <button type="button" class="catalog-btn" aria-expanded="false">
+      <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="0" y1="1" x2="14" y2="1"/><line x1="0" y1="5" x2="14" y2="5"/><line x1="0" y1="9" x2="14" y2="9"/></svg>
+      Kataloq
+      <svg class="chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="1 1 5 5 9 1"/></svg>
+    </button>
+    <div class="catalog-dropdown">
+      <div class="dropdown-sub">
+        <button type="button" class="dropdown-sub-btn">
+          🛍️ Məhsullar
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="dropdown-sub-menu">
+          <a href="category.html">Hamısı</a>
+          <a href="category.html?cat=Qadın">👗 Qadın</a>
+          <a href="category.html?cat=Kişi">👔 Kişi</a>
+          <a href="category.html?cat=Uşaq">🧒 Uşaq</a>
+          <a href="category.html?cat=Dizayner">✨ Brendlər</a>
+          <a href="category.html?cat=Ayaqqabı">👟 Ayaqqabı</a>
+          <a href="category.html?cat=İdman">🏃 İdman</a>
+          <a href="category.html?cat=Aksessuar">💍 Aksessuar</a>
+          <a href="category.html?cat=Xüsusi gün geyimi">💐 Xüsusi gün geyimi</a>
+          <a href="category.html?cat=Çantalar">👜 Çantalar</a>
+          <a href="category.html?cat=Baxım">💄 Baxım</a>
+          <a href="category.html?cat=Ev əşyaları">🏠 Ev əşyaları</a>
+          <a href="category.html?cat=Parfüm">🌸 Parfüm</a>
+          <a href="category.html?cat=Digər">📦 Digər</a>
+        </div>
       </div>
+      <div class="dropdown-divider"></div>
+      <div class="dropdown-section-label">✨ Xüsusi</div>
+      <a href="auction.html">🔨 Auksiyon</a>
+      <a href="swipe.html">💫 Kəşf et</a>
+      <a href="feed.html">📱 Feed</a>
+      <a href="blog.html">📝 Blog</a>
     </div>
-    <div class="dropdown-divider"></div>
-    <div class="dropdown-section-label">✨ Xüsusi</div>
-    <a href="auction.html">🔨 Auksiyon</a>
-    <a href="swipe.html">💫 Kəşf et</a>
-    <a href="feed.html">📱 Feed</a>
   </div>
-</div>
-  <div class="search-bar" onclick="if(window.innerWidth<=768){this.classList.toggle('expanded');if(this.classList.contains('expanded')){this.querySelector('input').focus()}}">
+  <div class="search-bar">
     <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input type="text" placeholder="Auksiyon axtar...">
+    <input type="search" id="searchInput" placeholder="Auksiyonlarda axtar..." aria-label="Axtarış" data-local>
   </div>
   <div class="nav-right">
     <a class="btn-auth" id="nav-auth-btn" href="login.html">Giriş | Qeydiyyat</a>
     <a class="btn-sell" href="sell.html">İndi sat</a>
-    <a class="icon-btn" href="favorites.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></a>
-    <a class="icon-btn" id="nav-profile-btn" href="profile.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
+    <a class="icon-btn fav-link" href="favorites.html" title="Sevimlilər" aria-label="Sevimlilər"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></a>
+    <a class="icon-btn" id="nav-profile-btn" href="profile.html" title="Profil" aria-label="Profil"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
   </div>
 </nav>
 
 <!-- HERO -->
 <div class="auction-hero">
   <h1>🔨 Auksiyon</h1>
-  <p>Real vaxtda tender edin, ən yaxşı qiymətlə qazanın</p>
+  <p>Təklif ver, bəyəndiyin geyimi ən yaxşı qiymətə al</p>
   <div class="auction-hero-stats">
     <div class="hero-stat"><div class="hero-stat-num" id="heroActive">—</div><div class="hero-stat-label">Aktiv auksiyon</div></div>
-    <div class="hero-stat"><div class="hero-stat-num" id="heroEnding">—</div><div class="hero-stat-label">Bu gün bitiр</div></div>
+    <div class="hero-stat"><div class="hero-stat-num" id="heroEnding">—</div><div class="hero-stat-label">24 saata bitir</div></div>
     <div class="hero-stat"><div class="hero-stat-num" id="heroTotal">—</div><div class="hero-stat-label">Ümumi təklif</div></div>
   </div>
 </div>
@@ -226,7 +235,7 @@
 <!-- BID MODAL -->
 <div class="modal-overlay" id="bidModal">
   <div class="modal-wrap" style="width:100%;max-width:560px;">
-    <button class="modal-close" onclick="closeBidModal()">×</button>
+    <button class="modal-close" style="z-index:2;" onclick="closeBidModal()" aria-label="Bağla">×</button>
     <div class="modal-box" id="bidModalContent"></div>
   </div>
 </div>
@@ -244,11 +253,11 @@
     <div class="form-row">
       <div class="form-group">
         <label class="form-label">Başlanğıc qiyməti (₼)</label>
-        <input class="form-input" type="number" id="createStartPrice" placeholder="0">
+        <input class="form-input" type="number" inputmode="decimal" min="0" step="0.01" id="createStartPrice" placeholder="0">
       </div>
       <div class="form-group">
         <label class="form-label">Min. artım (₼)</label>
-        <input class="form-input" type="number" id="createMinIncrement" placeholder="5" value="5">
+        <input class="form-input" type="number" inputmode="decimal" min="0" step="0.01" id="createMinIncrement" placeholder="5" value="5">
       </div>
     </div>
     <div class="form-group">
@@ -263,8 +272,8 @@
       <input class="form-input" type="datetime-local" id="createEndsAt">
     </div>
     <div id="createStatus" style="font-size:13px;color:var(--muted);margin-bottom:8px;"></div>
-    <button class="btn-create-submit" onclick="submitAuction()">Auksion yarat 🔨</button>
-    <button onclick="document.getElementById('createModal').classList.remove('open')" style="width:100%;font-family:inherit;font-size:13.5px;color:var(--muted);background:none;border:none;cursor:pointer;padding:10px;margin-top:4px;">Ləğv et</button>
+    <button class="btn-create-submit" id="createSubmitBtn" onclick="submitAuction()">Auksiyon yarat 🔨</button>
+    <button onclick="closeCreateModal()" style="width:100%;font-family:inherit;font-size:13.5px;color:var(--muted);background:none;border:none;cursor:pointer;padding:10px;margin-top:4px;">Ləğv et</button>
   </div>
 </div>
 
@@ -272,8 +281,8 @@
   <div class="footer-inner">
     <div class="footer-top">
       <div class="footer-logo">
-        <img src="assets/dolablogo.png" alt="Dolab.az">
-        <p>Azərbaycanda ikinci əl moda üçün ən etibarlı platforma. Komissiya yoxdur.</p>
+        <img src="assets/logo.png" alt="Dolab.az">
+        <p>Azərbaycanda ikinci əl moda platforması. Komissiya yoxdur.</p>
       </div>
       <div class="footer-col">
         <h4>Kəşf et</h4>
@@ -299,142 +308,140 @@
     </div>
     <div class="footer-bottom">
       <span>© 2026 Dolab.az — Bütün hüquqlar qorunur</span>
-      <span style="color:rgba(255,255,255,0.3);">Bakı, Azərbaycan 🇦🇿</span>
+      <span class="footer-place">Bakı, Azərbaycan 🇦🇿</span>
     </div>
   </div>
 </footer>
 
-<nav class="mobile-bottom-nav" style="top:auto!important;">
+<div class="mobile-bottom-nav" role="navigation" aria-label="Əsas menyu">
   <a href="index.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Ana səhifə</a>
   <a href="category.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Axtar</a>
-  <a href="sell.html" class="bnav-sell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
+  <a href="sell.html" class="bnav-sell" aria-label="Elan yerləşdir"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
   <a href="favorites.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Sevimlilər</a>
   <a href="profile.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</a>
-</nav>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js"></script>
+<script src="assets/supabase-client.js?v=20261224"></script>
+<script src="assets/site.js?v=20261224"></script>
 <script>
+const DAY = 86400000;
+const DEFAULT_INCREMENT = 5;
+const $ = id => document.getElementById(id);
 let currentUser = null;
 let allAuctions = [];
-let currentAuction = null;
-let timerIntervals = {};
-let modalTimerInterval = null;
+let currentFilter = 'all';
+let openAuction = null; // modalda açıq auksiyon
 
-// ── TIMER HELPER ──
+const isEnded = a => !!a.ends_at && new Date(a.ends_at) <= new Date();
+const increment = a => Number(a.min_increment) > 0 ? Number(a.min_increment) : DEFAULT_INCREMENT;
+const topPrice = a => Number(a.highest_bid) || Number(a.current_price) || Number(a.start_price);
+// İlk təklif başlanğıc qiymətə bərabər ola bilər, sonrakılar ən yüksək təklif + artım
+function minBid(a) {
+  const floor = Number(a.current_price) || Number(a.start_price);
+  return a.bid_count > 0 ? Math.max(Math.round((topPrice(a) + increment(a)) * 100) / 100, floor) : floor;
+}
+
+// ── TIMER ──
 function timeLeft(endsAt) {
   const diff = new Date(endsAt) - new Date();
-  if (diff <= 0) return { str: 'Bitdi', urgent: true, ended: true };
-  const d = Math.floor(diff / 86400000);
-  const h = Math.floor((diff % 86400000) / 3600000);
+  if (diff <= 0) return { str: 'Bitdi', urgent: true };
+  const d = Math.floor(diff / DAY);
+  const h = Math.floor((diff % DAY) / 3600000);
   const m = Math.floor((diff % 3600000) / 60000);
   const s = Math.floor((diff % 60000) / 1000);
-  const urgent = diff < 3600000;
-  if (d > 0) return { str: `${d}g ${h}s`, urgent: false, ended: false };
-  if (h > 0) return { str: `${h}s ${m}d`, urgent, ended: false };
-  return { str: `${m}d ${s}s`, urgent: true, ended: false };
+  if (d > 0) return { str: `${d} gün ${h} saat`, urgent: false };
+  if (h > 0) return { str: `${h} saat ${m} dəq`, urgent: false };
+  return { str: `${m} dəq ${s} san`, urgent: true };
 }
-
-function getImg(images) {
-  if (!images || !images[0]) return null;
-  return getProductImageUrl(images[0]);
-}
+const timerHtml = (endsAt, cls) => {
+  const t = timeLeft(endsAt);
+  return `<div class="${cls} ${t.urgent ? 'urgent' : ''}" data-ends="${escapeHtml(endsAt)}">${t.str}</div>`;
+};
+setInterval(() => {
+  document.querySelectorAll('[data-ends]').forEach(el => {
+    const t = timeLeft(el.dataset.ends);
+    el.textContent = t.str;
+    el.classList.toggle('urgent', t.urgent);
+  });
+  // Modal açıq ikən vaxt bitdisə, təklif sahəsini bağla
+  if (openAuction && isEnded(openAuction) && $('bidSection')) renderBidModal(openAuction);
+}, 1000);
 
 // ── LOAD AUCTIONS ──
-async function loadAuctions(filter = 'all') {
-  const grid = document.getElementById('auctionGrid');
-  grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);">Yüklənir...</div>';
-
-  let query = db.from('auctions_with_details').select('*').eq('is_active', true);
-
-  if (filter === 'timed') query = query.eq('auction_type','timed');
-  else if (filter === 'offer') query = query.eq('auction_type','offer');
-  else if (filter === 'ending') {
-    const soon = new Date(Date.now() + 3600000).toISOString();
-    query = query.lt('ends_at', soon);
-  }
-
-  query = query.order('created_at', { ascending: false });
-  const { data: auctions } = await query;
-  allAuctions = auctions || [];
-
-  // Stats
-  const { count: totalBids } = await db.from('auction_bids').select('*', { count:'exact', head:true });
-  const endingSoon = allAuctions.filter(a => new Date(a.ends_at) - new Date() < 3600000 * 24).length;
-  document.getElementById('heroActive').textContent = allAuctions.length + '+';
-  document.getElementById('heroEnding').textContent = endingSoon;
-  document.getElementById('heroTotal').textContent = (totalBids || 0) + '+';
-  document.getElementById('auctionCount').textContent = allAuctions.length + ' auksiyon';
-
-  // Clear old timers
-  Object.values(timerIntervals).forEach(clearInterval);
-  timerIntervals = {};
-
-  if (!allAuctions.length) {
-    grid.innerHTML = `
-      <div class="empty-auction">
-        <div style="font-size:56px;margin-bottom:16px;">🔨</div>
-        <h3>Hələ auksiyon yoxdur</h3>
-        <p>İlk auksiyonu sən yarat!</p>
-      </div>`;
+async function loadAuctions() {
+  const [{ data, error }, { count: totalBids }] = await Promise.all([
+    db.from('auctions_with_details').select('*').eq('is_active', true).order('created_at', { ascending: false }),
+    db.from('auction_bids').select('id', { count: 'exact', head: true })
+  ]);
+  if (error) {
+    $('auctionGrid').innerHTML = '<div class="empty-auction"><h3>Auksiyonlar yüklənmədi</h3><p>Səhifəni yeniləyib bir daha cəhd edin.</p></div>';
     return;
   }
-
-  grid.innerHTML = allAuctions.map(a => renderCard(a)).join('');
-
-  // Start timers
-  allAuctions.forEach(a => {
-    if (a.auction_type === 'timed') {
-      timerIntervals[a.id] = setInterval(() => {
-        const el = document.getElementById('timer_' + a.id);
-        if (!el) { clearInterval(timerIntervals[a.id]); return; }
-        const t = timeLeft(a.ends_at);
-        el.textContent = t.str;
-        el.className = 'acard-timer-val' + (t.urgent ? ' urgent' : '');
-      }, 1000);
-    }
-  });
+  allAuctions = data;
+  const active = allAuctions.filter(a => !isEnded(a));
+  $('heroActive').textContent = active.length;
+  $('heroEnding').textContent = active.filter(endsSoon).length;
+  $('heroTotal').textContent = totalBids || 0;
+  renderGrid();
 }
 
-function renderCard(a) {
-  const img = getImg(a.images);
-  const price = a.highest_bid || a.current_price;
-  const t = a.auction_type === 'timed' ? timeLeft(a.ends_at) : null;
-  const isApproved = a.seller_approved_bid;
+const endsSoon = a => !isEnded(a) && !!a.ends_at && new Date(a.ends_at) - new Date() < DAY;
 
+function renderGrid() {
+  const q = $('searchInput').value.trim().toLocaleLowerCase('az');
+  const list = allAuctions.filter(a =>
+    (currentFilter === 'all' || (currentFilter === 'ending' ? endsSoon(a) : a.auction_type === currentFilter)) &&
+    (!q || `${a.title} ${a.brand || ''}`.toLocaleLowerCase('az').includes(q)));
+  if (currentFilter === 'ending') list.sort((a, b) => new Date(a.ends_at) - new Date(b.ends_at));
+  else list.sort((a, b) => isEnded(a) - isEnded(b)); // bitmişlər sonda
+
+  $('auctionCount').textContent = list.length + ' auksiyon';
+  $('auctionGrid').innerHTML = list.length ? list.map(renderCard).join('') : `
+    <div class="empty-auction">
+      <div style="font-size:56px;margin-bottom:16px;">🔨</div>
+      <h3>${allAuctions.length ? 'Uyğun auksiyon tapılmadı' : 'Hələ auksiyon yoxdur'}</h3>
+      <p>${allAuctions.length ? 'Başqa bölməyə baxın və ya axtarışı dəyişin.' : 'İlk auksiyonu sən yarat!'}</p>
+    </div>`;
+}
+
+const imageHtml = a => a.images && a.images[0]
+  ? `<img src="${safeUrl(getProductImageUrl(a.images[0]))}" alt="${escapeHtml(a.title)}" loading="lazy">`
+  : '<span class="img-fallback">👗</span>';
+const avatarHtml = url => url ? `<img src="${safeUrl(url)}" alt="">` : '👤';
+
+function renderCard(a) {
+  const timed = a.auction_type === 'timed';
   return `
-    <div class="acard" onclick="openBidModal('${jsString(a.id)}')">
+    <div class="acard ${isEnded(a) ? 'ended' : ''}" role="button" tabindex="0" onclick="openBidModal('${jsString(a.id)}')" onkeydown="if(event.key==='Enter')this.click()">
       <div class="acard-img">
-        ${img ? `<img src="${safeUrl(img)}" alt="${escapeHtml(a.title)}">` : '👗'}
-        <span class="acard-type ${a.auction_type === 'timed' ? 'type-timed' : 'type-offer'}">
-          ${a.auction_type === 'timed' ? '⏱ Vaxtlı' : '💬 Təklifli'}
-        </span>
-        ${a.auction_type === 'timed' ? `
+        ${imageHtml(a)}
+        <span class="acard-type ${timed ? 'type-timed' : 'type-offer'}">${timed ? '⏱ Vaxtlı' : '💬 Təklifli'}</span>
+        ${a.ends_at ? `
           <div class="acard-timer">
-            <div><div class="acard-timer-label">Qalan vaxt</div></div>
-            <div class="acard-timer-val ${t.urgent ? 'urgent' : ''}" id="timer_${a.id}">${t.str}</div>
+            <div class="acard-timer-label">Qalan vaxt</div>
+            ${timerHtml(a.ends_at, 'acard-timer-val')}
           </div>` : ''}
       </div>
       <div class="acard-body">
-        <div class="acard-brand">${escapeHtml(a.brand || '')}</div>
+        <div class="acard-brand" lang="en">${escapeHtml(a.brand || '')}</div>
         <div class="acard-title">${escapeHtml(a.title)}</div>
-        ${isApproved ? `<div class="seller-approved">✅ Satıcı bu qiymetə razıdır</div>` : ''}
+        ${a.seller_approved_bid ? '<div class="seller-approved">✅ Satıcı təklifi qəbul edib</div>' : ''}
         <div class="acard-prices">
           <div class="acard-current">
-            <div class="acard-current-label">${a.bid_count > 0 ? 'Ən yüksək təklif' : 'Başlanğıc'}</div>
-            <div class="acard-current-price">₼${escapeHtml(price)}</div>
+            <div class="acard-current-label">${a.bid_count > 0 ? 'Ən yüksək təklif' : 'Başlanğıc qiymət'}</div>
+            <div class="acard-current-price">${formatPrice(topPrice(a))}</div>
           </div>
+          ${a.bid_count > 0 ? `
           <div class="acard-start">
             <div class="acard-start-label">Başlanğıc</div>
-            <div class="acard-start-price">₼${escapeHtml(a.start_price)}</div>
-          </div>
+            <div class="acard-start-price">${formatPrice(a.start_price)}</div>
+          </div>` : ''}
         </div>
         <div class="acard-meta">
-          <div class="acard-bids"><span>${a.bid_count}</span> təklif</div>
+          <div class="acard-bids"><span>${Number(a.bid_count) || 0}</span> təklif</div>
           <div class="acard-seller">
-            <div class="acard-seller-av">
-              ${a.seller_avatar ? `<img src="${safeUrl(a.seller_avatar)}">` : '👤'}
-            </div>
+            <div class="acard-seller-av">${avatarHtml(a.seller_avatar)}</div>
             ${escapeHtml(a.seller_name || 'İstifadəçi')}
           </div>
         </div>
@@ -444,302 +451,250 @@ function renderCard(a) {
 
 // ── BID MODAL ──
 async function openBidModal(auctionId) {
-  const a = allAuctions.find(x => x.id === auctionId);
+  const a = allAuctions.find(x => String(x.id) === auctionId);
   if (!a) return;
-  currentAuction = a;
-
-  const modal = document.getElementById('bidModal');
-  modal.classList.add('open');
+  openAuction = a;
+  $('bidModalContent').innerHTML = '<div class="modal-body" style="text-align:center;color:var(--muted);">Yüklənir...</div>';
+  $('bidModal').classList.add('open');
   await renderBidModal(a);
 }
 
-async function renderBidModal(a) {
-  const { data: bids } = await db
-    .from('auction_bids')
+// Təklifləri bazadan oxu və auksiyonun cari vəziyyətini yenilə
+async function fetchBids(a) {
+  const { data, error } = await db.from('auction_bids')
     .select('*, bidder:profiles!auction_bids_bidder_id_fkey(full_name,avatar_url)')
-    .eq('auction_id', a.id)
-    .order('amount', { ascending: false });
+    .eq('auction_id', a.id).order('amount', { ascending: false });
+  if (error) return null;
+  a.bid_count = data.length;
+  a.highest_bid = data.length ? data[0].amount : null;
+  return data;
+}
 
-  const price = a.highest_bid || a.current_price;
-  const minBid = price + (a.min_increment || 5);
-  const img = getImg(a.images);
+async function renderBidModal(a) {
+  const bids = await fetchBids(a);
+  if (openAuction !== a) return;
+  if (!bids) {
+    $('bidModalContent').innerHTML = '<div class="modal-body" style="text-align:center;color:var(--muted);">Təkliflər yüklənmədi. Pəncərəni bağlayıb yenidən açın.</div>';
+    return;
+  }
+
+  const id = jsString(a.id);
   const isOwner = currentUser && currentUser.id === a.seller_id;
-  const isTimed = a.auction_type === 'timed';
-  const t = isTimed ? timeLeft(a.ends_at) : null;
-  const ended = isTimed && t.ended;
-  const topBid = bids && bids[0];
-  const isApproved = a.seller_approved_bid;
+  const ended = isEnded(a);
+  const approved = bids.find(b => b.id === a.seller_approved_bid);
+  const winner = approved || (ended && a.auction_type === 'timed' ? bids[0] : null);
+  const closed = ended || !!approved;
 
-  if (modalTimerInterval) clearInterval(modalTimerInterval);
-
-  document.getElementById('bidModalContent').innerHTML = `
-    <div class="modal-img">
-      ${img ? `<img src="${safeUrl(img)}" alt="${escapeHtml(a.title)}">` : '👗'}
-    </div>
+  $('bidModalContent').innerHTML = `
+    <div class="modal-img">${imageHtml(a)}</div>
     <div class="modal-body">
-      <div class="modal-brand">${escapeHtml(a.brand || '')} ${a.size ? '· ' + escapeHtml(a.size) : ''}</div>
+      <div class="modal-brand" lang="en">${escapeHtml(a.brand || '')} ${a.size ? '· ' + escapeHtml(a.size) : ''}</div>
       <div class="modal-title">${escapeHtml(a.title)}</div>
+      <p style="font-size:13px;margin:-8px 0 16px;"><a href="product.html?id=${encodeURIComponent(a.product_id)}" style="color:var(--olive);">Məhsulun səhifəsinə bax →</a></p>
 
-      ${isTimed ? `
+      ${a.ends_at ? `
         <div class="modal-timer-box">
           <div>
             <div class="modal-timer-label">${ended ? 'Auksiyon' : 'Qalan vaxt'}</div>
-            <div class="modal-timer-val ${t.urgent ? 'urgent' : ''}" id="modalTimer">
-              ${ended ? 'Bitdi' : t.str}
-            </div>
+            ${timerHtml(a.ends_at, 'modal-timer-val')}
           </div>
           <div style="text-align:right;">
             <div class="modal-timer-label">Bitmə tarixi</div>
-            <div style="font-size:13px;color:rgba(255,255,255,0.7);">${new Date(a.ends_at).toLocaleString('en-GB')}</div>
+            <div style="font-size:13px;color:rgba(255,255,255,0.7);">${formatDate(a.ends_at)}, ${formatTime(a.ends_at)}</div>
           </div>
         </div>` : ''}
 
       <div class="modal-price-row">
         <div class="modal-price-box highlight">
-          <div class="modal-price-box-label">${bids && bids.length > 0 ? 'Ən yüksək' : 'Başlanğıc'}</div>
-          <div class="modal-price-box-val">₼${escapeHtml(price)}</div>
+          <div class="modal-price-box-label">${bids.length ? 'Ən yüksək' : 'Cari qiymət'}</div>
+          <div class="modal-price-box-val">${formatPrice(topPrice(a))}</div>
         </div>
         <div class="modal-price-box">
           <div class="modal-price-box-label">Başlanğıc</div>
-          <div class="modal-price-box-val">₼${escapeHtml(a.start_price)}</div>
+          <div class="modal-price-box-val">${formatPrice(a.start_price)}</div>
         </div>
         <div class="modal-price-box">
           <div class="modal-price-box-label">Təklif sayı</div>
-          <div class="modal-price-box-val">${bids ? bids.length : 0}</div>
+          <div class="modal-price-box-val">${bids.length}</div>
         </div>
       </div>
 
-      ${isApproved ? `
+      ${winner ? `
         <div class="seller-approved-badge">
-          ✅ Satıcı bu qiymətə razıdır — daha yüksək təklif olmasa bu alıcı qalib gəlir
+          <div style="font-size:24px;">🏆</div>
+          <strong>${escapeHtml(winner.bidder?.full_name || 'İstifadəçi')}</strong> — ${formatPrice(winner.amount)}<br>
+          ${approved ? 'Satıcı bu təklifi qəbul edib.' : 'Auksiyonun qalibi.'}
+          ${isOwner ? `<br><a href="profile.html?id=${encodeURIComponent(winner.bidder_id)}" style="color:#1a7a40;">Alıcıya yaz →</a>`
+            : currentUser && currentUser.id === winner.bidder_id ? `<br><a href="product.html?id=${encodeURIComponent(a.product_id)}" style="color:#1a7a40;">Satıcıya yaz →</a>` : ''}
         </div>` : ''}
 
-      ${bids && bids.length > 0 ? `
+      ${bids.length ? `
         <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">Təkliflər</div>
         <div class="modal-bids-list">
-          ${bids.map((b, i) => `
+          ${bids.map(b => `
             <div class="modal-bid-item">
-              <div class="modal-bid-av">
-                ${b.bidder?.avatar_url ? `<img src="${safeUrl(b.bidder.avatar_url)}">` : '👤'}
+              <div class="modal-bid-av">${avatarHtml(b.bidder?.avatar_url)}</div>
+              <div style="flex:1;min-width:0;">
+                <div class="modal-bid-name">${escapeHtml(b.bidder?.full_name || 'İstifadəçi')} ${b === winner ? '🏆' : ''}</div>
+                <div class="modal-bid-time">${formatDate(b.created_at)}, ${formatTime(b.created_at)}</div>
               </div>
-              <div>
-                <div class="modal-bid-name">${escapeHtml(b.bidder?.full_name || 'İstifadəçi')} ${i === 0 ? '🏆' : ''}</div>
-                <div class="modal-bid-time">${new Date(b.created_at).toLocaleString('en-GB')}</div>
-              </div>
-              <div class="modal-bid-amount ${i === 0 ? 'top' : ''}">₼${escapeHtml(b.amount)}</div>
-              ${isOwner && a.auction_type === 'offer' && !isApproved ? `
-                <button onclick="approveBid('${jsString(b.id)}','${jsString(a.id)}')" style="font-family:inherit;font-size:12px;color:white;background:#2ecc71;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap;">✅ Razıyam</button>
-              ` : ''}
-            </div>
-          `).join('')}
+              <div class="modal-bid-amount">${formatPrice(b.amount)}</div>
+              ${isOwner && a.auction_type === 'offer' && !approved ? `
+                <button onclick="approveBid(this,'${jsString(b.id)}')" style="font-family:inherit;font-size:12px;color:white;background:#1f9d55;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap;">✅ Razıyam</button>` : ''}
+            </div>`).join('')}
         </div>` : `
-        <div style="text-align:center;padding:20px;color:var(--muted);font-size:14px;">
-          Hələ təklif yoxdur. İlk sən ol!
-        </div>`}
+        <div style="text-align:center;padding:20px;color:var(--muted);font-size:14px;">${closed ? 'Heç bir təklif verilməyib.' : isOwner ? 'Hələ təklif yoxdur.' : 'Hələ təklif yoxdur. İlk sən ol!'}</div>`}
 
-      ${isOwner ? `
+      ${isOwner && !closed ? `
         <div class="update-price-section">
-          <label>Minimum qiyməti dəyiş (cari: ₼${escapeHtml(a.current_price)})</label>
+          <label for="newMinPrice">Minimum qiyməti dəyiş (növbəti təklif ən azı ${formatPrice(minBid(a))})</label>
           <div class="update-price-row">
-            <input class="update-price-input" type="number" id="newMinPrice" placeholder="Yeni qiymət">
-            <button class="update-price-btn" onclick="updateMinPrice('${jsString(a.id)}')">Yenilə</button>
+            <input class="update-price-input" type="number" inputmode="decimal" min="0" step="0.01" id="newMinPrice" placeholder="Yeni qiymət">
+            <button class="update-price-btn" onclick="updateMinPrice(this)">Yenilə</button>
           </div>
         </div>` : ''}
 
-      ${!isOwner && !ended ? `
+      ${!isOwner && !closed ? `
         <div id="bidSection">
           ${!currentUser ? `
-            <a href="login.html" style="display:block;text-align:center;font-family:inherit;font-size:15px;color:white;background:var(--olive);border-radius:10px;padding:13px;text-decoration:none;">Giriş et və təklif ver</a>
-          ` : `
+            <a href="login.html?next=auction.html" style="display:block;text-align:center;font-family:inherit;font-size:15px;color:white;background:var(--olive);border-radius:10px;padding:13px;text-decoration:none;">Giriş et və təklif ver</a>` : `
             <div class="bid-input-row">
-              <input class="bid-input" type="number" id="bidAmount" placeholder="₼${minBid}" min="${minBid}" step="${a.min_increment}">
-              <button class="bid-btn" onclick="submitBid('${jsString(a.id)}',${minBid},${a.min_increment})">Təklif ver 🔨</button>
+              <input class="bid-input" type="number" inputmode="decimal" id="bidAmount" placeholder="${minBid(a)}" min="${minBid(a)}" step="0.01" aria-label="Təklifiniz" onkeydown="if(event.key==='Enter')submitBid()">
+              <button class="bid-btn" id="bidBtn" onclick="submitBid()">Təklif ver 🔨</button>
             </div>
-            <div class="bid-hint">Minimum təklif: ₼${minBid} (min. artım: ₼${a.min_increment})</div>
-          `}
-        </div>` : ''}
-
-      ${ended && topBid ? `
-        <div style="background:#d4f5e2;border:1px solid #2ecc71;border-radius:10px;padding:16px;text-align:center;">
-          <div style="font-size:24px;margin-bottom:6px;">🏆</div>
-          <div style="font-size:15px;font-weight:400;color:#1a7a40;">${escapeHtml(topBid.bidder?.full_name || 'İstifadəçi')} qalib gəldi!</div>
-          <div style="font-family:'Amatic SC',cursive;font-size:28px;color:var(--olive);">₼${escapeHtml(topBid.amount)}</div>
+            <div class="bid-hint">Minimum təklif: ${formatPrice(minBid(a))}${bids.length ? ` (min. artım: ${formatPrice(increment(a))})` : ''}</div>`}
         </div>` : ''}
     </div>`;
-
-  // Modal timer
-  if (isTimed && !ended) {
-    modalTimerInterval = setInterval(() => {
-      const el = document.getElementById('modalTimer');
-      if (!el) { clearInterval(modalTimerInterval); return; }
-      const t2 = timeLeft(a.ends_at);
-      el.textContent = t2.str;
-      el.className = 'modal-timer-val' + (t2.urgent ? ' urgent' : '');
-    }, 1000);
-  }
 }
 
 function closeBidModal() {
-  document.getElementById('bidModal').classList.remove('open');
-  if (modalTimerInterval) clearInterval(modalTimerInterval);
-  currentAuction = null;
+  $('bidModal').classList.remove('open');
+  openAuction = null;
 }
 
 // ── SUBMIT BID ──
-async function submitBid(auctionId, minBid, minIncrement) {
-  const amount = parseFloat(document.getElementById('bidAmount').value);
-  if (!amount || amount < minBid) {
-    alert('Minimum təklif: ₼' + minBid);
-    return;
-  }
+async function submitBid() {
+  const a = openAuction, btn = $('bidBtn');
+  const amount = parseFloat($('bidAmount').value);
+  if (btn.disabled) return;
+  if (!(amount >= minBid(a))) { alert('Minimum təklif: ' + formatPrice(minBid(a))); return; }
 
-  const btn = document.querySelector('.bid-btn');
   btn.disabled = true;
   btn.textContent = 'Göndərilir...';
 
-  const { error } = await db.from('auction_bids').insert({
-    auction_id: auctionId,
-    bidder_id: currentUser.id,
-    amount
-  });
+  // Bu arada başqası daha yüksək təklif vermiş ola bilər
+  await fetchBids(a);
+  if (isEnded(a) || amount < minBid(a)) {
+    alert(isEnded(a) ? 'Auksiyon artıq bitib.' : 'Başqa alıcı daha yüksək təklif verdi. Yeni minimum: ' + formatPrice(minBid(a)));
+    renderBidModal(a);
+    return;
+  }
 
+  const { error } = await db.from('auction_bids').insert({ auction_id: a.id, bidder_id: currentUser.id, amount });
   if (error) {
-    alert('Xəta baş verdi.');
+    alert('Təklif göndərilmədi: ' + error.message);
     btn.disabled = false;
     btn.textContent = 'Təklif ver 🔨';
     return;
   }
-
-  // Update current_price
-  await db.from('auctions').update({ current_price: amount }).eq('id', auctionId);
-
-  // Reload
-  const idx = allAuctions.findIndex(a => a.id === auctionId);
-  if (idx !== -1) {
-    allAuctions[idx].current_price = amount;
-    allAuctions[idx].highest_bid = amount;
-    allAuctions[idx].bid_count = (allAuctions[idx].bid_count || 0) + 1;
-  }
-
-  await renderBidModal(allAuctions.find(a => a.id === auctionId));
+  await db.from('auctions').update({ current_price: amount }).eq('id', a.id);
+  a.current_price = amount;
+  await renderBidModal(a);
   loadAuctions();
 }
 
-// ── APPROVE BID (Satıcı razıdır) ──
-async function approveBid(bidId, auctionId) {
-  await db.from('auctions').update({ seller_approved_bid: bidId }).eq('id', auctionId);
-  const idx = allAuctions.findIndex(a => a.id === auctionId);
-  if (idx !== -1) allAuctions[idx].seller_approved_bid = bidId;
-  await renderBidModal(allAuctions[idx]);
+// ── SATICI ƏMƏLİYYATLARI ──
+async function updateAuction(btn, changes) {
+  const a = openAuction;
+  btn.disabled = true;
+  const { data, error } = await db.from('auctions').update(changes).eq('id', a.id).select('id');
+  btn.disabled = false;
+  if (error || !data.length) { alert('Dəyişiklik yadda saxlanmadı: ' + (error ? error.message : 'icazə yoxdur')); return; }
+  Object.assign(a, changes);
+  await renderBidModal(a);
   loadAuctions();
 }
 
-// ── UPDATE MIN PRICE ──
-async function updateMinPrice(auctionId) {
-  const newPrice = parseFloat(document.getElementById('newMinPrice').value);
-  if (!newPrice || newPrice <= 0) { alert('Düzgün qiymət daxil edin'); return; }
-  await db.from('auctions').update({ current_price: newPrice, start_price: newPrice }).eq('id', auctionId);
-  const idx = allAuctions.findIndex(a => a.id === auctionId);
-  if (idx !== -1) { allAuctions[idx].current_price = newPrice; allAuctions[idx].start_price = newPrice; }
-  await renderBidModal(allAuctions.find(a => a.id === auctionId));
-  alert('Qiymət yeniləndi!');
+function approveBid(btn, bidId) {
+  if (confirm('Bu təklifi qəbul edirsiniz? Bundan sonra yeni təklif qəbul olunmayacaq.')) updateAuction(btn, { seller_approved_bid: bidId });
+}
+
+function updateMinPrice(btn) {
+  const a = openAuction;
+  const price = parseFloat($('newMinPrice').value);
+  if (!(price > 0)) { alert('Düzgün qiymət daxil edin.'); return; }
+  if (a.bid_count > 0 && price <= topPrice(a)) { alert('Yeni minimum ən yüksək təklifdən (' + formatPrice(topPrice(a)) + ') böyük olmalıdır.'); return; }
+  updateAuction(btn, a.bid_count > 0 ? { current_price: price } : { current_price: price, start_price: price });
 }
 
 // ── CREATE AUCTION ──
 async function openCreateModal() {
-  if (!currentUser) { location.href = 'login.html'; return; }
+  const { data: products } = await db.from('products').select('id,title,price')
+    .eq('seller_id', currentUser.id).eq('is_sold', false).eq('is_active', true).order('created_at', { ascending: false });
+  if (!products || !products.length) {
+    alert('Auksiyon üçün əvvəlcə satışda olan elanınız olmalıdır. "İndi sat" düyməsi ilə məhsul yerləşdirin.');
+    return;
+  }
+  const sel = $('createProduct');
+  sel.length = 1;
+  products.forEach(p => sel.add(new Option(`${p.title} — ${formatPrice(p.price)}`, p.id)));
 
-  // Load user's products
-  const { data: products } = await db.from('products').select('id,title').eq('seller_id', currentUser.id).eq('is_sold', false).eq('is_active', true);
-  const sel = document.getElementById('createProduct');
-  sel.innerHTML = '<option value="">Məhsulunuzu seçin...</option>';
-  (products || []).forEach(p => {
-    sel.innerHTML += `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)}</option>`;
-  });
-
-  // Default ends_at: 24 saat sonra
-  const def = new Date(Date.now() + 86400000);
-  def.setSeconds(0);
-  document.getElementById('createEndsAt').value = def.toISOString().slice(0,16);
-
-  document.getElementById('createModal').classList.add('open');
+  // Standart: 24 saat sonra (datetime-local yerli vaxt gözləyir)
+  const local = ms => new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  $('createEndsAt').min = local(Date.now());
+  $('createEndsAt').value = local(Date.now() + DAY);
+  $('createStatus').textContent = '';
+  $('createModal').classList.add('open');
 }
+const closeCreateModal = () => $('createModal').classList.remove('open');
 
 async function submitAuction() {
-  const productId = document.getElementById('createProduct').value;
-  const startPrice = parseFloat(document.getElementById('createStartPrice').value);
-  const minIncrement = parseFloat(document.getElementById('createMinIncrement').value) || 5;
-  const auctionType = document.getElementById('createType').value;
-  const endsAt = document.getElementById('createEndsAt').value;
-  const status = document.getElementById('createStatus');
+  const status = $('createStatus'), btn = $('createSubmitBtn');
+  const productId = $('createProduct').value;
+  const startPrice = parseFloat($('createStartPrice').value);
+  const endsAt = new Date($('createEndsAt').value);
 
-  if (!productId) { status.textContent = 'Məhsul seçin'; return; }
-  if (!startPrice || startPrice <= 0) { status.textContent = 'Başlanğıc qiyməti daxil edin'; return; }
-  if (!endsAt) { status.textContent = 'Bitmə vaxtını seçin'; return; }
-  if (new Date(endsAt) <= new Date()) { status.textContent = 'Bitmə vaxtı gələcəkdə olmalıdır'; return; }
+  if (!productId) { status.textContent = 'Məhsul seçin.'; return; }
+  if (!(startPrice > 0)) { status.textContent = 'Başlanğıc qiyməti daxil edin.'; return; }
+  if (!(endsAt > new Date())) { status.textContent = 'Bitmə vaxtı gələcəkdə olmalıdır.'; return; }
 
+  btn.disabled = true;
   status.textContent = 'Yaradılır...';
-
   const { error } = await db.from('auctions').insert({
     product_id: productId,
     seller_id: currentUser.id,
     start_price: startPrice,
     current_price: startPrice,
-    min_increment: minIncrement,
-    auction_type: auctionType,
-    ends_at: new Date(endsAt).toISOString()
+    min_increment: parseFloat($('createMinIncrement').value) || DEFAULT_INCREMENT,
+    auction_type: $('createType').value,
+    ends_at: endsAt.toISOString()
   });
-
-  if (error) { status.textContent = 'Xəta: ' + error.message; return; }
-
-  document.getElementById('createModal').classList.remove('open');
-  await loadAuctions();
-  status.textContent = '';
+  btn.disabled = false;
+  if (error) { status.textContent = 'Auksiyon yaradılmadı: ' + error.message; return; }
+  closeCreateModal();
+  loadAuctions();
 }
 
 function filterAuctions(type, btn) {
   document.querySelectorAll('.auction-tab').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
-  loadAuctions(type);
+  currentFilter = type;
+  renderGrid();
 }
 
-// Close modals on overlay click
-document.getElementById('bidModal').addEventListener('click', function(e) {
-  if (e.target === this) closeBidModal();
-});
-document.getElementById('createModal').addEventListener('click', function(e) {
-  if (e.target === this) document.getElementById('createModal').classList.remove('open');
-});
+$('searchInput').addEventListener('input', renderGrid);
+$('bidModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeBidModal(); });
+$('createModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeCreateModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeBidModal(); closeCreateModal(); } });
 
 // Init
 (async () => {
-  currentUser = await getCurrentUser();
   updateNavAuth();
-  if (currentUser) document.getElementById('createAuctionBtn').style.display = 'inline-flex';
+  $('auctionGrid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);">Yüklənir...</div>';
+  currentUser = await getCurrentUser();
+  if (currentUser) $('createAuctionBtn').style.display = 'inline-flex';
   loadAuctions();
 })();
-</script>
-
-<script>
-document.addEventListener('click', function(e) {
-  if (!e.target.closest('.catalog-btn') && !e.target.closest('.catalog-dropdown')) {
-    document.querySelectorAll('.catalog-dropdown').forEach(d => d.classList.remove('open'));
-  }
-});
-</script>
-<script>
-let lastScroll = 0;
-window.addEventListener('scroll', function() {
-  const nav = document.querySelector('.mobile-bottom-nav');
-  if (!nav) return;
-  const curr = window.scrollY;
-  if (curr > lastScroll && curr > 100) {
-    nav.style.transform = 'translateY(100%)';
-  } else {
-    nav.style.transform = 'translateY(0)';
-  }
-  lastScroll = curr;
-});
 </script>
 </body>
 </html>

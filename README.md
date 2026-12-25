@@ -12,7 +12,7 @@ brauzerdə birbaşa işləyən HTML/CSS/JS fayllarıdır.
 - ❤️ Sevimlilər (favorites)
 - 💬 Alıcı–satıcı mesajlaşması + qiymət təklifləri (offers)
 - 🔨 Auksiyonlar (vaxtlı və təklifli)
-- 📱 Swipe rejimi (Tinder üslubu kəşf)
+- 📱 Kəşf et rejimi (sürüşdürərək seçim)
 - 📝 Bloq (admin təsdiqi ilə)
 - 👤 İstifadəçi profilləri və rəylər
 - 🛠️ Admin paneli (istifadəçi/elan/bloq/əlaqə idarəetməsi)
@@ -34,6 +34,7 @@ brauzerdə birbaşa işləyən HTML/CSS/JS fayllarıdır.
 | `favorites.html` | Sevimlilər |
 | `admin.html` | Admin paneli |
 | `assets/supabase-client.js` | Paylaşılan Supabase klienti + köməkçi funksiyalar |
+| `assets/site.js` | Kataloq menyusu, mobil axtarış, alt menyu davranışı |
 | `assets/shared.css` | Paylaşılan stillər |
 
 ## Lokal işə salma
@@ -62,4 +63,6 @@ Supabase **Row Level Security (RLS)** siyasətlərindən asılıdır. Bax: [`SEC
 - İstifadəçi/DB məzmunu DOM-a yazılmazdan əvvəl mütləq
   `escapeHtml()` / `safeUrl()` / `jsString()` köməkçilərindən keçirilməlidir
   (`assets/supabase-client.js`). Detallar üçün [`SECURITY.md`](SECURITY.md).
+- `assets/` fayllarını dəyişəndə HTML-lərdəki `?v=` nömrəsini artırın ki, brauzer
+  köhnə versiyanı keşdən götürməsin.
 - Admin paneli yalnız UI səviyyəsində gizlədilir — əsas qoruma RLS-dədir.

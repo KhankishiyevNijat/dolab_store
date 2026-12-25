@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Blog — Dolab.az</title>
   <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="assets/shared.css"/>
+  <link rel="icon" type="image/png" href="assets/favicon.png"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261224"/>
   <style>
     .page-hero { background:var(--cream2); border-bottom:1px solid var(--border); padding:52px 2rem 40px; }
     .page-hero-inner { max-width:1100px; margin:0 auto; }
@@ -50,18 +51,16 @@
 <div class="topbar">🎉 Dolab.az-a xoş gəldiniz — <strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
 
 <nav>
-  <a class="logo-wrap" href="index.html">
-    <img src="assets/dolablogo.png" alt="Dolab.az" style="mix-blend-mode:multiply;">
-  </a>
-  <div style="position:relative;">
-    <button class="catalog-btn" onclick="this.nextElementSibling.classList.toggle('open')">
+  <a class="logo-wrap" href="index.html"><img src="assets/logo.png" alt="Dolab.az" width="112" height="38"></a>
+  <div class="catalog-wrap">
+    <button type="button" class="catalog-btn" aria-expanded="false">
       <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="0" y1="1" x2="14" y2="1"/><line x1="0" y1="5" x2="14" y2="5"/><line x1="0" y1="9" x2="14" y2="9"/></svg>
       Kataloq
-      <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="1 1 5 5 9 1"/></svg>
+      <svg class="chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="1 1 5 5 9 1"/></svg>
     </button>
     <div class="catalog-dropdown">
       <div class="dropdown-sub">
-        <button class="dropdown-sub-btn" onclick="var m=this.nextElementSibling;m.classList.toggle('open');event.stopPropagation()">
+        <button type="button" class="dropdown-sub-btn">
           🛍️ Məhsullar
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
@@ -69,8 +68,8 @@
           <a href="category.html">Hamısı</a>
           <a href="category.html?cat=Qadın">👗 Qadın</a>
           <a href="category.html?cat=Kişi">👔 Kişi</a>
-          <a href="category.html?cat=Dizayner">Brendlər</a>
           <a href="category.html?cat=Uşaq">🧒 Uşaq</a>
+          <a href="category.html?cat=Dizayner">✨ Brendlər</a>
           <a href="category.html?cat=Ayaqqabı">👟 Ayaqqabı</a>
           <a href="category.html?cat=İdman">🏃 İdman</a>
           <a href="category.html?cat=Aksessuar">💍 Aksessuar</a>
@@ -90,15 +89,15 @@
       <a href="blog.html">📝 Blog</a>
     </div>
   </div>
-  <div class="search-bar" onclick="if(window.innerWidth<=768){this.classList.toggle('expanded');if(this.classList.contains('expanded')){this.querySelector('input').focus()}}">
+  <div class="search-bar">
     <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input type="text" placeholder="Məhsul, brend, kateqoriya axtar...">
+    <input type="search" id="searchInput" placeholder="Məhsul, brend, kateqoriya axtar..." aria-label="Axtarış">
   </div>
   <div class="nav-right">
     <a class="btn-auth" id="nav-auth-btn" href="login.html">Giriş | Qeydiyyat</a>
     <a class="btn-sell" href="sell.html">İndi sat</a>
-    <a class="icon-btn" href="favorites.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></a>
-    <a class="icon-btn" id="nav-profile-btn" href="profile.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
+    <a class="icon-btn fav-link" href="favorites.html" title="Sevimlilər" aria-label="Sevimlilər"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></a>
+    <a class="icon-btn" id="nav-profile-btn" href="profile.html" title="Profil" aria-label="Profil"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
   </div>
 </nav>
 
@@ -119,16 +118,16 @@
     <div class="form-row">
       <div class="form-group">
         <label class="form-label">Başlıq *</label>
-        <input class="form-input" id="blogTitle" placeholder="Məqalənin başlığı">
+        <input class="form-input" id="blogTitle" maxlength="150" placeholder="Məqalənin başlığı">
       </div>
       <div class="form-group">
         <label class="form-label">Kateqoriya</label>
-        <input class="form-input" id="blogCategory" placeholder="Moda, Stil, Davamlılıq...">
+        <input class="form-input" id="blogCategory" maxlength="30" placeholder="Moda, Stil, Davamlılıq...">
       </div>
     </div>
     <div class="form-group">
       <label class="form-label">Qısa xülasə</label>
-      <input class="form-input" id="blogExcerpt" placeholder="Məqalənin qısa təsviri">
+      <input class="form-input" id="blogExcerpt" maxlength="250" placeholder="Məqalənin qısa təsviri">
     </div>
     <div class="form-group">
       <label class="form-label">Əsas mətn *</label>
@@ -137,10 +136,10 @@
     <div class="form-group">
       <label class="form-label">Örtük şəkli</label>
       <input type="file" id="blogCoverInput" accept="image/*" onchange="previewCover(this)" style="font-family:inherit;font-size:13px;">
-      <img id="coverPreview" class="cover-preview">
+      <img id="coverPreview" class="cover-preview" alt="">
     </div>
     <div style="display:flex;gap:10px;margin-top:8px;">
-      <button class="btn-publish" id="publishBtn" onclick="publishPost()">Göndər (Admin təsdiqini gözləyir)</button>
+      <button class="btn-publish" id="publishBtn" onclick="publishPost()">Təsdiqə göndər</button>
       <button onclick="toggleCreate()" style="font-family:inherit;font-size:14px;color:var(--muted);background:none;border:1.5px solid var(--border);border-radius:9px;padding:12px 20px;cursor:pointer;">Ləğv et</button>
     </div>
   </div>
@@ -156,8 +155,8 @@
   <div class="footer-inner">
     <div class="footer-top">
       <div class="footer-logo">
-        <img src="assets/dolablogo.png" alt="Dolab.az">
-        <p>Azərbaycanda ikinci əl moda üçün ən etibarlı platforma. Komissiya yoxdur.</p>
+        <img src="assets/logo.png" alt="Dolab.az">
+        <p>Azərbaycanda ikinci əl moda platforması. Komissiya yoxdur.</p>
       </div>
       <div class="footer-col">
         <h4>Kəşf et</h4>
@@ -183,21 +182,22 @@
     </div>
     <div class="footer-bottom">
       <span>© 2026 Dolab.az — Bütün hüquqlar qorunur</span>
-      <span style="color:rgba(255,255,255,0.3);">Bakı, Azərbaycan 🇦🇿</span>
+      <span class="footer-place">Bakı, Azərbaycan 🇦🇿</span>
     </div>
   </div>
 </footer>
 
-<nav class="mobile-bottom-nav" style="top:auto!important;">
+<div class="mobile-bottom-nav" role="navigation" aria-label="Əsas menyu">
   <a href="index.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Ana səhifə</a>
   <a href="category.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Axtar</a>
-  <a href="sell.html" class="bnav-sell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
+  <a href="sell.html" class="bnav-sell" aria-label="Elan yerləşdir"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
   <a href="favorites.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Sevimlilər</a>
   <a href="profile.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</a>
-</nav>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js"></script>
+<script src="assets/supabase-client.js?v=20261224"></script>
+<script src="assets/site.js?v=20261224"></script>
 <script>
 let currentUser = null;
 let coverFile = null;
@@ -207,7 +207,7 @@ let isAdmin = false;
   currentUser = await getCurrentUser();
   updateNavAuth();
   if (currentUser) {
-    const { data: profile } = await db.from('profiles').select('is_admin').eq('id', currentUser.id).single();
+    const { data: profile } = await db.from('profiles').select('is_admin').eq('id', currentUser.id).maybeSingle();
     isAdmin = profile?.is_admin === true;
     document.getElementById('btnNewPost').style.display = 'inline-flex';
   }
@@ -217,10 +217,17 @@ let isAdmin = false;
 async function loadPosts() {
   const grid = document.getElementById('blogGrid');
   let query = db.from('blog_posts').select('*').order('created_at', { ascending: false });
-  if (!isAdmin) query = query.eq('is_verified', true);
-  const { data: posts } = await query;
+  // Müəllif öz gözləyən yazısını da görür
+  if (!isAdmin) query = currentUser
+    ? query.or(`is_verified.eq.true,author_id.eq.${currentUser.id}`)
+    : query.eq('is_verified', true);
+  const { data: posts, error } = await query;
 
-  if (!posts || posts.length === 0) {
+  if (error) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);"><h3 style="font-size:28px;color:var(--navy);">Yazılar yüklənmədi</h3><p>Səhifəni yeniləyib bir daha cəhd edin.</p></div>';
+    return;
+  }
+  if (!posts.length) {
     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);"><h3 style="font-size:28px;color:var(--navy);">Hələ post yoxdur</h3><p>İlk blog postunu yaz!</p></div>`;
     return;
   }
@@ -233,13 +240,19 @@ async function loadPosts() {
         ${!p.is_verified ? '<span style="position:absolute;top:14px;right:14px;background:#856000;color:white;font-size:11px;padding:4px 10px;border-radius:20px;">⏳ Gözləyir</span>' : ''}
       </div>
       <div class="blog-body">
-        <div class="blog-meta">${new Date(p.created_at).toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'})}</div>
+        <div class="blog-meta">${formatDate(p.created_at)}</div>
         <h2>${escapeHtml(p.title)}</h2>
-        <p>${escapeHtml(p.excerpt || p.content.substring(0, 120) + '...')}</p>
+        <p>${escapeHtml(summary(p))}</p>
         <span class="read-more">${p.is_verified ? 'Daha ətraflı oxu →' : '⏳ Admin təsdiqini gözləyir'}</span>
       </div>
     </a>
   `).join('');
+}
+
+function summary(post) {
+  if (post.excerpt) return post.excerpt;
+  const text = htmlToText(post.content);
+  return text.length > 120 ? text.slice(0, 120) + '...' : text;
 }
 
 function getBlogEmoji(cat) {
@@ -253,93 +266,52 @@ function toggleCreate() {
 }
 
 function previewCover(input) {
-  coverFile = input.files[0];
-  if (!coverFile) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const img = document.getElementById('coverPreview');
-    img.src = e.target.result;
-    img.style.display = 'block';
-  };
-  reader.readAsDataURL(coverFile);
+  coverFile = input.files[0] || null;
+  const img = document.getElementById('coverPreview');
+  img.style.display = coverFile ? 'block' : 'none';
+  if (coverFile) img.src = URL.createObjectURL(coverFile);
 }
 
 async function publishPost() {
   const title = document.getElementById('blogTitle').value.trim();
   const content = document.getElementById('blogContent').value.trim();
-  if (!title || !content) { alert('Başlıq və mətn mütləqdir'); return; }
+  if (!title || !content) { alert('Başlıq və mətn mütləqdir.'); return; }
 
   const btn = document.getElementById('publishBtn');
   btn.disabled = true;
   btn.textContent = 'Göndərilir...';
+  try {
+    const cover = coverFile ? await uploadImage('blog-images', `covers/${Date.now()}`, coverFile) : null;
+    const { error } = await db.from('blog_posts').insert({
+      title,
+      slug: slugify(title) + '-' + Date.now(),
+      excerpt: document.getElementById('blogExcerpt').value.trim() || null,
+      content,
+      cover_image: cover && db.storage.from('blog-images').getPublicUrl(cover).data.publicUrl,
+      category: document.getElementById('blogCategory').value.trim() || null,
+      author_id: currentUser.id,
+      is_published: true,
+      is_verified: false
+    });
+    if (error) throw new Error(error.message);
 
-  let coverUrl = null;
-  if (coverFile) {
-    const ext = coverFile.name.split('.').pop();
-    const path = `covers/${Date.now()}.${ext}`;
-    const { error: upErr } = await db.storage.from('blog-images').upload(path, coverFile, { upsert: true });
-    if (!upErr) {
-      const { data: urlData } = db.storage.from('blog-images').getPublicUrl(path);
-      coverUrl = urlData.publicUrl;
-    }
-  }
-
-  const slug = title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '') + '-' + Date.now();
-
-  const { error } = await db.from('blog_posts').insert({
-    title,
-    slug,
-    excerpt: document.getElementById('blogExcerpt').value.trim() || null,
-    content,
-    cover_image: coverUrl,
-    category: document.getElementById('blogCategory').value.trim() || null,
-    author_id: currentUser.id,
-    is_published: true,
-    is_verified: false
-  });
-
-  if (error) {
-    alert('Xəta: ' + error.message);
-    btn.disabled = false;
-    btn.textContent = 'Göndər (Admin təsdiqini gözləyir)';
-    return;
-  }
-
-  btn.textContent = '✓ Göndərildi!';
-  setTimeout(() => {
-    document.getElementById('createForm').style.display = 'none';
-    document.getElementById('blogTitle').value = '';
-    document.getElementById('blogContent').value = '';
-    document.getElementById('blogExcerpt').value = '';
-    document.getElementById('blogCategory').value = '';
-    document.getElementById('coverPreview').style.display = 'none';
-    coverFile = null;
-    btn.disabled = false;
-    btn.textContent = 'Göndər (Admin təsdiqini gözləyir)';
+    ['blogTitle', 'blogContent', 'blogExcerpt', 'blogCategory', 'blogCoverInput'].forEach(id => { document.getElementById(id).value = ''; });
+    previewCover({ files: [] });
+    toggleCreate();
+    alert('Yazınız göndərildi. Admin təsdiqindən sonra hamıya görünəcək.');
     loadPosts();
-  }, 1000);
+  } catch (e) {
+    alert('Yazı göndərilmədi: ' + e.message);
+  }
+  btn.disabled = false;
+  btn.textContent = 'Təsdiqə göndər';
 }
-</script>
-<script>
-document.addEventListener('click', function(e) {
-  if (!e.target.closest('.catalog-btn') && !e.target.closest('.catalog-dropdown')) {
-    document.querySelectorAll('.catalog-dropdown').forEach(d => d.classList.remove('open'));
-  }
-});
-</script>
-<script>
-let lastScroll = 0;
-window.addEventListener('scroll', function() {
-  const nav = document.querySelector('.mobile-bottom-nav');
-  if (!nav) return;
-  const curr = window.scrollY;
-  if (curr > lastScroll && curr > 100) {
-    nav.style.transform = 'translateY(100%)';
-  } else {
-    nav.style.transform = 'translateY(0)';
-  }
-  lastScroll = curr;
-});
+
+function slugify(text) {
+  const map = { ə: 'e', ı: 'i', ö: 'o', ü: 'u', ğ: 'g', ş: 's', ç: 'c' };
+  return text.toLocaleLowerCase('az').replace(/[əıöüğşç]/g, ch => map[ch])
+    .normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
 </script>
 </body>
 </html>
