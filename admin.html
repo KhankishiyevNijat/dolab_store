@@ -303,7 +303,11 @@ const filterProducts = type => setFilter('products', 'pr', type, renderProducts)
 
 // ── İSTİFADƏÇİLƏR ──
 async function loadProfiles() {
-  const { data, error } = await db.from('profiles').select('*').order('created_at', { ascending: false });
+  // Telefonları yalnız admin_profiles() funksiyası qaytarır
+  let { data, error } = await db.rpc('admin_profiles').order('created_at', { ascending: false });
+  if (error && error.code === 'PGRST202') { // funksiya hələ yaradılmayıb
+    ({ data, error } = await db.from('profiles').select('*').order('created_at', { ascending: false }));
+  }
   if (error) { $('profilesTable').innerHTML = LOAD_ERROR; return; }
   allProfiles = data;
   filterProfiles(filters.profiles);

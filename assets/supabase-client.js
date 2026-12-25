@@ -52,14 +52,6 @@ async function getCurrentUser() {
   return user;
 }
 
-// ── Auth helper: cari profil
-async function getCurrentProfile() {
-  const user = await getCurrentUser();
-  if (!user) return null;
-  const { data } = await db.from('profiles').select('*').eq('id', user.id).single();
-  return data;
-}
-
 // ── Girişə göndər və sonra eyni səhifəyə qaytar
 function goLogin() {
   location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search);
