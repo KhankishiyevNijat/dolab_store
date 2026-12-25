@@ -4,12 +4,14 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Profil — Dolab.az</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="assets/shared.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="icon" type="image/png" href="assets/favicon.png"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261224"/>
   <style>
     .profile-header { background:var(--white); border-bottom:1px solid var(--border); padding:40px 2.5rem 32px; }
     .profile-header-inner { max-width:1160px; margin:0 auto; display:flex; align-items:flex-start; gap:28px; flex-wrap:wrap; }
-    .avatar { width:96px; height:96px; border-radius:50%; overflow:hidden; border:3px solid var(--border); flex-shrink:0; background:var(--cream2); display:flex; align-items:center; justify-content:center; font-size:40px; cursor:pointer; }
+    .profile-name, .chat-bubble, .msg-thread-text { overflow-wrap:anywhere; }
+    .avatar { width:96px; height:96px; border-radius:50%; overflow:hidden; border:3px solid var(--border); flex-shrink:0; background:var(--cream2); display:flex; align-items:center; justify-content:center; font-size:40px; }
     .avatar img { width:100%; height:100%; object-fit:cover; }
     .profile-info { flex:1; }
     .profile-name { font-size:40px; color:var(--navy); margin-bottom:6px; }
@@ -36,7 +38,7 @@
     .tab-content.active { display:block; }
     .sold-overlay { position:absolute; inset:0; background:rgba(250,248,245,0.8); display:flex; align-items:center; justify-content:center; }
     .sold-tag { background:var(--navy); color:white; font-size:12px; padding:5px 14px; border-radius:20px; }
-    .empty-state { text-align:center; padding:48px; color:var(--muted); }
+    .empty-state { grid-column:1/-1; text-align:center; padding:48px; color:var(--muted); }
     .empty-state h3 { font-size:26px; color:var(--navy); margin-bottom:8px; }
 
     /* Edit profile form */
@@ -67,12 +69,16 @@
     .chat-back { display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--olive); cursor:pointer; margin-bottom:20px; background:none; border:none; font-family:inherit; }
     .chat-header { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:16px 20px; margin-bottom:16px; display:flex; align-items:center; gap:12px; }
     .chat-messages { display:flex; flex-direction:column; gap:10px; margin-bottom:16px; max-height:400px; overflow-y:auto; }
-    .chat-bubble { max-width:75%; padding:12px 16px; border-radius:14px; font-size:14px; line-height:1.5; }
-    .chat-bubble.sent { background:var(--olive); color:white; align-self:flex-end; border-bottom-right-radius:4px; }
-    .chat-bubble.received { background:var(--cream2); color:var(--navy); align-self:flex-start; border-bottom-left-radius:4px; }
-    .chat-bubble-time { font-size:11px; opacity:0.7; margin-top:4px; }
+    .chat-bubble { width:fit-content; white-space:pre-line; max-width:75%; padding:12px 16px; border-radius:14px; font-size:14px; line-height:1.5; }
+    .chat-row { display:flex; }
+    .chat-row.sent { justify-content:flex-end; }
+    .chat-row .chat-bubble-time { font-size:11px; color:var(--muted); margin-top:3px; }
+    .chat-row.sent .chat-bubble-time { text-align:right; }
+    .chat-bubble.image { padding:0; background:none; }
+    .chat-bubble.sent { background:var(--olive); color:white; border-bottom-right-radius:4px; }
+    .chat-bubble.received { background:var(--white); border:1px solid var(--border); color:var(--navy); border-bottom-left-radius:4px; }
     .chat-input-row { display:flex; gap:10px; }
-    .chat-input { flex:1; font-family:inherit; font-size:14px; font-weight:300; background:var(--cream2); border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; outline:none; transition:border-color 0.18s; }
+    .chat-input { min-width:0; flex:1; font-family:inherit; font-size:14px; font-weight:300; background:var(--cream2); border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; outline:none; transition:border-color 0.18s; }
     .chat-input:focus { border-color:var(--olive); background:var(--white); }
     .chat-send { font-family:inherit; font-size:14px; font-weight:400; color:var(--white); background:var(--olive); border:none; border-radius:10px; padding:12px 20px; cursor:pointer; }
     /* CHAT IMAGE */
@@ -82,7 +88,7 @@
     .chat-img-preview { width:100%; margin-bottom:8px; display:none; }
     .chat-img-preview img { max-width:200px; max-height:200px; border-radius:10px; border:1px solid var(--border); }
     .chat-img-preview-remove { font-size:12px; color:#d94f4f; cursor:pointer; margin-top:4px; display:block; background:none; border:none; font-family:inherit; }
-    .chat-bubble img { max-width:200px; max-height:200px; border-radius:10px; display:block; margin-bottom:4px; }
+    .chat-bubble img { max-width:220px; max-height:260px; border-radius:10px; display:block; }
 
     #avatarInput { display:none; }
     .offer-bubble { border:1.5px solid var(--border); border-radius:14px; padding:14px 16px; max-width:260px; background:var(--cream2); display:flex; flex-direction:column; }
@@ -105,7 +111,7 @@
       .profile-header-inner { flex-direction:column; align-items:center; text-align:center; gap:12px; flex-wrap:nowrap; }
       .avatar { width:80px; height:80px; font-size:32px; flex-shrink:0; }
       .profile-info { flex:none; width:100%; }
-      .profile-name { font-size:22px; margin-bottom:6px; }
+      .profile-name { font-size:30px; margin-bottom:6px; }
       .profile-meta { justify-content:center; gap:8px; font-size:12px; margin-bottom:10px; }
       .profile-stats { justify-content:center; gap:28px; }
       .stat-num { font-size:24px; }
@@ -113,16 +119,12 @@
       .profile-actions { flex-direction:row; justify-content:center; margin-left:0; align-items:center; gap:8px; width:100%; }
       .btn-follow, .btn-msg, .btn-logout { padding:9px 20px; font-size:13px; }
       .profile-tabs { padding:0 4px; }
-      .tab { padding:10px 8px; font-size:11.5px; }
+      .tab { padding:12px 11px; font-size:13px; }
       .profile-content { padding:16px 12px 80px; }
       .edit-card { padding:16px 12px; }
-      footer { padding:24px 14px 16px; }
-      .footer-top { flex-direction:column; gap:16px; margin-bottom:20px; }
-      .footer-logo img { height:60px; }
-      .footer-logo p { font-size:12px; }
-      .footer-col h4 { font-size:17px; margin-bottom:10px; }
-      .footer-col a { font-size:12.5px; margin-bottom:7px; }
-      .footer-bottom { padding-top:14px; font-size:11px; flex-direction:column; text-align:center; gap:4px; }
+      .chat-messages { max-height:calc(100dvh - 380px); min-height:220px; }
+      .chat-bubble { max-width:85%; }
+      .chat-send { padding:12px 14px; }
     }
   </style>
 </head>
@@ -131,23 +133,53 @@
 <div class="topbar">🎉 Dolab.az-a xoş gəldiniz — <strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
 
 <nav>
-  <a class="logo-wrap" href="index.html">
-    <img src="assets/dolablogo.png" alt="Dolab.az" style="mix-blend-mode:multiply;">
-  </a>
-  <button class="-btn">
-    <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="0" y1="1" x2="14" y2="1"/><line x1="0" y1="5" x2="14" y2="5"/><line x1="0" y1="9" x2="14" y2="9"/></svg>
-    Kataloq
-    <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="1 1 5 5 9 1"/></svg>
-  </button>
+  <a class="logo-wrap" href="index.html"><img src="assets/logo.png" alt="Dolab.az" width="112" height="38"></a>
+  <div class="catalog-wrap">
+    <button type="button" class="catalog-btn" aria-expanded="false">
+      <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="0" y1="1" x2="14" y2="1"/><line x1="0" y1="5" x2="14" y2="5"/><line x1="0" y1="9" x2="14" y2="9"/></svg>
+      Kataloq
+      <svg class="chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="1 1 5 5 9 1"/></svg>
+    </button>
+    <div class="catalog-dropdown">
+      <div class="dropdown-sub">
+        <button type="button" class="dropdown-sub-btn">
+          🛍️ Məhsullar
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="dropdown-sub-menu">
+          <a href="category.html">Hamısı</a>
+          <a href="category.html?cat=Qadın">👗 Qadın</a>
+          <a href="category.html?cat=Kişi">👔 Kişi</a>
+          <a href="category.html?cat=Uşaq">🧒 Uşaq</a>
+          <a href="category.html?cat=Dizayner">✨ Brendlər</a>
+          <a href="category.html?cat=Ayaqqabı">👟 Ayaqqabı</a>
+          <a href="category.html?cat=İdman">🏃 İdman</a>
+          <a href="category.html?cat=Aksessuar">💍 Aksessuar</a>
+          <a href="category.html?cat=Xüsusi gün geyimi">💐 Xüsusi gün geyimi</a>
+          <a href="category.html?cat=Çantalar">👜 Çantalar</a>
+          <a href="category.html?cat=Baxım">💄 Baxım</a>
+          <a href="category.html?cat=Ev əşyaları">🏠 Ev əşyaları</a>
+          <a href="category.html?cat=Parfüm">🌸 Parfüm</a>
+          <a href="category.html?cat=Digər">📦 Digər</a>
+        </div>
+      </div>
+      <div class="dropdown-divider"></div>
+      <div class="dropdown-section-label">✨ Xüsusi</div>
+      <a href="auction.html">🔨 Auksiyon</a>
+      <a href="swipe.html">💫 Kəşf et</a>
+      <a href="feed.html">📱 Feed</a>
+      <a href="blog.html">📝 Blog</a>
+    </div>
+  </div>
   <div class="search-bar">
     <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input type="text" placeholder="Məhsul, brend, kateqoriya axtar...">
+    <input type="search" id="searchInput" placeholder="Məhsul, brend, kateqoriya axtar..." aria-label="Axtarış">
   </div>
   <div class="nav-right">
     <a class="btn-auth" id="nav-auth-btn" href="login.html">Giriş | Qeydiyyat</a>
     <a class="btn-sell" href="sell.html">İndi sat</a>
-    <a class="icon-btn" href="favorites.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></a>
-    <a class="icon-btn" href="profile.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
+    <a class="icon-btn fav-link" href="favorites.html" title="Sevimlilər" aria-label="Sevimlilər"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></a>
+    <a class="icon-btn" id="nav-profile-btn" href="profile.html" title="Profil" aria-label="Profil"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
   </div>
 </nav>
 
@@ -161,8 +193,8 @@
 </div>
 
 <div class="profile-tabs" id="profileTabs">
-  <button class="tab active" onclick="showTab('listings',this)">Aktiv elanlar</button>
-  <button class="tab" onclick="showTab('sold',this)">Satılanlar</button>
+  <button class="tab active" id="listingsTab" onclick="showTab('listings',this)">Aktiv elanlar</button>
+  <button class="tab" id="soldTab" onclick="showTab('sold',this)">Satılanlar</button>
   <button class="tab" id="messagesTab" onclick="showTab('messages',this)" style="display:none;">Mesajlar <span id="msgBadge"></span></button>
   <button class="tab" id="editTab" onclick="showTab('edit',this)" style="display:none;">Profili redaktə et</button>
   <button class="tab" onclick="showTab('reviews',this)">Rəylər <span id="reviewsBadge"></span></button>
@@ -197,11 +229,11 @@
       </div>
       <div class="form-group">
         <label class="form-label">Ad Soyad</label>
-        <input class="form-input" type="text" id="editName" placeholder="Ad Soyad">
+        <input class="form-input" type="text" id="editName" maxlength="60" placeholder="Ad Soyad">
       </div>
       <div class="form-group">
         <label class="form-label">Telefon</label>
-        <input class="form-input" type="tel" id="editPhone" placeholder="+994 50 000 00 00">
+        <input class="form-input" type="tel" id="editPhone" maxlength="20" placeholder="+994 50 000 00 00">
       </div>
       <div class="form-group">
         <label class="form-label">Məkan</label>
@@ -209,7 +241,7 @@
           <option>Bakı</option><option>Sumqayıt</option><option>Gəncə</option><option>Lənkəran</option>
         </select>
       </div>
-      <button class="btn-save" onclick="saveProfile()">Yadda saxla</button>
+      <button class="btn-save" id="saveBtn" onclick="saveProfile()">Yadda saxla</button>
     </div>
   </div>
 </div>
@@ -217,411 +249,446 @@
 <footer>
   <div class="footer-inner">
     <div class="footer-top">
-      <div class="footer-logo"><img src="assets/dolablogo.png" alt="Dolab.az"><p>Azərbaycanda ikinci əl moda üçün ən etibarlı platforma.</p></div>
-      <div class="footer-col"><h4>Kəşf et</h4><a href="category.html?cat=Qadın">Qadın</a><a href="category.html?cat=Kişi">Kişi</a></div>
-      <div class="footer-col"><h4>Satıcılar</h4><a href="howtosell.html">Necə satmalı</a></div>
-      <div class="footer-col"><h4>Şirkət</h4><a href="haqqimizda.html">Haqqımızda</a><a href="elaqe.html">Əlaqə</a></div>
+      <div class="footer-logo">
+        <img src="assets/logo.png" alt="Dolab.az">
+        <p>Azərbaycanda ikinci əl moda platforması. Komissiya yoxdur.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Kəşf et</h4>
+        <a href="category.html?cat=Qadın">Qadın geyimləri</a>
+        <a href="category.html?cat=Kişi">Kişi geyimləri</a>
+        <a href="category.html?cat=Uşaq">Uşaq geyimləri</a>
+        <a href="category.html?cat=Dizayner">Brendlər</a>
+      </div>
+      <div class="footer-col">
+        <h4>Satıcılar</h4>
+        <a href="howtosell.html">Necə satmalı</a>
+        <a href="tariflər.html">Tariflər</a>
+        <a href="catdirilma.html">Çatdırılma</a>
+        <a href="odenis.html">Ödəniş</a>
+      </div>
+      <div class="footer-col">
+        <h4>Şirkət</h4>
+        <a href="haqqimizda.html">Haqqımızda</a>
+        <a href="blog.html">Blog</a>
+        <a href="elaqe.html">Əlaqə</a>
+        <a href="privacy.html">Gizlilik siyasəti</a>
+      </div>
     </div>
-    <div class="footer-bottom"><span>© 2025 Dolab.az</span></div>
+    <div class="footer-bottom">
+      <span>© 2026 Dolab.az — Bütün hüquqlar qorunur</span>
+      <span class="footer-place">Bakı, Azərbaycan 🇦🇿</span>
+    </div>
   </div>
 </footer>
 
+<div class="mobile-bottom-nav" role="navigation" aria-label="Əsas menyu">
+  <a href="index.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Ana səhifə</a>
+  <a href="category.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Axtar</a>
+  <a href="sell.html" class="bnav-sell" aria-label="Elan yerləşdir"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
+  <a href="favorites.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Sevimlilər</a>
+  <a href="profile.html" class="bnav-item active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</a>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js"></script>
+<script src="assets/supabase-client.js?v=20261224"></script>
+<script src="assets/site.js?v=20261224"></script>
 <script>
-const urlParams = new URLSearchParams(window.location.search);
-const profileIdParam = urlParams.get('id');
-let viewedProfile = null;
+const profileIdParam = new URLSearchParams(window.location.search).get('id');
+const $ = id => document.getElementById(id);
 let currentUser = null;
+let profileId = null;
 let isOwnProfile = false;
 
 async function loadProfile() {
   currentUser = await getCurrentUser();
+  profileId = profileIdParam || (currentUser && currentUser.id);
+  if (!profileId) { goLogin(); return; }
+  isOwnProfile = !!currentUser && currentUser.id === profileId;
 
-  const profileId = profileIdParam || (currentUser ? currentUser.id : null);
-  if (!profileId) { location.href = 'login.html'; return; }
-
-  isOwnProfile = currentUser && currentUser.id === profileId;
-
-  const { data: profile } = await db.from('profiles').select('*').eq('id', profileId).single();
-  if (!profile) { location.href = 'index.html'; return; }
-  viewedProfile = profile;
-
-  // Count products
-  const { count: activeCount } = await db.from('products')
-    .select('*', { count: 'exact', head: true })
-    .eq('seller_id', profileId).eq('is_active', true).eq('is_sold', false);
-
-  const { count: soldCount } = await db.from('products')
-    .select('*', { count: 'exact', head: true })
-    .eq('seller_id', profileId).eq('is_sold', true);
-
-  document.title = (profile.full_name || 'Profil') + ' — Dolab.az';
-
-  const avatarHtml = profile.avatar_url
-    ? `<img src="${safeUrl(profile.avatar_url)}" alt="${escapeHtml(profile.full_name)}">`
-    : '👤';
-
-  const approvedBadge = isOwnProfile && !profile.is_approved
-    ? `<span class="pending-badge">⏳ Admin təsdiqini gözləyir</span>`
-    : '';
-
-  // Follow yoxla
-  let isFollowing = false;
-  if (currentUser && !isOwnProfile) {
-    const { data: followData } = await db.from('follows')
-      .select('id').eq('follower_id', currentUser.id).eq('following_id', profileId).maybeSingle();
-    isFollowing = !!followData;
+  // Başqasının telefon nömrəsi sorğulanmır
+  const { data: profile, error } = await db.from('profiles')
+    .select(isOwnProfile ? '*' : 'id,full_name,avatar_url,location,rating,created_at')
+    .eq('id', profileId).maybeSingle();
+  if (error || !profile) {
+    $('profileHeader').innerHTML = `
+      <div class="empty-state" style="width:100%;">
+        <h3>${profile === null && !error ? 'Profil tapılmadı' : 'Profil yüklənmədi'}</h3>
+        <p>${profile === null && !error ? 'İstifadəçi hesabını silib və ya link yanlışdır.' : 'Səhifəni yeniləyib bir daha cəhd edin.'}</p>
+        ${isOwnProfile ? '<br><button class="btn-logout" onclick="doLogout()">Çıxış</button>' : ''}
+      </div>`;
+    $('profileTabs').style.display = 'none';
+    document.querySelector('.profile-content').style.display = 'none';
+    return;
   }
-  const { count: followersCount } = await db.from('follows')
-    .select('*', { count: 'exact', head: true }).eq('following_id', profileId);
 
-  document.getElementById('profileHeader').innerHTML = `
-    <div class="avatar">${avatarHtml}</div>
+  const countProducts = sold => {
+    const q = db.from('products').select('id', { count: 'exact', head: true }).eq('seller_id', profileId).eq('is_sold', sold);
+    return sold ? q : q.eq('is_active', true);
+  };
+  const [active, sold, followers, following] = await Promise.all([
+    countProducts(false),
+    countProducts(true),
+    db.from('follows').select('following_id', { count: 'exact', head: true }).eq('following_id', profileId),
+    currentUser && !isOwnProfile
+      ? db.from('follows').select('following_id').eq('follower_id', currentUser.id).eq('following_id', profileId).limit(1)
+      : { data: [] }
+  ]);
+
+  const name = profile.full_name || 'İstifadəçi';
+  document.title = name + ' — Dolab.az';
+  $('profileHeader').innerHTML = `
+    <div class="avatar">${profile.avatar_url ? `<img src="${safeUrl(profile.avatar_url)}" alt="${escapeHtml(name)}">` : '👤'}</div>
     <div class="profile-info">
-      <h1 class="profile-name">${escapeHtml(profile.full_name || 'İstifadəçi')}</h1>
+      <h1 class="profile-name">${escapeHtml(name)}</h1>
       <div class="profile-meta">
-        <span>📍 ${escapeHtml(profile.location || 'Bakı')}</span>
+        ${profile.location ? `<span>📍 ${escapeHtml(profile.location)}</span>` : ''}
         ${profile.rating ? `<span>⭐ ${escapeHtml(profile.rating)} reytinq</span>` : ''}
-        <span>🕐 ${new Date(profile.created_at).toLocaleDateString('en-GB', {year:'numeric',month:'long'})}</span>
-        ${approvedBadge}
+        <span>🕐 ${formatMonth(profile.created_at)}</span>
+        ${isOwnProfile && !profile.is_approved ? '<span class="pending-badge">⏳ Admin təsdiqini gözləyir</span>' : ''}
       </div>
       <div class="profile-stats">
-        <div class="stat-item"><div class="stat-num">${soldCount || 0}</div><div class="stat-label">Satış</div></div>
-        <div class="stat-item"><div class="stat-num">${activeCount || 0}</div><div class="stat-label">Aktiv elan</div></div>
-        <div class="stat-item"><div class="stat-num">${followersCount || 0}</div><div class="stat-label">İzləyici</div></div>
+        <div class="stat-item"><div class="stat-num">${sold.count || 0}</div><div class="stat-label">Satış</div></div>
+        <div class="stat-item"><div class="stat-num">${active.count || 0}</div><div class="stat-label">Aktiv elan</div></div>
+        <div class="stat-item"><div class="stat-num" id="followerCount">${followers.count || 0}</div><div class="stat-label">İzləyici</div></div>
       </div>
     </div>
     <div class="profile-actions">
       ${isOwnProfile
-        ? `<button class="btn-logout" onclick="doLogout()">Çıxış</button>`
-        : `<button class="btn-follow" id="followBtn" onclick="toggleFollow('${jsString(profileId)}')" style="${isFollowing ? 'background:var(--cream2);color:var(--navy);border:1.5px solid var(--border);' : ''}">${isFollowing ? '✓ İzlənir' : 'İzlə'}</button>
-           <button class="btn-msg" onclick="openDirectMsg('${jsString(profileId)}','${jsString(profile.full_name||'İstifadəçi')}')">💬 Mesaj</button>`
-      }
-    </div>
-  `;
+        ? `${profile.is_admin ? '<a class="btn-msg" href="admin.html" style="text-decoration:none;">🔐 Admin panel</a>' : ''}<button class="btn-logout" onclick="doLogout()">Çıxış</button>`
+        : `<button class="btn-follow" id="followBtn" onclick="toggleFollow()"></button>
+           <button class="btn-msg" onclick="openDirectMsg()">💬 Mesaj</button>`}
+    </div>`;
+  if (!isOwnProfile) setFollowing((following.data || []).length > 0);
 
-  // Show edit tab for own profile
+  $('listingsTab').textContent = `Aktiv elanlar (${active.count || 0})`;
+  $('soldTab').textContent = `Satılanlar (${sold.count || 0})`;
+
   if (isOwnProfile) {
-    document.getElementById('editTab').style.display = 'block';
-    document.getElementById('messagesTab').style.display = 'block';
-    loadMessages(profileId);
-    if (profile.avatar_url) {
-      document.getElementById('editAvatar').innerHTML = '<img src="' + safeUrl(profile.avatar_url) + '" style="width:100%;height:100%;object-fit:cover;">';
-    }
-    document.getElementById('editName').value = profile.full_name || '';
-    document.getElementById('editPhone').value = profile.phone || '';
-    if (profile.location) document.getElementById('editLocation').value = profile.location;
+    $('editTab').style.display = 'block';
+    $('messagesTab').style.display = 'block';
+    fillEditForm(profile);
+    loadMessages();
+    if (location.hash === '#messages') $('messagesTab').click();
   }
 
-  // Update tab labels
-  document.querySelector('[onclick="showTab(\'listings\',this)"]').textContent = `Aktiv elanlar (${activeCount || 0})`;
-  document.querySelector('[onclick="showTab(\'sold\',this)"]').textContent = `Satılanlar (${soldCount || 0})`;
-
-  loadListings(profileId);
-  loadSold(profileId);
+  loadListings();
+  loadSold();
   loadReviews(profileId);
 }
 
-async function loadListings(sellerId) {
-  const { data } = await db.from('products_with_seller')
-    .select('*')
-    .eq('seller_id', sellerId)
-    .eq('is_sold', false)
-    .order('created_at', { ascending: false });
-
-  const grid = document.getElementById('listingsGrid');
-  if (!data || data.length === 0) {
-    grid.innerHTML = `<div class="empty-state"><h3>Hələ elan yoxdur</h3><p>${isOwnProfile ? 'İlk məhsulunu yerləşdir!' : ''}</p>${isOwnProfile ? '<br><a class="btn-sell" href="sell.html">İndi sat</a>' : ''}</div>`;
+async function loadListings() {
+  const grid = $('listingsGrid');
+  const { data, error } = await queryAvailable(q => q.eq('seller_id', profileId).order('created_at', { ascending: false }));
+  if (error) { grid.innerHTML = '<div class="empty-state"><h3>Elanlar yüklənmədi</h3><p>Səhifəni yeniləyin.</p></div>'; return; }
+  if (!data.length) {
+    grid.innerHTML = `<div class="empty-state"><h3>Hələ elan yoxdur</h3>${isOwnProfile ? '<p>İlk məhsulunu yerləşdir!</p><br><a class="btn-browse" href="sell.html">İndi sat</a>' : ''}</div>`;
     return;
   }
-  grid.innerHTML = data.map(createProductCard).join('');
+  await renderProductCards(grid, data);
 }
 
-async function loadSold(sellerId) {
-  const { data } = await db.from('products')
-    .select('*')
-    .eq('seller_id', sellerId)
-    .eq('is_sold', true)
-    .order('updated_at', { ascending: false });
-
-  const grid = document.getElementById('soldGrid');
-  if (!data || data.length === 0) {
-    grid.innerHTML = `<div class="empty-state"><h3>Hələ satış yoxdur</h3></div>`;
+async function loadSold() {
+  const grid = $('soldGrid');
+  const { data } = await db.from('products').select('*').eq('seller_id', profileId).eq('is_sold', true)
+    .order('created_at', { ascending: false });
+  if (!data || !data.length) {
+    grid.innerHTML = '<div class="empty-state"><h3>Hələ satış yoxdur</h3></div>';
     return;
   }
-  grid.innerHTML = data.map(p => `
-    <a class="card" href="product.html?id=${encodeURIComponent(p.id)}" style="position:relative;">
-      <div class="card-img" style="position:relative;">
-        ${p.images && p.images[0]
-          ? `<img src="${safeUrl(getProductImageUrl(p.images[0]))}" style="width:100%;height:100%;object-fit:cover;">`
-          : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:52px;background:linear-gradient(135deg,#f3efe9,#e8d5c4);">📦</div>`
-        }
-        <div class="sold-overlay"><span class="sold-tag">Satıldı</span></div>
-      </div>
-      <div class="card-body">
-        <div class="card-brand">${escapeHtml(p.brand || '')}</div>
-        <div class="card-name">${escapeHtml(p.title)}</div>
-        <div class="card-footer"><span class="card-price">${formatPrice(p.price)}</span></div>
-      </div>
-    </a>
-  `).join('');
+  await renderProductCards(grid, data);
+}
+
+// ── Profil redaktəsi
+function setAvatar(url) {
+  const html = `<img src="${safeUrl(url)}" alt="" style="width:100%;height:100%;object-fit:cover;">`;
+  $('editAvatar').innerHTML = html;
+  document.querySelector('#profileHeader .avatar').innerHTML = html;
+}
+
+function fillEditForm(profile) {
+  if (profile.avatar_url) setAvatar(profile.avatar_url);
+  $('editName').value = profile.full_name || '';
+  $('editPhone').value = profile.phone || '';
+  const select = $('editLocation');
+  if (profile.location) {
+    // Siyahıda olmayan məkan itməsin
+    if (![...select.options].some(o => o.value === profile.location)) select.add(new Option(profile.location, profile.location));
+    select.value = profile.location;
+  }
 }
 
 async function saveProfile() {
-  const name     = document.getElementById('editName').value.trim();
-  const phone    = document.getElementById('editPhone').value.trim();
-  const userLocation = document.getElementById('editLocation').value;
-
-  const { error } = await db.from('profiles')
-    .update({ full_name: name, phone, location: userLocation })
-    .eq('id', currentUser.id);
-
-  if (!error) {
-    alert('Profil yeniləndi!');
-    window.location.reload();
-  }
-}
-
-async function loadMessages(userId) {
-  const container = document.getElementById('messagesContainer');
-  if (!container) return;
-
-  // Gələn mesajları yüklə - product və sender məlumatları ilə
-  const { data: msgs } = await db
-    .from('messages')
-    .select('*, products(id,title,images), sender:profiles!messages_sender_id_fkey(id,full_name,avatar_url)')
-    .eq('receiver_id', userId)
-    .order('created_at', { ascending: false });
-
-  if (!msgs || msgs.length === 0) {
-    container.innerHTML = '<div class="empty-state"><h3>Mesaj yoxdur</h3><p>Alıcılar məhsullarınız haqqında sual verdikdə burada görünəcək.</p></div>';
+  const full_name = $('editName').value.trim();
+  if (!full_name) { alert('Ad daxil edin.'); return; }
+  $('saveBtn').disabled = true;
+  const { data, error } = await db.from('profiles')
+    .update({ full_name, phone: $('editPhone').value.trim(), location: $('editLocation').value })
+    .eq('id', currentUser.id).select('id');
+  $('saveBtn').disabled = false;
+  if (error || !data.length) {
+    alert('Profil yenilənmədi. ' + (error ? error.message : 'Yenidən daxil olub cəhd edin.'));
     return;
   }
-
-  // Unread sayı
-  const unreadCount = msgs.filter(m => !m.is_read).length;
-  if (unreadCount > 0) {
-    document.getElementById('msgBadge').innerHTML = `<span class="msg-badge">${unreadCount}</span>`;
-  }
-
-  // Thread-ləri sender+product-a görə qruplaşdır
-  const threads = {};
-  msgs.forEach(m => {
-    const key = `${m.sender_id}_${m.product_id}`;
-    if (!threads[key]) threads[key] = { ...m, count: 0, unread: 0 };
-    threads[key].count++;
-    if (!m.is_read) threads[key].unread++;
-  });
-
-  container.innerHTML = Object.values(threads).map(t => `
-    <div class="msg-thread ${t.unread > 0 ? 'msg-unread' : ''}" onclick="openChat('${jsString(t.sender_id)}','${jsString(t.product_id)}','${jsString(t.sender?.full_name || 'İstifadəçi')}')">
-      <div class="msg-thread-header">
-        <div class="msg-thread-avatar">
-          ${t.sender?.avatar_url ? `<img src="${safeUrl(t.sender.avatar_url)}">` : '👤'}
-        </div>
-        <div>
-          <div class="msg-thread-name">${escapeHtml(t.sender?.full_name || 'İstifadəçi')}</div>
-          <div class="msg-thread-product">📦 ${escapeHtml(t.products?.title || 'Məhsul')}</div>
-        </div>
-        <div class="msg-thread-time">${new Date(t.created_at).toLocaleDateString('az-AZ')}</div>
-      </div>
-      <div class="msg-thread-text">${escapeHtml(t.content.substring(0, 100))}${t.content.length > 100 ? '...' : ''}</div>
-    </div>
-  `).join('');
-}
-
-async function openChat(senderId, productId, senderName) {
-  const container = document.getElementById('messagesContainer');
-
-  // Bütün mesajları yüklə bu thread üçün
-  const { data: msgs } = await db
-    .from('messages')
-    .select('*')
-    .or(`and(sender_id.eq.${senderId},receiver_id.eq.${currentUser.id}),and(sender_id.eq.${currentUser.id},receiver_id.eq.${senderId})`)
-    .eq('product_id', productId)
-    .order('created_at', { ascending: true });
-
-  // Oxundu işarələ
-  await db.from('messages').update({ is_read: true })
-    .eq('sender_id', senderId).eq('receiver_id', currentUser.id).eq('product_id', productId);
-
-  const { data: product } = await db.from('products').select('id,title').eq('id', productId).single();
-
-  container.innerHTML = `
-    <button class="chat-back" onclick="loadMessages('${jsString(currentUser.id)}')">← Geriyə</button>
-    <div class="chat-header">
-      <div style="font-size:22px;">💬</div>
-      <div>
-        <div style="font-size:15px;font-weight:400;color:var(--navy);">${escapeHtml(senderName)}</div>
-        <div style="font-size:12px;color:var(--olive);">📦 ${escapeHtml(product?.title || 'Məhsul')}</div>
-      </div>
-      <a href="product.html?id=${encodeURIComponent(productId)}" style="margin-left:auto;font-size:13px;color:var(--olive);text-decoration:none;">Məhsula bax →</a>
-    </div>
-    <div class="chat-messages" id="chatMsgs">
-      ${(msgs || []).map(m => `
-        <div>
-          <div class="chat-bubble ${m.sender_id === currentUser.id ? 'sent' : 'received'}">
-            ${(() => {
-              try {
-                const p = JSON.parse(m.content);
-                if (p.type === 'offer') {
-                  const isOwn = m.sender_id === currentUser.id;
-                  let statusHtml = '';
-                  if (p.status === 'accepted') statusHtml = '<div><span class="offer-status offer-accepted">✅ Qəbul edildi</span></div>';
-                  else if (p.status === 'rejected') statusHtml = '<div><span class="offer-status offer-rejected">❌ Rədd edildi</span></div>';
-                  else if (!isOwn) statusHtml = `<div class="offer-actions"><button class="offer-accept" onclick="respondToOffer('${jsString(m.id)}',true,'${jsString(m.sender_id)}','${jsString(productId)}','${jsString(senderName)}')">✅ Qəbul et</button><button class="offer-reject" onclick="respondToOffer('${jsString(m.id)}',false,'${jsString(m.sender_id)}','${jsString(productId)}','${jsString(senderName)}')">❌ Rədd et</button></div>`;
-                  else statusHtml = '<div style="font-size:12px;color:var(--muted);margin-top:4px;">Cavab gözlənilir...</div>';
-                  return `<div class="offer-bubble ${isOwn?'sent':''}"><div class="offer-label">💰 Qiymət təklifi</div><div class="offer-amount">₼${escapeHtml(p.amount)}</div>${statusHtml}</div>`;
-                }
-              } catch(e) {}
-              if (p.type === 'image' && p.url) {
-                return '<img src="' + safeUrl(p.url) + '" alt="Şəkil" onclick="window.open(this.src,\'_blank\')" style="cursor:zoom-in;max-width:200px;max-height:200px;border-radius:10px;display:block;margin-bottom:4px;">';
-              }
-              return escapeHtml(m.content);
-            })()}
-            <div class="chat-bubble-time">${new Date(m.created_at).toLocaleTimeString('az-AZ', {hour:'2-digit',minute:'2-digit'})}</div>
-          </div>
-        </div>
-      `).join('')}
-    </div>
-    <div style="margin-bottom:8px;">
-      <button onclick="showOfferInput('${jsString(senderId)}','${jsString(productId)}','${jsString(senderName)}')" style="font-family:inherit;font-size:13px;color:var(--olive);background:none;border:1.5px solid var(--olive);border-radius:8px;padding:7px 14px;cursor:pointer;">💰 Qiymət təklif et</button>
-    </div>
-    <div class="offer-input-wrap" id="offerInputWrap">
-      <label>Nə qədər təklif edirsiz? (₼)</label>
-      <input class="offer-price-input" type="number" id="offerPrice" placeholder="0">
-      <button class="offer-send-btn" onclick="sendOfferMsg('${jsString(senderId)}','${jsString(productId)}','${jsString(senderName)}')">Təklifi göndər</button>
-    </div>
-    <div class="chat-img-preview" id="chatImgPreview">
-      <img id="chatImgPreviewImg" src="">
-      <button class="chat-img-preview-remove" onclick="removeChatImg()">✕ Şəkli sil</button>
-    </div>
-    <input type="file" id="chatImgInput" accept="image/*" onchange="previewChatImg(this,'${jsString(senderId)}','${jsString(productId)}','${jsString(senderName)}')">
-    <div class="chat-input-row">
-      <div class="chat-img-btn" onclick="document.getElementById('chatImgInput').click()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-      </div>
-      <input class="chat-input" id="chatReply" placeholder="Cavab yaz..." onkeydown="if(event.key==='Enter')sendReply('${jsString(senderId)}','${jsString(productId)}','${jsString(senderName)}')">
-      <button class="chat-send" onclick="sendReply('${jsString(senderId)}','${jsString(productId)}','${jsString(senderName)}')">Göndər</button>
-    </div>
-  `;
-
-  // Aşağıya scroll et
-  setTimeout(() => {
-    const msgs = document.getElementById('chatMsgs');
-    if (msgs) msgs.scrollTop = msgs.scrollHeight;
-  }, 100);
+  alert('Profil yeniləndi!');
+  window.location.reload();
 }
 
 async function uploadAvatar(input) {
   const file = input.files[0];
+  input.value = '';
   if (!file) return;
-  const status = document.getElementById('avatarStatus');
+  const status = $('avatarStatus');
+  status.style.color = '';
   status.textContent = 'Yüklənir...';
-  const ext = file.name.split('.').pop();
-  const path = `${currentUser.id}/avatar.${ext}`;
-  await db.storage.from('avatars').remove([path]);
-  const { error } = await db.storage.from('avatars').upload(path, file, { upsert: true });
-  if (error) { status.textContent = 'Xəta baş verdi.'; return; }
-  const { data } = db.storage.from('avatars').getPublicUrl(path);
-  await db.from('profiles').update({ avatar_url: data.publicUrl }).eq('id', currentUser.id);
-  document.getElementById('editAvatar').innerHTML = `<img src="${data.publicUrl}" style="width:100%;height:100%;object-fit:cover;">`;
-  status.textContent = '✓ Şəkil yeniləndi!';
-  status.style.color = 'var(--olive)';
-  const h = document.querySelector('#profileHeader .avatar');
-  if (h) h.innerHTML = `<img src="${data.publicUrl}" style="width:100%;height:100%;object-fit:cover;">`;
+  try {
+    // Hər dəfə yeni ad: köhnə şəkil brauzer yaddaşında qalmasın
+    const path = await uploadImage('avatars', `${currentUser.id}/avatar_${Date.now()}`, file, 512);
+    const url = db.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+    const { error } = await db.from('profiles').update({ avatar_url: url }).eq('id', currentUser.id);
+    if (error) throw new Error(error.message);
+    setAvatar(url);
+    status.textContent = '✓ Şəkil yeniləndi!';
+    status.style.color = 'var(--olive)';
+  } catch (e) {
+    status.textContent = e.message;
+    status.style.color = '#d94f4f';
+  }
 }
 
-function showOfferInput() {
-  const wrap = document.getElementById('offerInputWrap');
-  if (wrap) { wrap.classList.toggle('show'); if(wrap.classList.contains('show')) document.getElementById('offerPrice').focus(); }
+// ── Mesajlar
+let threads = [];
+let chat = null; // açıq söhbət: { otherId, productId, name, signature, timer }
+
+async function loadMessages() {
+  closeChat();
+  const container = $('messagesContainer');
+  const me = currentUser.id;
+  const { data: msgs, error } = await db.from('messages')
+    .select('*, products(id,title), sender:profiles!messages_sender_id_fkey(id,full_name,avatar_url), receiver:profiles!messages_receiver_id_fkey(id,full_name,avatar_url)')
+    .or(`sender_id.eq.${me},receiver_id.eq.${me}`)
+    .order('created_at', { ascending: false }).limit(1000);
+
+  if (error) {
+    container.innerHTML = '<div class="empty-state"><h3>Mesajlar yüklənmədi</h3><p>Səhifəni yeniləyib bir daha cəhd edin.</p></div>';
+    return;
+  }
+
+  // Həmsöhbət + məhsul üzrə qruplaşdır (siyahı yenidən köhnəyə doğrudur)
+  const byKey = new Map();
+  msgs.forEach(m => {
+    const mine = m.sender_id === me;
+    const otherId = mine ? m.receiver_id : m.sender_id;
+    const key = otherId + '_' + m.product_id;
+    if (!byKey.has(key)) byKey.set(key, { otherId, other: mine ? m.receiver : m.sender, productId: m.product_id, product: m.products, last: m, mine, unread: 0 });
+    if (!mine && !m.is_read) byKey.get(key).unread++;
+  });
+  threads = [...byKey.values()];
+
+  const unread = threads.reduce((n, t) => n + t.unread, 0);
+  $('msgBadge').innerHTML = unread ? `<span class="msg-badge">${unread > 99 ? '99+' : unread}</span>` : '';
+
+  container.innerHTML = threads.length ? threads.map((t, i) => `
+    <div class="msg-thread ${t.unread ? 'msg-unread' : ''}" role="button" tabindex="0" onclick="openThread(${i})" onkeydown="if(event.key==='Enter')openThread(${i})">
+      <div class="msg-thread-header">
+        <div class="msg-thread-avatar">${t.other?.avatar_url ? `<img src="${safeUrl(t.other.avatar_url)}" alt="">` : '👤'}</div>
+        <div>
+          <div class="msg-thread-name">${escapeHtml(t.other?.full_name || 'İstifadəçi')}</div>
+          <div class="msg-thread-product">${t.product ? '📦 ' + escapeHtml(t.product.title) : 'Birbaşa mesaj'}</div>
+        </div>
+        <div class="msg-thread-time">${formatDate(t.last.created_at)}</div>
+      </div>
+      <div class="msg-thread-text">${t.mine ? 'Siz: ' : ''}${escapeHtml(messagePreview(t.last.content))}</div>
+    </div>`).join('')
+    : '<div class="empty-state"><h3>Mesaj yoxdur</h3><p>Satıcılara yazdığınız və sizə gələn mesajlar burada görünəcək.</p></div>';
 }
 
-async function sendOfferMsg(receiverId, productId, receiverName) {
-  const price = parseFloat(document.getElementById('offerPrice').value);
-  if (!price || price <= 0) { alert('Qiymət daxil edin'); return; }
-  const offerContent = JSON.stringify({ type: 'offer', amount: price, status: 'pending' });
-  await db.from('messages').insert({ product_id: productId, sender_id: currentUser.id, receiver_id: receiverId, content: offerContent });
-  document.getElementById('offerPrice').value = '';
-  document.getElementById('offerInputWrap').classList.remove('show');
-  openChat(receiverId, productId, receiverName);
+function closeChat() {
+  if (chat) clearInterval(chat.timer);
+  chat = null;
+  removeChatImg();
 }
 
-async function respondToOffer(msgId, accept, senderId, productId, senderName) {
-  const { data: msg } = await db.from('messages').select('content').eq('id', msgId).single();
-  const offer = JSON.parse(msg.content);
-  offer.status = accept ? 'accepted' : 'rejected';
-  await db.from('messages').update({ content: JSON.stringify(offer) }).eq('id', msgId);
-  await db.from('messages').insert({ product_id: productId, sender_id: currentUser.id, receiver_id: senderId, content: accept ? '✅ Təklifi qəbul etdim!' : '❌ Təklifi rədd etdim.' });
-  openChat(senderId, productId, senderName);
+const inThread = query => chat.productId ? query.eq('product_id', chat.productId) : query.is('product_id', null);
+
+async function openThread(i) {
+  const t = threads[i];
+  closeChat();
+  const current = chat = { otherId: t.otherId, productId: t.productId, signature: null, timer: null };
+
+  $('messagesContainer').innerHTML = `
+    <button class="chat-back" onclick="loadMessages()">← Geriyə</button>
+    <div class="chat-header">
+      <div class="msg-thread-avatar">${t.other?.avatar_url ? `<img src="${safeUrl(t.other.avatar_url)}" alt="">` : '👤'}</div>
+      <div style="min-width:0;">
+        <a href="profile.html?id=${encodeURIComponent(t.otherId)}" class="msg-thread-name" style="text-decoration:none;">${escapeHtml(t.other?.full_name || 'İstifadəçi')}</a>
+        <div class="msg-thread-product">${t.product ? '📦 ' + escapeHtml(t.product.title) : 'Birbaşa mesaj'}</div>
+      </div>
+      ${t.product ? `<a href="product.html?id=${encodeURIComponent(t.productId)}" style="margin-left:auto;font-size:13px;color:var(--olive);text-decoration:none;white-space:nowrap;">Məhsula bax →</a>` : ''}
+    </div>
+    <div class="chat-messages" id="chatMsgs"><div style="color:var(--muted);text-align:center;">Yüklənir...</div></div>
+    ${t.product ? `
+    <div style="margin-bottom:8px;">
+      <button onclick="toggleOfferInput()" style="font-family:inherit;font-size:13px;color:var(--olive);background:none;border:1.5px solid var(--olive);border-radius:8px;padding:7px 14px;cursor:pointer;">💰 Qiymət təklif et</button>
+    </div>
+    <div class="offer-input-wrap" id="offerInputWrap">
+      <label for="offerPrice">Nə qədər təklif edirsiniz? (₼)</label>
+      <input class="offer-price-input" type="number" inputmode="decimal" min="0" step="0.01" id="offerPrice" placeholder="0">
+      <button class="offer-send-btn" id="offerBtn" onclick="sendOffer()">Təklifi göndər</button>
+    </div>` : ''}
+    <div class="chat-img-preview" id="chatImgPreview">
+      <img id="chatImgPreviewImg" alt="">
+      <button class="chat-img-preview-remove" onclick="removeChatImg()">✕ Şəkli sil</button>
+    </div>
+    <input type="file" id="chatImgInput" accept="image/*" onchange="previewChatImg(this)">
+    <div class="chat-input-row">
+      <button type="button" class="chat-img-btn" onclick="$('chatImgInput').click()" aria-label="Şəkil əlavə et">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </button>
+      <input class="chat-input" id="chatReply" maxlength="2000" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter'&&!event.isComposing)sendReply()">
+      <button class="chat-send" id="chatSend" onclick="sendReply()">Göndər</button>
+    </div>`;
+
+  await refreshChat();
+  if (chat === current) current.timer = setInterval(() => { if (!document.hidden) refreshChat(true); }, 8000);
 }
 
+// Söhbəti yenilə; yalnız dəyişiklik olanda ekrana yazılır
+async function refreshChat(silent = false) {
+  const current = chat;
+  if (!current) return;
+  const me = currentUser.id, other = current.otherId;
+  const { data: msgs, error } = await inThread(db.from('messages').select('*'))
+    .or(`and(sender_id.eq.${other},receiver_id.eq.${me}),and(sender_id.eq.${me},receiver_id.eq.${other})`)
+    .order('created_at', { ascending: true });
+  if (chat !== current) return;
+  const box = $('chatMsgs');
+  if (error) {
+    if (!silent) box.innerHTML = '<div class="empty-state">Mesajlar yüklənmədi. Bir az sonra yenidən cəhd edin.</div>';
+    return;
+  }
+
+  const signature = JSON.stringify(msgs.map(m => [m.id, m.content]));
+  if (signature !== current.signature) {
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    const first = current.signature === null;
+    current.signature = signature;
+    box.innerHTML = msgs.map(renderMessage).join('');
+    if (first || atBottom || !silent) box.scrollTop = box.scrollHeight;
+  }
+
+  if (msgs.some(m => m.receiver_id === me && !m.is_read)) {
+    await inThread(db.from('messages').update({ is_read: true }))
+      .eq('sender_id', other).eq('receiver_id', me).eq('is_read', false);
+  }
+}
+
+function renderMessage(m) {
+  const own = m.sender_id === currentUser.id;
+  const side = own ? 'sent' : 'received';
+  const p = parseMessage(m.content);
+  let body;
+  if (p.type === 'offer') {
+    const status = p.status === 'accepted' ? '<div><span class="offer-status offer-accepted">✅ Qəbul edildi</span></div>'
+      : p.status === 'rejected' ? '<div><span class="offer-status offer-rejected">❌ Rədd edildi</span></div>'
+      : own ? '<div style="font-size:12px;color:var(--muted);margin-top:4px;">Cavab gözlənilir...</div>'
+      : `<div class="offer-actions"><button class="offer-accept" onclick="respondToOffer(this,'${jsString(m.id)}',true)">✅ Qəbul et</button><button class="offer-reject" onclick="respondToOffer(this,'${jsString(m.id)}',false)">❌ Rədd et</button></div>`;
+    body = `<div class="offer-bubble ${side}"><div class="offer-label">💰 Qiymət təklifi</div><div class="offer-amount">${formatPrice(p.amount)}</div>${status}</div>`;
+  } else if (p.type === 'image') {
+    body = `<div class="chat-bubble image"><a href="${safeUrl(p.url)}" target="_blank" rel="noopener"><img src="${safeUrl(p.url)}" alt="Şəkil"></a></div>`;
+  } else {
+    body = `<div class="chat-bubble ${side}" style="max-width:100%;">${escapeHtml(p.text)}</div>`;
+  }
+  return `<div class="chat-row ${side}"><div style="max-width:min(85%,460px);">${body}<div class="chat-bubble-time">${formatDate(m.created_at)}, ${formatTime(m.created_at)}</div></div></div>`;
+}
+
+async function insertMessage(content) {
+  const { error } = await db.from('messages').insert({
+    product_id: chat.productId || null,
+    sender_id: currentUser.id,
+    receiver_id: chat.otherId,
+    content
+  });
+  if (error) throw new Error(error.message);
+}
 
 let pendingChatImg = null;
 
 function previewChatImg(input) {
   const file = input.files[0];
+  input.value = '';
   if (!file) return;
+  removeChatImg();
   pendingChatImg = file;
-  const reader = new FileReader();
-  reader.onload = e => {
-    document.getElementById('chatImgPreviewImg').src = e.target.result;
-    document.getElementById('chatImgPreview').style.display = 'block';
-  };
-  reader.readAsDataURL(file);
+  $('chatImgPreviewImg').src = URL.createObjectURL(file);
+  $('chatImgPreview').style.display = 'block';
 }
 
 function removeChatImg() {
   pendingChatImg = null;
-  document.getElementById('chatImgPreview').style.display = 'none';
-  document.getElementById('chatImgPreviewImg').src = '';
-  document.getElementById('chatImgInput').value = '';
+  const img = $('chatImgPreviewImg');
+  if (!img) return;
+  if (img.src) URL.revokeObjectURL(img.src);
+  img.removeAttribute('src');
+  $('chatImgPreview').style.display = 'none';
 }
 
-async function uploadChatImage(file) {
-  const ext = file.name.split('.').pop();
-  const path = `chat/${currentUser.id}/${Date.now()}.${ext}`;
-  const { error } = await db.storage.from('product-images').upload(path, file, { upsert: true });
-  if (error) return null;
-  const { data } = db.storage.from('product-images').getPublicUrl(path);
-  return data.publicUrl;
-}
-
-async function sendReply(receiverId, productId, receiverName) {
-  const input = document.getElementById('chatReply');
+async function sendReply() {
+  const input = $('chatReply'), btn = $('chatSend');
   const text = input.value.trim();
-  
-  if (!text && !pendingChatImg) return;
-
-  input.value = '';
-
-  // Şəkil varsa yüklə
-  if (pendingChatImg) {
-    const imgUrl = await uploadChatImage(pendingChatImg);
-    if (imgUrl) {
-      const imgContent = JSON.stringify({ type: 'image', url: imgUrl });
-      await db.from('messages').insert({
-        product_id: productId,
-        sender_id: currentUser.id,
-        receiver_id: receiverId,
-        content: imgContent
-      });
+  if (btn.disabled || (!text && !pendingChatImg)) return;
+  btn.disabled = true;
+  try {
+    if (pendingChatImg) {
+      const path = await uploadImage('product-images', `${currentUser.id}/chat_${Date.now()}`, pendingChatImg);
+      await insertMessage(JSON.stringify({ type: 'image', url: getProductImageUrl(path) }));
+      removeChatImg();
     }
-    removeChatImg();
+    if (text) {
+      await insertMessage(text);
+      input.value = '';
+    }
+  } catch (e) {
+    alert('Mesaj göndərilmədi: ' + e.message);
   }
+  btn.disabled = false;
+  input.focus();
+  refreshChat();
+}
 
-  // Mətn varsa göndər
-  if (text) {
-    await db.from('messages').insert({
-      product_id: productId,
-      sender_id: currentUser.id,
-      receiver_id: receiverId,
-      content: text
-    });
+function toggleOfferInput() {
+  if ($('offerInputWrap').classList.toggle('show')) $('offerPrice').focus();
+}
+
+async function sendOffer() {
+  const amount = parseFloat($('offerPrice').value);
+  if (!(amount > 0)) { alert('Qiymət daxil edin.'); return; }
+  $('offerBtn').disabled = true;
+  try {
+    await insertMessage(JSON.stringify({ type: 'offer', amount, status: 'pending' }));
+    $('offerPrice').value = '';
+    $('offerInputWrap').classList.remove('show');
+  } catch (e) {
+    alert('Təklif göndərilmədi: ' + e.message);
   }
+  $('offerBtn').disabled = false;
+  refreshChat();
+}
 
-  openChat(receiverId, productId, receiverName);
+async function respondToOffer(btn, msgId, accept) {
+  btn.parentElement.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  try {
+    const { data: msg, error } = await db.from('messages').select('content').eq('id', msgId).single();
+    if (error) throw new Error(error.message);
+    const content = JSON.stringify({ ...parseMessage(msg.content), status: accept ? 'accepted' : 'rejected' });
+    const { data, error: updateError } = await db.from('messages').update({ content }).eq('id', msgId).select('id');
+    if (updateError || !data.length) throw new Error(updateError ? updateError.message : 'icazə yoxdur');
+    await insertMessage(accept ? '✅ Təklifi qəbul etdim!' : '❌ Təklifi rədd etdim.');
+  } catch (e) {
+    alert('Cavab göndərilmədi: ' + e.message);
+    chat.signature = null; // düymələr yenidən aktiv olsun
+  }
+  refreshChat();
 }
 
 async function doLogout() {
@@ -632,78 +699,91 @@ async function doLogout() {
 function showTab(name, btn) {
   document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
+  $('tab-' + name).classList.add('active');
   btn.classList.add('active');
 }
 
-updateNavAuth();
-loadProfile();
-
-async function toggleFollow(sellerId) {
-  if (!currentUser) { location.href = 'login.html'; return; }
-  const btn = document.getElementById('followBtn');
-  const { data: existing } = await db.from('follows')
-    .select('id').eq('follower_id', currentUser.id).eq('following_id', sellerId).maybeSingle();
-  if (existing) {
-    await db.from('follows').delete().eq('id', existing.id);
-    btn.textContent = 'İzlə';
-    btn.style.cssText = '';
-  } else {
-    await db.from('follows').insert({ follower_id: currentUser.id, following_id: sellerId });
-    btn.textContent = '✓ İzlənir';
-    btn.style.cssText = 'background:var(--cream2);color:var(--navy);border:1.5px solid var(--border);';
-  }
+// ── İzləmə və birbaşa mesaj
+let isFollowing = false;
+function setFollowing(on) {
+  isFollowing = on;
+  const btn = $('followBtn');
+  btn.textContent = on ? '✓ İzlənir' : 'İzlə';
+  btn.style.cssText = on ? 'background:var(--cream2);color:var(--navy);border:1.5px solid var(--border);' : '';
 }
 
-function openDirectMsg(sellerId, sellerName) {
-  if (!currentUser) { location.href = 'login.html'; return; }
+async function toggleFollow() {
+  if (!currentUser) { goLogin(); return; }
+  const btn = $('followBtn');
+  btn.disabled = true;
+  const { error } = isFollowing
+    ? await db.from('follows').delete().eq('follower_id', currentUser.id).eq('following_id', profileId)
+    : await db.from('follows').insert({ follower_id: currentUser.id, following_id: profileId });
+  btn.disabled = false;
+  if (error && error.code !== '23505') { alert('Alınmadı. Yenidən cəhd edin.'); return; }
+  setFollowing(!isFollowing);
+  const count = $('followerCount');
+  count.textContent = Math.max(0, Number(count.textContent) + (isFollowing ? 1 : -1));
+}
+
+function openDirectMsg() {
+  if (!currentUser) { goLogin(); return; }
   const modal = document.createElement('div');
+  modal.id = 'directMsgModal';
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;';
   modal.innerHTML = `
     <div style="background:var(--white);border-radius:16px;padding:28px;width:100%;max-width:480px;">
-      <h3 style="font-size:26px;color:var(--navy);margin-bottom:6px;">${escapeHtml(sellerName)}</h3>
+      <h3 style="font-size:26px;color:var(--navy);margin-bottom:6px;">${escapeHtml(document.querySelector('.profile-name').textContent)}</h3>
       <p style="font-size:13.5px;color:var(--muted);margin-bottom:16px;">Birbaşa mesaj göndər</p>
-      <textarea id="directMsgText" style="width:100%;font-family:inherit;font-size:14px;color:var(--navy);background:var(--cream2);border:1.5px solid var(--border);border-radius:10px;padding:14px;outline:none;resize:vertical;min-height:100px;box-sizing:border-box;" placeholder="Mesajınızı yazın..."></textarea>
+      <textarea id="directMsgText" maxlength="2000" style="width:100%;font-family:inherit;font-size:14px;color:var(--navy);background:var(--cream2);border:1.5px solid var(--border);border-radius:10px;padding:14px;outline:none;resize:vertical;min-height:100px;" placeholder="Mesajınızı yazın..."></textarea>
       <div style="display:flex;gap:10px;margin-top:16px;">
-        <button onclick="this.closest('div[style*=fixed]').remove()" style="font-family:inherit;font-size:14px;color:var(--muted);background:none;border:1.5px solid var(--border);border-radius:10px;padding:12px 20px;cursor:pointer;">Ləğv et</button>
-        <button onclick="sendDirectMsg('${jsString(sellerId)}')" style="flex:1;font-family:inherit;font-size:14px;color:white;background:var(--olive);border:none;border-radius:10px;padding:12px;cursor:pointer;">Göndər →</button>
+        <button onclick="$('directMsgModal').remove()" style="font-family:inherit;font-size:14px;color:var(--muted);background:none;border:1.5px solid var(--border);border-radius:10px;padding:12px 20px;cursor:pointer;">Ləğv et</button>
+        <button id="directMsgBtn" onclick="sendDirectMsg()" style="flex:1;font-family:inherit;font-size:14px;color:white;background:var(--olive);border:none;border-radius:10px;padding:12px;cursor:pointer;">Göndər →</button>
       </div>
     </div>`;
   document.body.appendChild(modal);
   modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+  $('directMsgText').focus();
 }
 
-async function sendDirectMsg(sellerId) {
-  const text = document.getElementById('directMsgText')?.value.trim();
-  if (!text) return;
-  const { data: products } = await db.from('products')
-    .select('id').eq('seller_id', sellerId).eq('is_active', true).limit(1);
-  const productId = products?.[0]?.id || null;
-  const { error } = await db.from('messages').insert({
-    product_id: productId,
-    sender_id: currentUser.id,
-    receiver_id: sellerId,
-    content: text
-  });
-  if (error) { alert('Xəta: ' + error.message); return; }
-  document.querySelector('div[style*="position:fixed"][style*="inset"]')?.remove();
-  alert('✓ Mesaj göndərildi!');
+async function sendDirectMsg() {
+  const content = $('directMsgText').value.trim();
+  if (!content) return;
+  $('directMsgBtn').disabled = true;
+  const message = { product_id: null, sender_id: currentUser.id, receiver_id: profileId, content };
+  let { error } = await db.from('messages').insert(message);
+  if (error && error.code === '23502') {
+    // Bazada product_id məcburidirsə, satıcının son elanına bağlanır
+    const { data } = await db.from('products').select('id').eq('seller_id', profileId).eq('is_active', true)
+      .order('created_at', { ascending: false }).limit(1);
+    if (data && data.length) ({ error } = await db.from('messages').insert({ ...message, product_id: data[0].id }));
+  }
+  if (error) {
+    $('directMsgBtn').disabled = false;
+    alert('Mesaj göndərilmədi: ' + error.message);
+    return;
+  }
+  $('directMsgModal').remove();
+  alert('✓ Mesaj göndərildi! Yazışma profilinizin "Mesajlar" bölməsindədir.');
 }
+
+const stars = n => Math.min(5, Math.max(0, Math.round(Number(n) || 0)));
 
 async function loadReviews(sellerId) {
   const container = document.getElementById('reviewsContainer');
   if (!container) return;
-  const { data: reviews } = await db.from('reviews')
+  const { data: reviews, error } = await db.from('reviews')
     .select('*, reviewer:profiles!reviews_reviewer_id_fkey(id,full_name,avatar_url)')
     .eq('seller_id', sellerId).order('created_at', { ascending: false });
-  const list = reviews || [];
+  if (error) { container.innerHTML = '<div class="empty-state"><h3>Rəylər yüklənmədi</h3></div>'; return; }
+  const list = reviews;
   const count = list.length;
-  const avg = count > 0 ? (list.reduce((s,r) => s+r.rating, 0) / count).toFixed(1) : 0;
+  const avg = count > 0 ? (list.reduce((s, r) => s + stars(r.rating), 0) / count).toFixed(1) : 0;
   if (count > 0) {
     const badge = document.getElementById('reviewsBadge');
     if (badge) badge.innerHTML = `<span style="background:var(--olive);color:white;font-size:10px;padding:2px 7px;border-radius:10px;margin-left:4px;">${count}</span>`;
   }
-  const bars = [5,4,3,2,1].map(s => ({ s, c: list.filter(r => r.rating === s).length }));
+  const bars = [5,4,3,2,1].map(s => ({ s, c: list.filter(r => stars(r.rating) === s).length }));
   let formHtml = '';
   if (currentUser && !isOwnProfile) {
     const alreadyReviewed = list.some(r => r.reviewer_id === currentUser.id);
@@ -744,9 +824,9 @@ async function loadReviews(sellerId) {
         </div>
         <div>
           <div style="font-size:14px;color:var(--navy);font-weight:400;">${escapeHtml(r.reviewer?.full_name || 'İstifadəçi')}</div>
-          <div style="font-size:12px;color:var(--muted);">${new Date(r.created_at).toLocaleDateString('en-GB')}</div>
+          <div style="font-size:12px;color:var(--muted);">${formatDate(r.created_at)}</div>
         </div>
-        <div style="margin-left:auto;font-size:14px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+        <div style="margin-left:auto;font-size:14px;">${'★'.repeat(stars(r.rating))}${'☆'.repeat(5 - stars(r.rating))}</div>
       </div>
       ${r.comment ? `<div style="font-size:14px;color:var(--muted);line-height:1.6;">${escapeHtml(r.comment)}</div>` : ''}
     </div>`).join('')}`;
@@ -761,40 +841,18 @@ function selectStar(val) {
 }
 
 async function submitReview(sellerId) {
-  if (!selectedRating) { alert('Ulduz seçin'); return; }
+  if (!selectedRating) { alert('Ulduz seçin.'); return; }
   const comment = document.getElementById('reviewText').value.trim();
   const { error } = await db.from('reviews').insert({
     reviewer_id: currentUser.id, seller_id: sellerId,
     rating: selectedRating, comment: comment || null
   });
-  if (error) { alert('Xəta: ' + error.message); return; }
+  if (error) { alert('Rəy göndərilmədi: ' + error.message); return; }
   loadReviews(sellerId);
 }
-</script>
-<nav class="mobile-bottom-nav" style="top:auto!important;">
-  <a href="index.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Ana səhifə</a>
-  <a href="category.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Axtar</a>
-  <a href="sell.html" class="bnav-sell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
-  <a href="favorites.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Sevimlilər</a>
-  <a href="profile.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</a>
-</nav>
 
-<style>
-    @media (max-width: 768px) {
-      .profile-header { padding: 20px 12px 18px; }
-      .profile-header-inner { gap: 14px; flex-wrap: nowrap; }
-      .avatar { width: 68px; height: 68px; font-size: 28px; flex-shrink: 0; }
-      .profile-name { font-size: 26px; }
-      .profile-meta { gap: 6px; font-size: 12px; }
-      .profile-stats { gap: 16px; }
-      .stat-num { font-size: 22px; }
-      .profile-actions { flex-direction: row; margin-left: auto; align-items: center; flex-wrap: wrap; gap: 6px; }
-      .btn-follow, .btn-msg, .btn-logout { padding: 8px 14px; font-size: 12.5px; }
-      .profile-tabs { padding: 0 8px; }
-      .tab { padding: 11px 12px; font-size: 12.5px; }
-      .profile-content { padding: 20px 12px 80px; }
-      .edit-card { padding: 18px 14px; }
-    }
-</style>
+updateNavAuth();
+loadProfile();
+</script>
 </body>
 </html>

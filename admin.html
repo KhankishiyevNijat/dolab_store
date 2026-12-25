@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Admin Panel — Dolab.az</title>
   <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="assets/shared.css"/>
+  <link rel="icon" type="image/png" href="assets/favicon.png"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261224"/>
   <style>
     body { background:#f0f0f5; }
     .admin-wrap { max-width:1200px; margin:0 auto; padding:28px 2rem 80px; }
@@ -64,10 +65,30 @@
     .chat-msg.sent { background:var(--olive); color:white; align-self:flex-end; }
     .chat-msg.recv { background:var(--cream2); color:var(--navy); align-self:flex-start; }
 
+    .filter-row { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+    .filter-btn { font-family:inherit; font-size:13px; padding:7px 14px; border:1.5px solid var(--border); border-radius:8px; background:none; color:var(--navy); cursor:pointer; }
+    .filter-btn.active { border-color:var(--olive); background:var(--olive); color:white; }
+    .pending-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+    .pending-row small { font-size:12px; color:var(--muted); }
+    .pending-row strong { display:block; font-size:14px; color:var(--navy); font-weight:400; overflow-wrap:anywhere; }
+    .row-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .admin-row > div { min-width:0; overflow-wrap:anywhere; }
+    .admin-nav-badge { width:auto; min-width:20px; padding:0 5px; border-radius:10px; }
+    .admin-nav-badge[hidden] { display:none; }
+    .btn-delete { font-family:inherit; font-size:12px; color:#c0392b; background:none; border:1.5px solid rgba(231,76,60,0.3); border-radius:6px; padding:5px 10px; cursor:pointer; }
+
     @media (max-width:768px) {
+      .admin-wrap { padding:20px 12px 60px; }
+      .admin-grid { gap:16px; }
+      .admin-grid > * { min-width:0; }
+      .admin-table { overflow-x:auto; }
+      .admin-table-head, .admin-table .admin-row { min-width:680px; }
+      .nav-right { margin-left:auto; }
+      .nav-right .btn-auth, .nav-right .btn-sell { display:inline-flex !important; padding:8px 12px; font-size:12.5px; }
+      nav > span { display:none; }
       .admin-grid { grid-template-columns:1fr; }
       .admin-sidebar { position:static; display:flex; overflow-x:auto; border-radius:12px; }
-      .admin-nav-item { border-bottom:none; border-right:1px solid var(--border); white-space:nowrap; flex-shrink:0; padding:10px 14px; font-size:12px; }
+      .admin-nav-item { border-bottom:none; border-right:1px solid var(--border); white-space:nowrap; flex-shrink:0; width:auto; padding:12px 14px; font-size:13px; }
       .stat-row { grid-template-columns:1fr 1fr; }
     }
   </style>
@@ -78,7 +99,7 @@
 
 <nav>
   <a class="logo-wrap" href="index.html">
-    <img src="assets/dolablogo.png" alt="Dolab.az" style="mix-blend-mode:multiply;">
+    <img src="assets/logo.png" alt="Dolab.az" width="112" height="38">
   </a>
   <span style="font-family:'Amatic SC',cursive;font-size:22px;color:var(--navy);">Admin Panel</span>
   <div class="nav-right">
@@ -104,19 +125,19 @@
     <div class="admin-grid">
       <!-- SIDEBAR -->
       <div class="admin-sidebar">
-        <button class="admin-nav-item active" onclick="showSection('dashboard',this)">📊 Dashboard</button>
-        <button class="admin-nav-item" onclick="showSection('profiles',this)">👤 İstifadəçilər <span class="admin-nav-badge" id="badge-profiles">0</span></button>
-        <button class="admin-nav-item" onclick="showSection('blogs',this)">📝 Bloglar <span class="admin-nav-badge" id="badge-blogs">0</span></button>
-        <button class="admin-nav-item" onclick="showSection('contacts',this)">✉️ Əlaqə <span class="admin-nav-badge" id="badge-contacts">0</span></button>
-        <button class="admin-nav-item" onclick="showSection('messages',this)">💬 Mesajlar</button>
-        <button class="admin-nav-item" onclick="showSection('products',this)">🛍️ Məhsullar</button>
+        <button class="admin-nav-item active" data-section="dashboard" onclick="showSection('dashboard')">📊 İcmal</button>
+        <button class="admin-nav-item" data-section="profiles" onclick="showSection('profiles')">👤 İstifadəçilər <span class="admin-nav-badge" hidden id="badge-profiles">0</span></button>
+        <button class="admin-nav-item" data-section="blogs" onclick="showSection('blogs')">📝 Bloglar <span class="admin-nav-badge" hidden id="badge-blogs">0</span></button>
+        <button class="admin-nav-item" data-section="contacts" onclick="showSection('contacts')">✉️ Əlaqə <span class="admin-nav-badge" hidden id="badge-contacts">0</span></button>
+        <button class="admin-nav-item" data-section="messages" onclick="showSection('messages')">💬 Mesajlar</button>
+        <button class="admin-nav-item" data-section="products" onclick="showSection('products')">🛍️ Məhsullar</button>
       </div>
 
       <!-- CONTENT -->
       <div>
         <!-- DASHBOARD -->
         <div class="admin-section active" id="section-dashboard">
-          <h2 class="section-title">Dashboard</h2>
+          <h2 class="section-title">İcmal</h2>
           <div class="stat-row">
             <div class="stat-card"><div class="num" id="s-users">—</div><div class="lbl">İstifadəçi</div></div>
             <div class="stat-card"><div class="num" id="s-products">—</div><div class="lbl">Aktiv elan</div></div>
@@ -124,7 +145,7 @@
             <div class="stat-card"><div class="num" id="s-pending">—</div><div class="lbl">Gözləyən</div></div>
           </div>
           <div class="admin-table">
-            <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-size:16px;color:var(--navy);font-weight:400;">⏳ Tez baxış tələb edir</div>
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-size:16px;color:var(--navy);font-weight:400;">⏳ Baxış gözləyir</div>
             <div id="dashboardPending" style="padding:16px;font-size:13.5px;color:var(--muted);">Yüklənir...</div>
           </div>
         </div>
@@ -132,10 +153,10 @@
         <!-- PROFILES -->
         <div class="admin-section" id="section-profiles">
           <h2 class="section-title">İstifadəçilər</h2>
-          <div style="display:flex;gap:10px;margin-bottom:16px;">
-            <button onclick="filterProfiles('all')" id="pf-all" style="font-family:inherit;font-size:13px;padding:7px 14px;border:1.5px solid var(--olive);border-radius:8px;background:var(--olive);color:white;cursor:pointer;">Hamısı</button>
-            <button onclick="filterProfiles('pending')" id="pf-pending" style="font-family:inherit;font-size:13px;padding:7px 14px;border:1.5px solid var(--border);border-radius:8px;background:none;color:var(--navy);cursor:pointer;">⏳ Gözləyən</button>
-            <button onclick="filterProfiles('approved')" id="pf-approved" style="font-family:inherit;font-size:13px;padding:7px 14px;border:1.5px solid var(--border);border-radius:8px;background:none;color:var(--navy);cursor:pointer;">✅ Təsdiqlənmiş</button>
+          <div class="filter-row">
+            <button type="button" class="filter-btn" onclick="filterProfiles('all')" id="pf-all">Hamısı</button>
+            <button type="button" class="filter-btn" onclick="filterProfiles('pending')" id="pf-pending">⏳ Gözləyən</button>
+            <button type="button" class="filter-btn" onclick="filterProfiles('approved')" id="pf-approved">✅ Təsdiqlənmiş</button>
           </div>
           <div class="admin-table" id="profilesTable">
             <div class="empty-msg">Yüklənir...</div>
@@ -144,10 +165,10 @@
 
         <!-- BLOGS -->
         <div class="admin-section" id="section-blogs">
-          <h2 class="section-title">Blog Postlar</h2>
-          <div style="display:flex;gap:10px;margin-bottom:16px;">
-            <button onclick="filterBlogs('pending')" id="bl-pending" style="font-family:inherit;font-size:13px;padding:7px 14px;border:1.5px solid var(--olive);border-radius:8px;background:var(--olive);color:white;cursor:pointer;">⏳ Gözləyən</button>
-            <button onclick="filterBlogs('all')" id="bl-all" style="font-family:inherit;font-size:13px;padding:7px 14px;border:1.5px solid var(--border);border-radius:8px;background:none;color:var(--navy);cursor:pointer;">Hamısı</button>
+          <h2 class="section-title">Blog yazıları</h2>
+          <div class="filter-row">
+            <button type="button" class="filter-btn" onclick="filterBlogs('pending')" id="bl-pending">⏳ Gözləyən</button>
+            <button type="button" class="filter-btn" onclick="filterBlogs('all')" id="bl-all">Hamısı</button>
           </div>
           <div class="admin-table" id="blogsTable">
             <div class="empty-msg">Yüklənir...</div>
@@ -156,7 +177,7 @@
 
         <!-- CONTACTS -->
         <div class="admin-section" id="section-contacts">
-          <h2 class="section-title">Əlaqə Mesajları</h2>
+          <h2 class="section-title">Əlaqə mesajları</h2>
           <div class="admin-table" id="contactsTable">
             <div class="empty-msg">Yüklənir...</div>
           </div>
@@ -164,7 +185,7 @@
 
         <!-- MESSAGES -->
         <div class="admin-section" id="section-messages">
-          <h2 class="section-title">İstifadəçi Mesajları</h2>
+          <h2 class="section-title">İstifadəçi mesajları</h2>
           <div class="admin-table" id="messagesTable">
             <div class="empty-msg">Yüklənir...</div>
           </div>
@@ -173,10 +194,10 @@
         <!-- PRODUCTS -->
         <div class="admin-section" id="section-products">
           <h2 class="section-title">Məhsullar</h2>
-          <div style="display:flex;gap:10px;margin-bottom:16px;">
-            <button onclick="filterProducts('active')" id="pr-active" style="font-family:inherit;font-size:13px;padding:7px 14px;border:1.5px solid var(--olive);border-radius:8px;background:var(--olive);color:white;cursor:pointer;">Aktiv</button>
-            <button onclick="filterProducts('sold')" id="pr-sold" style="font-family:inherit;font-size:13px;padding:7px 14px;border:1.5px solid var(--border);border-radius:8px;background:none;color:var(--navy);cursor:pointer;">Satılmış</button>
-            <button onclick="filterProducts('all')" id="pr-all" style="font-family:inherit;font-size:13px;padding:7px 14px;border:1.5px solid var(--border);border-radius:8px;background:none;color:var(--navy);cursor:pointer;">Hamısı</button>
+          <div class="filter-row">
+            <button type="button" class="filter-btn" onclick="filterProducts('active')" id="pr-active">Aktiv</button>
+            <button type="button" class="filter-btn" onclick="filterProducts('sold')" id="pr-sold">Satılmış</button>
+            <button type="button" class="filter-btn" onclick="filterProducts('all')" id="pr-all">Hamısı</button>
           </div>
           <div class="admin-table" id="productsTable">
             <div class="empty-msg">Yüklənir...</div>
@@ -188,322 +209,264 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js"></script>
+<script src="assets/supabase-client.js?v=20261224"></script>
+<script src="assets/site.js?v=20261224"></script>
 <script>
-let currentUser = null;
-let allProfiles = [], allBlogs = [], allContacts = [], allMessages = [], allProducts = [];
+const $ = id => document.getElementById(id);
+const filters = { profiles: 'all', blogs: 'pending', products: 'active' };
+let allProfiles = [], allBlogs = [], allProducts = [];
 
 (async () => {
-  currentUser = await getCurrentUser();
-  if (!currentUser) { location.href = 'login.html'; return; }
+  const user = await getCurrentUser();
+  if (!user) { goLogin(); return; }
 
-  const { data: profile } = await db.from('profiles').select('*').eq('id', currentUser.id).single();
+  const { data: profile } = await db.from('profiles').select('full_name,is_admin').eq('id', user.id).maybeSingle();
   if (!profile || !profile.is_admin) {
-    document.getElementById('accessDenied').style.display = 'block';
+    $('accessDenied').style.display = 'block';
     return;
   }
-
-  document.getElementById('adminContent').style.display = 'block';
-  document.getElementById('adminName').textContent = profile.full_name || currentUser.email;
-
-  loadAll();
+  $('adminContent').style.display = 'block';
+  $('adminName').textContent = profile.full_name || user.email;
+  await Promise.all([loadStats(), loadProfiles(), loadBlogs(), loadContacts(), loadMessages(), loadProducts()]);
 })();
 
-async function loadAll() {
-  await Promise.all([loadStats(), loadProfiles(), loadBlogs(), loadContacts(), loadMessages(), loadProducts()]);
+const muted = text => `<div class="empty-msg">${text}</div>`;
+const LOAD_ERROR = muted('Yüklənmədi. Səhifəni yeniləyib bir daha cəhd edin.');
+const chip = (cls, text) => `<span class="badge badge-${cls}">${text}</span>`;
+const small = html => `<div style="font-size:12px;">${html}</div>`;
+
+function table(columns, heads, rows) {
+  const grid = `style="grid-template-columns:${columns};gap:12px;"`;
+  return `<div class="admin-table-head" ${grid}>${heads.map(h => `<span>${h}</span>`).join('')}</div>` +
+    rows.map(cells => `<div class="admin-row" ${grid}>${cells.map(c => `<div>${c}</div>`).join('')}</div>`).join('');
 }
 
+// RLS icazə verməyəndə Supabase xəta yox, 0 sətir qaytarır — hər iki halı göstər
+async function updateRow(tableName, id, changes) {
+  const { data, error } = await db.from(tableName).update(changes).eq('id', id).select('id');
+  if (!error && data.length) return true;
+  alert('Dəyişiklik yadda saxlanmadı: ' + (error ? error.message : 'bazada (RLS) admin üçün icazə yoxdur'));
+  return false;
+}
+
+// ── İCMAL ──
 async function loadStats() {
-  const [
-    { count: uCount },
-    { count: pCount },
-    { count: mCount },
-    { data: pending }
-  ] = await Promise.all([
-    db.from('profiles').select('*', { count:'exact', head:true }),
-    db.from('products').select('*', { count:'exact', head:true }).eq('is_active', true).eq('is_sold', false),
-    db.from('messages').select('*', { count:'exact', head:true }),
-    db.from('profiles').select('id').eq('is_approved', false)
+  const count = (tableName, build = q => q) => build(db.from(tableName).select('id', { count: 'exact', head: true }));
+  const pending = (tableName, columns, flag) =>
+    db.from(tableName).select(columns, { count: 'exact' }).eq(flag, false).order('created_at', { ascending: false }).limit(5);
+
+  const [users, products, messages, newUsers, newBlogs, newContacts] = await Promise.all([
+    count('profiles'),
+    count('products', q => q.eq('is_active', true).eq('is_sold', false)),
+    count('messages'),
+    pending('profiles', 'id,full_name,created_at', 'is_approved'),
+    pending('blog_posts', 'id,title,created_at', 'is_verified'),
+    pending('contact_messages', 'id,name,subject,created_at', 'is_read')
   ]);
 
-  document.getElementById('s-users').textContent = uCount || 0;
-  document.getElementById('s-products').textContent = pCount || 0;
-  document.getElementById('s-messages').textContent = mCount || 0;
-  document.getElementById('s-pending').textContent = (pending?.length || 0);
+  const num = r => r.error ? '—' : r.count || 0;
+  $('s-users').textContent = num(users);
+  $('s-products').textContent = num(products);
+  $('s-messages').textContent = num(messages);
+  $('s-pending').textContent = num(newUsers);
 
-  // Dashboard pending
-  const { data: pendingBlogs } = await db.from('blog_posts').select('id,title,created_at').eq('is_verified', false).limit(5);
-  const { data: pendingUsers } = await db.from('profiles').select('id,full_name,created_at').eq('is_approved', false).limit(5);
-  const { data: unreadContacts } = await db.from('contact_messages').select('id,name,subject,created_at').eq('is_read', false).limit(5);
-
-  let html = '';
-  if (pendingUsers?.length) {
-    pendingUsers.forEach(u => {
-      html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
-        <div><span style="font-size:12px;color:var(--muted);">👤 İstifadəçi</span><div style="font-size:14px;color:var(--navy);">${escapeHtml(u.full_name || 'İsimsiz')}</div></div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn-approve" onclick="approveProfile('${u.id}', true)">Təsdiqlə</button>
-          <button class="btn-reject" onclick="approveProfile('${u.id}', false)">Rədd et</button>
-        </div>
-      </div>`;
-    });
-  }
-  if (pendingBlogs?.length) {
-    pendingBlogs.forEach(b => {
-      html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
-        <div><span style="font-size:12px;color:var(--muted);">📝 Blog</span><div style="font-size:14px;color:var(--navy);">${escapeHtml(b.title)}</div></div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn-verify" onclick="verifyBlog('${b.id}', true)">Yayımla</button>
-          <a class="btn-view" href="blog-post.html?id=${b.id}" target="_blank">Bax</a>
-        </div>
-      </div>`;
-    });
-  }
-  if (unreadContacts?.length) {
-    unreadContacts.forEach(c => {
-      html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
-        <div><span style="font-size:12px;color:var(--muted);">✉️ Əlaqə</span><div style="font-size:14px;color:var(--navy);">${escapeHtml(c.name || 'İsimsiz')} — ${escapeHtml(c.subject || 'Mövzusuz')}</div></div>
-        <button onclick="showSection('contacts',null)" style="font-family:inherit;font-size:12px;color:var(--olive);background:none;border:none;cursor:pointer;">Bax →</button>
-      </div>`;
-    });
-  }
-  if (!html) html = '<div style="padding:16px;color:var(--muted);font-size:14px;">✅ Gözləyən əməliyyat yoxdur</div>';
-  document.getElementById('dashboardPending').innerHTML = `<div style="padding:0 4px;">${html}</div>`;
-
-  // Badges
-  document.getElementById('badge-profiles').textContent = pendingUsers?.length || 0;
-  document.getElementById('badge-blogs').textContent = pendingBlogs?.length || 0;
-  document.getElementById('badge-contacts').textContent = unreadContacts?.length || 0;
-}
-
-async function loadProfiles() {
-  const { data } = await db.from('profiles').select('*').order('created_at', { ascending: false });
-  allProfiles = data || [];
-  renderProfiles(allProfiles);
-}
-
-function renderProfiles(list) {
-  const t = document.getElementById('profilesTable');
-  if (!list.length) { t.innerHTML = '<div class="empty-msg">İstifadəçi yoxdur</div>'; return; }
-  t.innerHTML = `
-    <div class="admin-table-head" style="grid-template-columns:2fr 2fr 1fr 1fr 1fr;">
-      <span>Ad</span><span>Email</span><span>Məkan</span><span>Status</span><span>Əməliyyat</span>
-    </div>` +
-    list.map(p => `
-    <div class="admin-row" style="grid-template-columns:2fr 2fr 1fr 1fr 1fr;">
-      <div>${escapeHtml(p.full_name || '—')}</div>
-      <div style="font-size:12px;color:var(--muted);">${escapeHtml(p.id.substring(0,8))}...</div>
-      <div>${escapeHtml(p.location || 'Bakı')}</div>
-      <div><span class="badge ${p.is_approved ? 'badge-approved' : 'badge-pending'}">${p.is_approved ? '✅ Aktiv' : '⏳ Gözləyir'}</span></div>
-      <div style="display:flex;gap:6px;">
-        ${!p.is_approved ? `<button class="btn-approve" onclick="approveProfile('${p.id}',true)">Təsdiqlə</button>` : `<button class="btn-reject" onclick="approveProfile('${p.id}',false)">Blokla</button>`}
-      </div>
-    </div>`).join('');
-}
-
-function filterProfiles(type) {
-  ['all','pending','approved'].forEach(t => {
-    const btn = document.getElementById('pf-'+t);
-    btn.style.background = t === type ? 'var(--olive)' : 'none';
-    btn.style.color = t === type ? 'white' : 'var(--navy)';
-    btn.style.borderColor = t === type ? 'var(--olive)' : 'var(--border)';
+  [['profiles', newUsers], ['blogs', newBlogs], ['contacts', newContacts]].forEach(([name, r]) => {
+    $('badge-' + name).textContent = num(r);
+    $('badge-' + name).hidden = !r.count;
   });
-  if (type === 'all') renderProfiles(allProfiles);
-  else if (type === 'pending') renderProfiles(allProfiles.filter(p => !p.is_approved));
-  else renderProfiles(allProfiles.filter(p => p.is_approved));
+
+  const row = (kind, text, actions) => `
+    <div class="pending-row"><div><small>${kind}</small><strong>${escapeHtml(text)}</strong></div><div class="row-actions">${actions}</div></div>`;
+  const html = [
+    ...(newUsers.data || []).map(u => row('👤 İstifadəçi', u.full_name || 'Adsız',
+      `<a class="btn-view" href="profile.html?id=${encodeURIComponent(u.id)}" target="_blank">Bax</a>
+       <button class="btn-approve" onclick="approveProfile('${jsString(u.id)}',true)">Təsdiqlə</button>`)),
+    ...(newBlogs.data || []).map(b => row('📝 Blog', b.title,
+      `<a class="btn-view" href="blog-post.html?id=${encodeURIComponent(b.id)}" target="_blank">Bax</a>
+       <button class="btn-verify" onclick="verifyBlog('${jsString(b.id)}',true)">Yayımla</button>`)),
+    ...(newContacts.data || []).map(c => row('✉️ Əlaqə', `${c.name || 'Adsız'} — ${c.subject || 'Mövzusuz'}`,
+      `<button class="btn-view" onclick="showSection('contacts')">Bax →</button>`))
+  ].join('');
+  const failed = newUsers.error || newBlogs.error || newContacts.error;
+  $('dashboardPending').innerHTML = html || (failed ? 'Məlumatın bir hissəsi yüklənmədi. Səhifəni yeniləyin.' : '✅ Gözləyən əməliyyat yoxdur');
+}
+
+// ── FİLTRLƏR ──
+function setFilter(name, prefix, type, render) {
+  filters[name] = type;
+  document.querySelectorAll(`[id^="${prefix}-"]`).forEach(b => b.classList.toggle('active', b.id === prefix + '-' + type));
+  render();
+}
+const filterProfiles = type => setFilter('profiles', 'pf', type, renderProfiles);
+const filterBlogs = type => setFilter('blogs', 'bl', type, renderBlogs);
+const filterProducts = type => setFilter('products', 'pr', type, renderProducts);
+
+// ── İSTİFADƏÇİLƏR ──
+async function loadProfiles() {
+  const { data, error } = await db.from('profiles').select('*').order('created_at', { ascending: false });
+  if (error) { $('profilesTable').innerHTML = LOAD_ERROR; return; }
+  allProfiles = data;
+  filterProfiles(filters.profiles);
+}
+
+function renderProfiles() {
+  const list = allProfiles.filter(p => filters.profiles === 'all' || !!p.is_approved === (filters.profiles === 'approved'));
+  $('profilesTable').innerHTML = !list.length ? muted('İstifadəçi yoxdur') : table('2fr 1.4fr 1fr 1fr 1.5fr',
+    ['Ad', 'Telefon', 'Məkan', 'Status', 'Əməliyyat'],
+    list.map(p => [
+      `${escapeHtml(p.full_name || 'Adsız')}${p.is_admin ? ' 🔐' : ''}<div style="font-size:11px;color:var(--muted);">${formatDate(p.created_at)}</div>`,
+      small(escapeHtml(p.phone || '—')),
+      small(escapeHtml(p.location || '—')),
+      p.is_approved ? chip('approved', '✅ Aktiv') : chip('pending', '⏳ Gözləyir'),
+      `<div class="row-actions">
+        <a class="btn-view" href="profile.html?id=${encodeURIComponent(p.id)}" target="_blank">Bax</a>
+        ${p.is_admin && p.is_approved ? '' : p.is_approved
+          ? `<button class="btn-reject" onclick="approveProfile('${jsString(p.id)}',false)">Blokla</button>`
+          : `<button class="btn-approve" onclick="approveProfile('${jsString(p.id)}',true)">Təsdiqlə</button>`}
+      </div>`
+    ]));
 }
 
 async function approveProfile(id, approve) {
-  await db.from('profiles').update({ is_approved: approve }).eq('id', id);
-  loadProfiles();
-  loadStats();
+  if (!approve && !confirm('Bu istifadəçini bloklamaq istəyirsiniz? Yeni elan yerləşdirə bilməyəcək.')) return;
+  if (await updateRow('profiles', id, { is_approved: approve })) { loadProfiles(); loadStats(); }
 }
 
+// ── BLOG ──
 async function loadBlogs() {
-  const { data } = await db.from('blog_posts').select('*, author:profiles!blog_posts_author_id_fkey(full_name)').order('created_at', { ascending: false });
-  allBlogs = data || [];
-  renderBlogs(allBlogs.filter(b => !b.is_verified));
+  const { data, error } = await db.from('blog_posts').select('*, author:profiles!blog_posts_author_id_fkey(full_name)').order('created_at', { ascending: false });
+  if (error) { $('blogsTable').innerHTML = LOAD_ERROR; return; }
+  allBlogs = data;
+  filterBlogs(filters.blogs);
 }
 
-function renderBlogs(list) {
-  const t = document.getElementById('blogsTable');
-  if (!list.length) { t.innerHTML = '<div class="empty-msg">Blog yoxdur</div>'; return; }
-  t.innerHTML = `
-    <div class="admin-table-head" style="grid-template-columns:3fr 1fr 1fr 1fr 1fr;">
-      <span>Başlıq</span><span>Müəllif</span><span>Kateqoriya</span><span>Status</span><span>Əməliyyat</span>
-    </div>` +
-    list.map(b => `
-    <div class="admin-row" style="grid-template-columns:3fr 1fr 1fr 1fr 1fr;">
-      <div style="font-weight:400;">${escapeHtml(b.title)}</div>
-      <div style="font-size:12px;">${escapeHtml(b.author?.full_name || '—')}</div>
-      <div style="font-size:12px;">${escapeHtml(b.category || '—')}</div>
-      <div><span class="badge ${b.is_verified ? 'badge-approved' : 'badge-pending'}">${b.is_verified ? '✅ Yayımlandı' : '⏳ Gözləyir'}</span></div>
-      <div style="display:flex;gap:6px;">
-        <button class="btn-verify" onclick="verifyBlog('${b.id}',${!b.is_verified})">${b.is_verified ? 'Gizlət' : 'Yayımla'}</button>
-        <a class="btn-view" href="blog-post.html?id=${b.id}" target="_blank">Bax</a>
-      </div>
-    </div>`).join('');
-}
-
-function filterBlogs(type) {
-  ['pending','all'].forEach(t => {
-    const btn = document.getElementById('bl-'+t);
-    btn.style.background = t === type ? 'var(--olive)' : 'none';
-    btn.style.color = t === type ? 'white' : 'var(--navy)';
-    btn.style.borderColor = t === type ? 'var(--olive)' : 'var(--border)';
-  });
-  if (type === 'pending') renderBlogs(allBlogs.filter(b => !b.is_verified));
-  else renderBlogs(allBlogs);
+function renderBlogs() {
+  const list = allBlogs.filter(b => filters.blogs === 'all' || !b.is_verified);
+  $('blogsTable').innerHTML = !list.length ? muted(filters.blogs === 'all' ? 'Yazı yoxdur' : 'Gözləyən yazı yoxdur') : table('3fr 1fr 1fr 1fr 1.4fr',
+    ['Başlıq', 'Müəllif', 'Kateqoriya', 'Status', 'Əməliyyat'],
+    list.map(b => [
+      escapeHtml(b.title),
+      small(escapeHtml(b.author?.full_name || '—')),
+      small(escapeHtml(b.category || '—')),
+      b.is_verified ? chip('approved', '✅ Yayımda') : chip('pending', '⏳ Gözləyir'),
+      `<div class="row-actions">
+        <button class="btn-verify" onclick="verifyBlog('${jsString(b.id)}',${!b.is_verified})">${b.is_verified ? 'Gizlət' : 'Yayımla'}</button>
+        <a class="btn-view" href="blog-post.html?id=${encodeURIComponent(b.id)}" target="_blank">Bax</a>
+      </div>`
+    ]));
 }
 
 async function verifyBlog(id, verify) {
-  await db.from('blog_posts').update({ is_verified: verify }).eq('id', id);
-  loadBlogs();
-  loadStats();
+  if (await updateRow('blog_posts', id, { is_verified: verify })) { loadBlogs(); loadStats(); }
 }
 
+// ── ƏLAQƏ MESAJLARI ──
 async function loadContacts() {
-  const { data } = await db.from('contact_messages').select('*').order('created_at', { ascending: false });
-  allContacts = data || [];
-  const t = document.getElementById('contactsTable');
-  if (!allContacts.length) { t.innerHTML = '<div class="empty-msg">Mesaj yoxdur</div>'; return; }
-  t.innerHTML = `
-    <div class="admin-table-head" style="grid-template-columns:1.5fr 2fr 2fr 1fr 1fr;">
-      <span>Ad</span><span>Email</span><span>Mövzu</span><span>Tarix</span><span>Status</span>
-    </div>` +
-    allContacts.map((c,i) => `
-    <div>
-      <div class="admin-row" style="grid-template-columns:1.5fr 2fr 2fr 1fr 1fr;cursor:pointer;" onclick="toggleContact(${i})">
-        <div>${escapeHtml(c.name || '—')}</div>
-        <div style="font-size:12px;">${escapeHtml(c.email || '—')}</div>
-        <div style="font-size:12px;">${escapeHtml(c.subject || '—')}</div>
-        <div style="font-size:12px;">${new Date(c.created_at).toLocaleDateString('en-GB')}</div>
-        <div><span class="badge ${c.is_read ? 'badge-approved' : 'badge-pending'}">${c.is_read ? 'Oxundu' : 'Yeni'}</span></div>
-      </div>
-      <div class="msg-detail" id="contact-detail-${i}">
-        <strong>Mesaj:</strong><br>${escapeHtml(c.message)}
-        ${!c.is_read ? `<br><br><button onclick="markContactRead('${c.id}',${i})" style="font-family:inherit;font-size:12px;color:var(--olive);background:none;border:1.5px solid var(--olive);border-radius:6px;padding:5px 12px;cursor:pointer;">Oxundu işarələ</button>` : ''}
+  const { data, error } = await db.from('contact_messages').select('*').order('created_at', { ascending: false });
+  const t = $('contactsTable');
+  if (error) { t.innerHTML = LOAD_ERROR; return; }
+  if (!data.length) { t.innerHTML = muted('Mesaj yoxdur'); return; }
+  t.innerHTML = data.map((c, i) => `
+    <div style="border-bottom:1px solid var(--border);padding:14px 16px;">
+      <button type="button" onclick="$('contact-${i}').classList.toggle('open')" style="all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;width:100%;">
+        <span style="flex:1;min-width:0;overflow-wrap:anywhere;">
+          <span style="font-size:14px;color:var(--navy);">${escapeHtml(c.subject || 'Mövzusuz')}</span><br>
+          <span style="font-size:12px;color:var(--muted);">${escapeHtml(c.name || '—')} · ${escapeHtml(c.email || '—')} · ${formatDate(c.created_at)}</span>
+        </span>
+        ${c.is_read ? chip('approved', 'Oxundu') : chip('pending', 'Yeni')}
+      </button>
+      <div class="msg-detail" id="contact-${i}">
+        <div style="white-space:pre-wrap;overflow-wrap:anywhere;">${escapeHtml(c.message)}</div>
+        <div class="row-actions" style="margin-top:12px;">
+          ${c.email ? `<a class="btn-view" href="mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent('Re: ' + (c.subject || 'Dolab.az'))}">Cavab yaz</a>` : ''}
+          ${!c.is_read ? `<button class="btn-view" onclick="markContactRead('${jsString(c.id)}')">Oxundu işarələ</button>` : ''}
+        </div>
       </div>
     </div>`).join('');
 }
 
-function toggleContact(i) {
-  const el = document.getElementById('contact-detail-'+i);
-  el.classList.toggle('open');
+async function markContactRead(id) {
+  if (await updateRow('contact_messages', id, { is_read: true })) { loadContacts(); loadStats(); }
 }
 
-async function markContactRead(id, i) {
-  await db.from('contact_messages').update({ is_read: true }).eq('id', id);
-  loadContacts();
-  loadStats();
-}
-
+// ── İSTİFADƏÇİ MESAJLARI ──
 async function loadMessages() {
-  const { data } = await db.from('messages')
+  const { data, error } = await db.from('messages')
     .select('*, sender:profiles!messages_sender_id_fkey(full_name,avatar_url), receiver:profiles!messages_receiver_id_fkey(full_name), products(title)')
-    .order('created_at', { ascending: false })
-    .limit(100);
+    .order('created_at', { ascending: false }).limit(300);
+  const t = $('messagesTable');
+  if (error) { t.innerHTML = LOAD_ERROR; return; }
+  if (!data.length) { t.innerHTML = muted('Mesaj yoxdur'); return; }
 
-  allMessages = data || [];
-
-  // Thread-ləri qruplaşdır
-  const threads = {};
-  allMessages.forEach(m => {
+  const threads = new Map(); // ən son yazışma birinci
+  data.forEach(m => {
     const key = [m.sender_id, m.receiver_id].sort().join('_') + '_' + m.product_id;
-    if (!threads[key]) threads[key] = { msgs: [], sender: m.sender, receiver: m.receiver, product: m.products, lastTime: m.created_at };
-    threads[key].msgs.push(m);
+    if (!threads.has(key)) threads.set(key, []);
+    threads.get(key).unshift(m); // yazışmanın içində köhnədən yeniyə
   });
 
-  const t = document.getElementById('messagesTable');
-  const threadList = Object.values(threads);
-  if (!threadList.length) { t.innerHTML = '<div class="empty-msg">Mesaj yoxdur</div>'; return; }
-
-  t.innerHTML = threadList.map((th, i) => `
+  t.innerHTML = [...threads.values()].map((msgs, i) => {
+    const first = msgs[0], last = msgs[msgs.length - 1];
+    return `
     <div class="chat-thread">
-      <div class="chat-thread-header" onclick="toggleThread(${i})">
-        <div class="chat-thread-avatar">${th.sender?.avatar_url ? `<img src="${safeUrl(th.sender.avatar_url)}">` : '👤'}</div>
-        <div style="flex:1;">
-          <div style="font-size:14px;color:var(--navy);">${escapeHtml(th.sender?.full_name || '?')} → ${escapeHtml(th.receiver?.full_name || '?')}</div>
-          <div style="font-size:12px;color:var(--muted);">📦 ${escapeHtml(th.product?.title || 'Məhsul')} · ${th.msgs.length} mesaj</div>
+      <div class="chat-thread-header" role="button" tabindex="0" onclick="$('thread-${i}').classList.toggle('open')" onkeydown="if(event.key==='Enter')this.click()">
+        <div class="chat-thread-avatar">${first.sender?.avatar_url ? `<img src="${safeUrl(first.sender.avatar_url)}" alt="">` : '👤'}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:14px;color:var(--navy);">${escapeHtml(first.sender?.full_name || '?')} → ${escapeHtml(first.receiver?.full_name || '?')}</div>
+          <div style="font-size:12px;color:var(--muted);">${first.products ? '📦 ' + escapeHtml(first.products.title) + ' · ' : ''}${msgs.length} mesaj</div>
         </div>
-        <div style="font-size:12px;color:var(--muted);">${new Date(th.lastTime).toLocaleDateString('en-GB')}</div>
+        <div style="font-size:12px;color:var(--muted);">${formatDate(last.created_at)}</div>
       </div>
       <div class="chat-msgs" id="thread-${i}">
-        ${th.msgs.map(m => {
-          let content = m.content;
-          try {
-            const p = JSON.parse(m.content);
-            if (p.type === 'offer') content = `💰 Qiymət təklifi: ₼${p.amount} (${p.status})`;
-            else if (p.type === 'image') content = '📷 Şəkil';
-          } catch(e) {}
-          return `<div class="chat-msg ${m.sender_id === th.msgs[0].sender_id ? 'sent' : 'recv'}">${escapeHtml(content)}<div style="font-size:10px;opacity:0.7;margin-top:2px;">${new Date(m.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</div></div>`;
-        }).join('')}
+        ${msgs.map(m => `<div class="chat-msg ${m.sender_id === first.sender_id ? 'sent' : 'recv'}" style="overflow-wrap:anywhere;">${escapeHtml(messagePreview(m.content))}<div style="font-size:10px;opacity:0.7;margin-top:2px;">${formatTime(m.created_at)}</div></div>`).join('')}
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
-function toggleThread(i) {
-  document.getElementById('thread-'+i).classList.toggle('open');
-}
-
+// ── MƏHSULLAR ──
+// Baxış (view) yox, cədvəl oxunur: silinmiş elanlar da görünməlidir
 async function loadProducts() {
-  const { data } = await db.from('products_with_seller').select('*').order('created_at', { ascending: false }).limit(100);
-  allProducts = data || [];
-  renderProducts(allProducts.filter(p => p.is_active && !p.is_sold));
+  const [{ data, error }, { data: sellers }, { data: categories }] = await Promise.all([
+    db.from('products').select('*').order('created_at', { ascending: false }).limit(500),
+    db.from('profiles').select('id,full_name'),
+    db.from('categories').select('id,name')
+  ]);
+  if (error) { $('productsTable').innerHTML = LOAD_ERROR; return; }
+  const names = new Map([...(sellers || []), ...(categories || [])].map(x => [x.id, x.full_name || x.name]));
+  allProducts = data.map(p => ({ ...p, seller: names.get(p.seller_id), category: names.get(p.category_id) }));
+  filterProducts(filters.products);
 }
 
-function renderProducts(list) {
-  const t = document.getElementById('productsTable');
-  if (!list.length) { t.innerHTML = '<div class="empty-msg">Məhsul yoxdur</div>'; return; }
-  t.innerHTML = `
-    <div class="admin-table-head" style="grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr;">
-      <span>Məhsul</span><span>Satıcı</span><span>Qiymət</span><span>Kateqoriya</span><span>Status</span><span>Əməliyyat</span>
-    </div>` +
-    list.map(p => `
-    <div class="admin-row" style="grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr;">
-      <div>${escapeHtml(p.title)}</div>
-      <div style="font-size:12px;">${escapeHtml(p.seller_name || '—')}</div>
-      <div style="font-family:'Amatic SC',cursive;font-size:18px;color:var(--olive);">₼${escapeHtml(p.price)}</div>
-      <div style="font-size:12px;">${escapeHtml(p.category_name || '—')}</div>
-      <div><span class="badge ${p.is_sold ? 'badge-rejected' : 'badge-approved'}">${p.is_sold ? 'Satıldı' : 'Aktiv'}</span></div>
-      <div style="display:flex;gap:6px;">
-        <a class="btn-view" href="product.html?id=${p.id}" target="_blank">Bax</a>
-        <button onclick="deleteProduct('${p.id}')" style="font-family:inherit;font-size:12px;color:#e74c3c;background:none;border:1.5px solid rgba(231,76,60,0.3);border-radius:6px;padding:5px 10px;cursor:pointer;">Sil</button>
-      </div>
-    </div>`).join('');
+function renderProducts() {
+  const list = allProducts.filter(p => filters.products === 'all' ||
+    (filters.products === 'sold' ? p.is_sold : p.is_active !== false && !p.is_sold));
+  $('productsTable').innerHTML = !list.length ? muted('Məhsul yoxdur') : table('2fr 1fr 0.8fr 1fr 0.9fr 1.3fr',
+    ['Məhsul', 'Satıcı', 'Qiymət', 'Kateqoriya', 'Status', 'Əməliyyat'],
+    list.map(p => [
+      escapeHtml(p.title),
+      small(escapeHtml(p.seller || '—')),
+      `<span style="color:var(--olive);">${formatPrice(p.price)}</span>`,
+      small(escapeHtml(categoryLabel(p.category || '—'))),
+      p.is_active === false ? chip('rejected', 'Silinib') : p.is_sold ? chip('pending', 'Satılıb') : chip('approved', 'Aktiv'),
+      `<div class="row-actions">
+        <a class="btn-view" href="product.html?id=${encodeURIComponent(p.id)}" target="_blank">Bax</a>
+        ${p.is_active === false
+          ? `<button class="btn-approve" onclick="setProductActive('${jsString(p.id)}',true)">Bərpa et</button>`
+          : `<button class="btn-delete" onclick="setProductActive('${jsString(p.id)}',false)">Sil</button>`}
+      </div>`
+    ]));
 }
 
-function filterProducts(type) {
-  ['active','sold','all'].forEach(t => {
-    const btn = document.getElementById('pr-'+t);
-    if (!btn) return;
-    btn.style.background = t === type ? 'var(--olive)' : 'none';
-    btn.style.color = t === type ? 'white' : 'var(--navy)';
-    btn.style.borderColor = t === type ? 'var(--olive)' : 'var(--border)';
-  });
-  if (type === 'active') renderProducts(allProducts.filter(p => p.is_active && !p.is_sold));
-  else if (type === 'sold') renderProducts(allProducts.filter(p => p.is_sold));
-  else renderProducts(allProducts);
+async function setProductActive(id, active) {
+  if (!active && !confirm('Məhsulu saytdan silmək istəyirsiniz?')) return;
+  if (await updateRow('products', id, { is_active: active })) { loadProducts(); loadStats(); }
 }
 
-async function deleteProduct(id) {
-  if (!confirm('Məhsulu silmək istəyirsiniz?')) return;
-  const { error } = await db.from('products').update({ is_active: false }).eq('id', id);
-  if (error) { alert('Xəta: ' + error.message); return; }
-  loadProducts();
-  loadStats();
-}
-
-function showSection(name, btn) {
-  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.admin-nav-item').forEach(b => b.classList.remove('active'));
-  document.getElementById('section-'+name).classList.add('active');
-  if (btn) btn.classList.add('active');
-  else {
-    document.querySelectorAll('.admin-nav-item').forEach(b => {
-      if (b.getAttribute('onclick')?.includes("'"+name+"'")) b.classList.add('active');
-    });
-  }
+// ── NAVİQASİYA ──
+function showSection(name) {
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.toggle('active', s.id === 'section-' + name));
+  document.querySelectorAll('.admin-nav-item').forEach(b => b.classList.toggle('active', b.dataset.section === name));
 }
 
 async function doLogout() {

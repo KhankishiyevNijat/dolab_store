@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Feed — Dolab.az</title>
   <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="assets/shared.css"/>
+  <link rel="icon" type="image/png" href="assets/favicon.png"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261224"/>
   <style>
     .feed-wrap { max-width:600px; margin:0 auto; padding:24px 16px 80px; }
 
@@ -30,6 +31,7 @@
     .create-product-tag button { margin-left:auto; background:none; border:none; color:var(--muted); cursor:pointer; font-size:14px; }
     #postImgInput { display:none; }
     #postProductSelect { display:none; background:var(--white); border:1px solid var(--border); border-radius:10px; padding:10px; margin-top:8px; width:100%; }
+    #postProductSelect.open { display:block; }
     #postProductSelect select { width:100%; font-family:inherit; font-size:13.5px; color:var(--navy); background:var(--cream2); border:1.5px solid var(--border); border-radius:8px; padding:10px 12px; outline:none; }
 
     /* POST CARD */
@@ -43,13 +45,11 @@
     .post-more { margin-left:auto; background:none; border:none; cursor:pointer; color:var(--muted); font-size:18px; padding:0 4px; }
     .post-content { padding:0 16px 12px; font-size:14px; color:var(--navy); line-height:1.6; white-space:pre-wrap; }
     .post-images { display:grid; gap:2px; }
-    .post-images.one img { width:100%; max-height:400px; object-fit:cover; cursor:pointer; }
-    .post-images.two { grid-template-columns:1fr 1fr; }
-    .post-images.two img { width:100%; height:240px; object-fit:cover; cursor:pointer; }
+    .post-img img { width:100%; height:100%; object-fit:cover; display:block; }
+    .post-images.one .post-img { max-height:460px; }
+    .post-images.two { grid-template-columns:1fr 1fr; grid-auto-rows:240px; }
     .post-images.three { grid-template-columns:1fr 1fr; grid-template-rows:200px 200px; }
-    .post-images.three img:first-child { grid-row:1/3; height:100%; object-fit:cover; cursor:pointer; }
-    .post-images.three img { width:100%; height:200px; object-fit:cover; cursor:pointer; }
-    .post-images img:hover { opacity:0.92; }
+    .post-images.three .post-img:first-child { grid-row:1/3; }
     .post-product { margin:10px 16px; border:1px solid var(--border); border-radius:10px; overflow:hidden; display:flex; text-decoration:none; transition:border-color 0.18s; }
     .post-product:hover { border-color:var(--olive); }
     .post-product-img { width:72px; height:72px; object-fit:cover; flex-shrink:0; background:var(--cream2); }
@@ -91,6 +91,12 @@
     .lightbox img { max-width:90vw; max-height:90vh; object-fit:contain; border-radius:8px; }
     .lightbox-close { position:absolute; top:16px; right:16px; background:none; border:none; color:white; font-size:28px; cursor:pointer; }
 
+    .feed-more { display:block; margin:8px auto 0; font-family:inherit; font-size:14px; color:var(--olive); background:var(--white); border:1.5px solid var(--olive); border-radius:10px; padding:11px 28px; cursor:pointer; }
+    .feed-more[hidden] { display:none; }
+    .post-img { position:relative; border:none; padding:0; background:none; cursor:zoom-in; display:block; overflow:hidden; }
+    .post-img .more { position:absolute; inset:0; background:rgba(0,0,0,0.45); color:white; font-size:26px; display:flex; align-items:center; justify-content:center; }
+    .post-content, .comment-text, .post-product-title { overflow-wrap:anywhere; }
+
     /* SKELETON */
     .post-skeleton { background:var(--white); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:16px; }
     .skel { background:linear-gradient(90deg,var(--cream2) 25%,var(--border) 50%,var(--cream2) 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:8px; }
@@ -98,9 +104,8 @@
 
     @media (max-width: 768px) {
       .feed-wrap { padding:12px 8px 80px; }
-      .post-images.two img { height:160px; }
-      .post-images.three img { height:140px; }
-      .post-images.three img:first-child { height:100%; }
+      .post-images.two { grid-auto-rows:180px; }
+      .post-images.three { grid-template-rows:140px 140px; }
     }
   </style>
 </head>
@@ -109,31 +114,60 @@
 <div class="topbar">🎉 Dolab.az-a xoş gəldiniz — <strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
 
 <nav>
-  <a class="logo-wrap" href="index.html">
-    <img src="assets/dolablogo.png" alt="Dolab.az" style="mix-blend-mode:multiply;">
-  </a>
-  <button class="-btn">
-    <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="0" y1="1" x2="14" y2="1"/><line x1="0" y1="5" x2="14" y2="5"/><line x1="0" y1="9" x2="14" y2="9"/></svg>
-    Kataloq
-    <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="1 1 5 5 9 1"/></svg>
-  </button>
-  <div class="search-bar" onclick="if(window.innerWidth<=768){this.classList.toggle('expanded');if(this.classList.contains('expanded')){this.querySelector('input').focus()}}">
+  <a class="logo-wrap" href="index.html"><img src="assets/logo.png" alt="Dolab.az" width="112" height="38"></a>
+  <div class="catalog-wrap">
+    <button type="button" class="catalog-btn" aria-expanded="false">
+      <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="0" y1="1" x2="14" y2="1"/><line x1="0" y1="5" x2="14" y2="5"/><line x1="0" y1="9" x2="14" y2="9"/></svg>
+      Kataloq
+      <svg class="chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="1 1 5 5 9 1"/></svg>
+    </button>
+    <div class="catalog-dropdown">
+      <div class="dropdown-sub">
+        <button type="button" class="dropdown-sub-btn">
+          🛍️ Məhsullar
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="dropdown-sub-menu">
+          <a href="category.html">Hamısı</a>
+          <a href="category.html?cat=Qadın">👗 Qadın</a>
+          <a href="category.html?cat=Kişi">👔 Kişi</a>
+          <a href="category.html?cat=Uşaq">🧒 Uşaq</a>
+          <a href="category.html?cat=Dizayner">✨ Brendlər</a>
+          <a href="category.html?cat=Ayaqqabı">👟 Ayaqqabı</a>
+          <a href="category.html?cat=İdman">🏃 İdman</a>
+          <a href="category.html?cat=Aksessuar">💍 Aksessuar</a>
+          <a href="category.html?cat=Xüsusi gün geyimi">💐 Xüsusi gün geyimi</a>
+          <a href="category.html?cat=Çantalar">👜 Çantalar</a>
+          <a href="category.html?cat=Baxım">💄 Baxım</a>
+          <a href="category.html?cat=Ev əşyaları">🏠 Ev əşyaları</a>
+          <a href="category.html?cat=Parfüm">🌸 Parfüm</a>
+          <a href="category.html?cat=Digər">📦 Digər</a>
+        </div>
+      </div>
+      <div class="dropdown-divider"></div>
+      <div class="dropdown-section-label">✨ Xüsusi</div>
+      <a href="auction.html">🔨 Auksiyon</a>
+      <a href="swipe.html">💫 Kəşf et</a>
+      <a href="feed.html">📱 Feed</a>
+      <a href="blog.html">📝 Blog</a>
+    </div>
+  </div>
+  <div class="search-bar">
     <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input type="text" placeholder="Feed-də axtar...">
+    <input type="search" id="searchInput" placeholder="Məhsul, brend, kateqoriya axtar..." aria-label="Axtarış">
   </div>
   <div class="nav-right">
-    <a class="btn-auth" href="auction.html" style="border-color:var(--olive);color:var(--olive);">🔨 Auksiyon</a>
     <a class="btn-auth" id="nav-auth-btn" href="login.html">Giriş | Qeydiyyat</a>
     <a class="btn-sell" href="sell.html">İndi sat</a>
-    <a class="icon-btn" href="favorites.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></a>
-    <a class="icon-btn" id="nav-profile-btn" href="profile.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
+    <a class="icon-btn fav-link" href="favorites.html" title="Sevimlilər" aria-label="Sevimlilər"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></a>
+    <a class="icon-btn" id="nav-profile-btn" href="profile.html" title="Profil" aria-label="Profil"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
   </div>
 </nav>
 
 <!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
   <button class="lightbox-close">×</button>
-  <img id="lightboxImg" src="">
+  <img id="lightboxImg" alt="">
 </div>
 
 <div class="feed-wrap">
@@ -142,7 +176,7 @@
   <div class="create-post" id="createPostBox" style="display:none;">
     <div class="create-post-top">
       <div class="create-avatar" id="createAvatar">👤</div>
-      <textarea class="create-input" id="postText" placeholder="Nə düşünürsən? Geyimini paylaş..." rows="1" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+      <textarea class="create-input" id="postText" maxlength="2000" placeholder="Nə düşünürsən? Geyimini paylaş..." rows="1" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
     </div>
     <div class="create-imgs-preview" id="createImgsPreview"></div>
     <div id="createProductTag"></div>
@@ -167,9 +201,9 @@
   <!-- LOGIN PROMPT -->
   <div id="loginPrompt" style="background:var(--white);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center;margin-bottom:20px;display:none;">
     <div style="font-size:32px;margin-bottom:8px;">👗</div>
-    <h3 style="font-size:22px;color:var(--navy);margin-bottom:6px;">Feed-ə qoşul</h3>
-    <p style="font-size:14px;color:var(--muted);margin-bottom:16px;">Geyimlərini paylaş, digərlərin stilini kəşf et</p>
-    <a href="login.html" style="font-family:inherit;font-size:14px;color:white;background:var(--olive);border:none;border-radius:10px;padding:11px 28px;text-decoration:none;display:inline-block;">Giriş et</a>
+    <h3 style="font-size:26px;color:var(--navy);margin-bottom:6px;">Feed-ə qoşul</h3>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:16px;">Geyimlərini paylaş, başqalarının stilini kəşf et</p>
+    <a href="login.html?next=feed.html" style="font-family:inherit;font-size:14px;color:white;background:var(--olive);border:none;border-radius:10px;padding:11px 28px;text-decoration:none;display:inline-block;">Giriş et</a>
   </div>
 
   <!-- FEED -->
@@ -177,6 +211,7 @@
     <div class="post-skeleton"><div class="skel" style="height:40px;margin-bottom:10px;"></div><div class="skel" style="height:200px;margin-bottom:10px;"></div><div class="skel" style="height:20px;width:60%;"></div></div>
     <div class="post-skeleton"><div class="skel" style="height:40px;margin-bottom:10px;"></div><div class="skel" style="height:160px;margin-bottom:10px;"></div><div class="skel" style="height:20px;width:40%;"></div></div>
   </div>
+  <button type="button" class="feed-more" id="feedMore" onclick="loadFeed()" hidden>Daha çox göstər</button>
 
 </div>
 
@@ -184,8 +219,8 @@
   <div class="footer-inner">
     <div class="footer-top">
       <div class="footer-logo">
-        <img src="assets/dolablogo.png" alt="Dolab.az">
-        <p>Azərbaycanda ikinci əl moda üçün ən etibarlı platforma. Komissiya yoxdur.</p>
+        <img src="assets/logo.png" alt="Dolab.az">
+        <p>Azərbaycanda ikinci əl moda platforması. Komissiya yoxdur.</p>
       </div>
       <div class="footer-col">
         <h4>Kəşf et</h4>
@@ -211,80 +246,109 @@
     </div>
     <div class="footer-bottom">
       <span>© 2026 Dolab.az — Bütün hüquqlar qorunur</span>
-      <span style="color:rgba(255,255,255,0.3);">Bakı, Azərbaycan 🇦🇿</span>
+      <span class="footer-place">Bakı, Azərbaycan 🇦🇿</span>
     </div>
   </div>
 </footer>
 
-<nav class="mobile-bottom-nav" style="top:auto!important;">
+<div class="mobile-bottom-nav" role="navigation" aria-label="Əsas menyu">
   <a href="index.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Ana səhifə</a>
   <a href="feed.html" class="bnav-item active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Feed</a>
-  <a href="sell.html" class="bnav-sell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
+  <a href="sell.html" class="bnav-sell" aria-label="Elan yerləşdir"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
   <a href="favorites.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Sevimlilər</a>
   <a href="profile.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</a>
-</nav>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js"></script>
+<script src="assets/supabase-client.js?v=20261224"></script>
+<script src="assets/site.js?v=20261224"></script>
 <script>
+const POSTS_PER_PAGE = 20;
+const MAX_POST_IMAGES = 10;
+const $ = id => document.getElementById(id);
 let currentUser = null;
-let currentProfile = null;
-let postImages = [];
+let userLikes = new Set();
+let lastPostDate = null; // növbəti səhifə bu tarixdən köhnə postlardan başlayır
+let postImages = [];     // { file, url }
 let taggedProduct = null;
 
 // ── INIT ──
 (async () => {
-  currentUser = await getCurrentUser();
   updateNavAuth();
-
+  currentUser = await getCurrentUser();
   if (currentUser) {
-    const { data: profile } = await db.from('profiles').select('*').eq('id', currentUser.id).single();
-    currentProfile = profile;
-    document.getElementById('createPostBox').style.display = 'block';
-    if (profile?.avatar_url) {
-      document.getElementById('createAvatar').innerHTML = `<img src="${safeUrl(profile.avatar_url)}">`;
-    }
-    // Load user's products for tagging
-    const { data: prods } = await db.from('products').select('id,title').eq('seller_id', currentUser.id).eq('is_active', true);
-    const sel = document.getElementById('productSelectEl');
-    (prods || []).forEach(p => {
-      sel.innerHTML += `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)}</option>`;
-    });
+    $('createPostBox').style.display = 'block';
+    loadComposer();
   } else {
-    document.getElementById('loginPrompt').style.display = 'block';
+    $('loginPrompt').style.display = 'block';
   }
-
-  loadFeed();
+  await loadFeed(true);
+  showSharedPost();
 })();
 
+async function loadComposer() {
+  const [{ data: profile }, { data: products }] = await Promise.all([
+    db.from('profiles').select('avatar_url').eq('id', currentUser.id).maybeSingle(),
+    db.from('products').select('id,title').eq('seller_id', currentUser.id).eq('is_active', true).eq('is_sold', false)
+  ]);
+  if (profile && profile.avatar_url) $('createAvatar').innerHTML = `<img src="${safeUrl(profile.avatar_url)}" alt="">`;
+  (products || []).forEach(p => $('productSelectEl').add(new Option(p.title, p.id)));
+}
+
 // ── LOAD FEED ──
-async function loadFeed() {
-  const { data: posts } = await db
-    .from('posts_with_details')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(20);
+async function loadFeed(reset = false) {
+  const container = $('feedContainer'), more = $('feedMore');
+  if (reset) lastPostDate = null;
+  more.disabled = true;
 
-  const container = document.getElementById('feedContainer');
+  let query = db.from('posts_with_details').select('*').order('created_at', { ascending: false }).limit(POSTS_PER_PAGE);
+  if (lastPostDate) query = query.lt('created_at', lastPostDate);
+  const { data: posts, error } = await query;
+  more.disabled = false;
 
-  if (!posts || posts.length === 0) {
+  if (error) {
+    if (lastPostDate) { alert('Postlar yüklənmədi. Yenidən cəhd edin.'); return; }
+    container.innerHTML = '<div style="text-align:center;padding:60px 20px;color:var(--muted);"><h3 style="font-size:26px;color:var(--navy);margin-bottom:8px;">Feed yüklənmədi</h3><p>Səhifəni yeniləyib bir daha cəhd edin.</p></div>';
+    return;
+  }
+  if (!posts.length && !lastPostDate) {
     container.innerHTML = `
       <div style="text-align:center;padding:60px 20px;color:var(--muted);">
         <div style="font-size:48px;margin-bottom:12px;">✨</div>
         <h3 style="font-size:26px;color:var(--navy);margin-bottom:8px;">Hələ post yoxdur</h3>
         <p>İlk postu sən yarat!</p>
       </div>`;
+    more.hidden = true;
     return;
   }
 
-  // Get user's likes
-  let userLikes = new Set();
-  if (currentUser) {
-    const { data: likes } = await db.from('post_likes').select('post_id').eq('user_id', currentUser.id);
-    (likes || []).forEach(l => userLikes.add(l.post_id));
-  }
+  await loadLikes(posts);
+  const html = posts.map(p => renderPost(p, userLikes)).join('');
+  if (lastPostDate) container.insertAdjacentHTML('beforeend', html);
+  else container.innerHTML = html;
+  more.hidden = posts.length < POSTS_PER_PAGE;
+  if (posts.length) lastPostDate = posts[posts.length - 1].created_at;
+}
 
-  container.innerHTML = posts.map(p => renderPost(p, userLikes)).join('');
+async function loadLikes(posts) {
+  if (!currentUser || !posts.length) return;
+  const { data } = await db.from('post_likes').select('post_id').eq('user_id', currentUser.id).in('post_id', posts.map(p => p.id));
+  (data || []).forEach(l => userLikes.add(l.post_id));
+}
+
+// Paylaşılan link: feed.html#post_<id>
+async function showSharedPost() {
+  if (!location.hash.startsWith('#post_')) return;
+  const id = decodeURIComponent(location.hash.slice('#post_'.length));
+  let card = $('post_' + id);
+  if (!card) {
+    const { data } = await db.from('posts_with_details').select('*').eq('id', id).maybeSingle();
+    if (!data) return;
+    await loadLikes([data]);
+    $('feedContainer').insertAdjacentHTML('afterbegin', renderPost(data, userLikes));
+    card = $('post_' + id);
+  }
+  card.scrollIntoView({ block: 'center' });
 }
 
 function timeAgo(dateStr) {
@@ -303,26 +367,27 @@ function renderPost(p, userLikes) {
   const imgs = p.images || [];
   const imgClass = imgs.length === 1 ? 'one' : imgs.length === 2 ? 'two' : 'three';
 
-  const imgsHtml = imgs.length > 0 ? `
+  const more = imgs.length - 3;
+  const imgsHtml = imgs.length ? `
     <div class="post-images ${imgClass}">
-      ${imgs.slice(0,3).map(img => `<img src="${safeUrl(getProductImageUrl(img))}" onclick="openLightbox('${jsString(getProductImageUrl(img))}')" loading="lazy">`).join('')}
+      ${imgs.map((img, i) => `<button type="button" class="post-img" ${i > 2 ? 'hidden style="display:none;"' : ''} onclick="openLightbox(this)" aria-label="Şəkli böyüt"><img ${i > 2 ? '' : `src="${safeUrl(getProductImageUrl(img))}"`} data-src="${safeUrl(getProductImageUrl(img))}" alt="" loading="lazy">${i === 2 && more > 0 ? `<span class="more">+${more}</span>` : ''}</button>`).join('')}
     </div>` : '';
 
-  const productHtml = p.product_id ? `
+  const productHtml = p.product_id && p.product_title ? `
     <a class="post-product" href="product.html?id=${encodeURIComponent(p.product_id)}">
       ${p.product_images && p.product_images[0]
         ? `<img class="post-product-img" src="${safeUrl(getProductImageUrl(p.product_images[0]))}">`
         : `<div class="post-product-img" style="display:flex;align-items:center;justify-content:center;font-size:24px;">👗</div>`}
       <div class="post-product-info">
         <div class="post-product-title">${escapeHtml(p.product_title || '')}</div>
-        <div class="post-product-price">${p.product_price ? '₼' + escapeHtml(p.product_price) : ''}</div>
+        <div class="post-product-price">${p.product_price ? formatPrice(p.product_price) : ''}</div>
       </div>
     </a>` : '';
 
   const isOwn = currentUser && currentUser.id === p.user_id;
 
   return `
-    <div class="post-card" id="post_${p.id}">
+    <div class="post-card" id="post_${escapeHtml(p.id)}">
       <div class="post-header">
         <a class="post-avatar" href="profile.html?id=${encodeURIComponent(p.user_id)}">
           ${p.author_avatar ? `<img src="${safeUrl(p.author_avatar)}">` : '👤'}
@@ -331,259 +396,246 @@ function renderPost(p, userLikes) {
           <a class="post-author" href="profile.html?id=${encodeURIComponent(p.user_id)}">${escapeHtml(p.author_name || 'İstifadəçi')}</a>
           <div class="post-time">${timeAgo(p.created_at)}</div>
         </div>
-        ${isOwn ? `<button class="post-more" onclick="deletePost('${jsString(p.id)}')">⋯</button>` : ''}
+        ${isOwn ? `<button class="post-more" onclick="deletePost('${jsString(p.id)}')" title="Postu sil" aria-label="Postu sil">🗑️</button>` : ''}
       </div>
       ${p.content ? `<div class="post-content">${escapeHtml(p.content)}</div>` : ''}
       ${imgsHtml}
       ${productHtml}
       <div class="post-actions">
-        <button class="post-action ${liked ? 'liked' : ''}" onclick="toggleLike('${p.id}',this)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="${liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-          <span id="likes_${p.id}">${p.likes_count || 0}</span>
+        <button class="post-action ${liked ? 'liked' : ''}" onclick="toggleLike('${jsString(p.id)}',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span id="likes_${escapeHtml(p.id)}">${p.likes_count || 0}</span>
         </button>
-        <button class="post-action" onclick="toggleComments('${p.id}')">
+        <button class="post-action" onclick="toggleComments('${jsString(p.id)}')">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span id="comments_${p.id}">${p.comments_count || 0}</span>
+          <span id="comments_${escapeHtml(p.id)}">${p.comments_count || 0}</span>
         </button>
-        <button class="post-action" onclick="sharePost('${p.id}')">
+        <button class="post-action" onclick="sharePost('${jsString(p.id)}')">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
           Paylaş
         </button>
       </div>
-      <div class="post-comments" id="comments_section_${p.id}"></div>
+      <div class="post-comments" id="comments_section_${escapeHtml(p.id)}"></div>
     </div>`;
 }
 
 // ── LIKE ──
 async function toggleLike(postId, btn) {
-  if (!currentUser) { location.href = 'login.html'; return; }
-
+  if (!currentUser) { goLogin(); return; }
+  btn.disabled = true;
   const liked = btn.classList.contains('liked');
-  const countEl = document.getElementById('likes_' + postId);
-  let count = parseInt(countEl.textContent);
+  const { error } = liked
+    ? await db.from('post_likes').delete().eq('post_id', postId).eq('user_id', currentUser.id)
+    : await db.from('post_likes').insert({ post_id: postId, user_id: currentUser.id });
+  btn.disabled = false;
+  if (error && error.code !== '23505') { alert('Bəyənmə yadda saxlanmadı. Yenidən cəhd edin.'); return; }
+  btn.classList.toggle('liked', !liked);
+  changeCount('likes_' + postId, liked ? -1 : 1);
+}
 
-  if (liked) {
-    await db.from('post_likes').delete().eq('post_id', postId).eq('user_id', currentUser.id);
-    btn.classList.remove('liked');
-    btn.querySelector('svg').setAttribute('fill', 'none');
-    countEl.textContent = Math.max(0, count - 1);
-  } else {
-    await db.from('post_likes').insert({ post_id: postId, user_id: currentUser.id });
-    btn.classList.add('liked');
-    btn.querySelector('svg').setAttribute('fill', 'currentColor');
-    countEl.textContent = count + 1;
-  }
+function changeCount(id, delta) {
+  const el = $(id);
+  el.textContent = Math.max(0, (parseInt(el.textContent) || 0) + delta);
 }
 
 // ── COMMENTS ──
 async function toggleComments(postId) {
-  const section = document.getElementById('comments_section_' + postId);
-  if (section.classList.contains('open')) {
-    section.classList.remove('open');
-    return;
-  }
-  section.classList.add('open');
-  await loadComments(postId);
+  const section = $('comments_section_' + postId);
+  if (section.classList.toggle('open')) await loadComments(postId);
 }
 
 async function loadComments(postId) {
-  const { data: comments } = await db
+  const { data: comments, error } = await db
     .from('post_comments')
     .select('*, author:profiles!post_comments_user_id_fkey(full_name,avatar_url)')
     .eq('post_id', postId)
     .order('created_at', { ascending: true });
 
-  const section = document.getElementById('comments_section_' + postId);
-  const commentsHtml = (comments || []).map(c => {
-    const isOwn = currentUser && currentUser.id === c.user_id;
+  const section = $('comments_section_' + postId);
+  if (error) { section.innerHTML = '<p class="post-time">Şərhlər yüklənmədi.</p>'; return; }
+  const post = jsString(postId);
+  section.innerHTML = comments.map(c => {
+    const id = escapeHtml(c.id), arg = jsString(c.id);
     return `
-    <div class="comment-item" id="comment_${c.id}">
-      <div class="comment-avatar">
-        ${c.author?.avatar_url ? `<img src="${safeUrl(c.author.avatar_url)}">` : '👤'}
-      </div>
-      <div class="comment-bubble" style="flex:1;">
-        <div class="comment-author">${escapeHtml(c.author?.full_name || 'İstifadəçi')}</div>
-        <div class="comment-text" id="comment_text_${c.id}">${escapeHtml(c.content)}</div>
-        <div class="comment-editing" id="comment_edit_${c.id}">
-          <input class="comment-edit-input" id="comment_edit_input_${c.id}" value="${escapeHtml(c.content)}">
-          <button class="comment-edit-save" onclick="saveComment('${jsString(c.id)}','${jsString(postId)}')">✓</button>
-          <button class="comment-edit-cancel" onclick="cancelEdit('${jsString(c.id)}')">✕</button>
+    <div class="comment-item" id="comment_${id}">
+      <div class="comment-avatar">${c.author?.avatar_url ? `<img src="${safeUrl(c.author.avatar_url)}" alt="">` : '👤'}</div>
+      <div class="comment-bubble">
+        <a class="comment-author" style="text-decoration:none;" href="profile.html?id=${encodeURIComponent(c.user_id)}">${escapeHtml(c.author?.full_name || 'İstifadəçi')}</a>
+        <div class="comment-text" id="comment_text_${id}">${escapeHtml(c.content)}</div>
+        ${currentUser && currentUser.id === c.user_id ? `
+        <div class="comment-editing" id="comment_edit_${id}">
+          <input class="comment-edit-input" id="comment_edit_input_${id}" maxlength="1000" value="${escapeHtml(c.content)}">
+          <button class="comment-edit-save" onclick="saveComment('${arg}')" aria-label="Yadda saxla">✓</button>
+          <button class="comment-edit-cancel" onclick="setEditing('${arg}',false)" aria-label="Ləğv et">✕</button>
         </div>
-        ${isOwn ? `
         <div class="comment-actions">
-          <button class="comment-action-btn" onclick="startEdit('${jsString(c.id)}')">Düzəlt</button>
-          <button class="comment-action-btn del" onclick="deleteComment('${jsString(c.id)}','${jsString(postId)}')">Sil</button>
+          <button class="comment-action-btn" onclick="setEditing('${arg}',true)">Düzəlt</button>
+          <button class="comment-action-btn del" onclick="deleteComment('${arg}','${post}')">Sil</button>
         </div>` : ''}
       </div>
     </div>`;
-  }).join('');
-
-  section.innerHTML = commentsHtml + `
+  }).join('') + (currentUser ? `
     <div class="comment-input-row">
-      <input class="comment-input" id="comment_input_${postId}" placeholder="Şərh yaz..." onkeydown="if(event.key==='Enter')addComment('${postId}')">
-      <button class="comment-send" onclick="addComment('${postId}')">→</button>
-    </div>`;
+      <input class="comment-input" id="comment_input_${escapeHtml(postId)}" maxlength="1000" placeholder="Şərh yaz..." onkeydown="if(event.key==='Enter'&&!event.isComposing)addComment('${post}')">
+      <button class="comment-send" onclick="addComment('${post}')" aria-label="Göndər">→</button>
+    </div>` : `<button type="button" class="comment-action-btn" onclick="goLogin()">Şərh yazmaq üçün daxil olun</button>`);
 }
 
-function startEdit(commentId) {
-  document.getElementById('comment_text_' + commentId).style.display = 'none';
-  document.getElementById('comment_edit_' + commentId).classList.add('show');
-  document.getElementById('comment_edit_input_' + commentId).focus();
+function setEditing(commentId, on) {
+  $('comment_text_' + commentId).style.display = on ? 'none' : '';
+  $('comment_edit_' + commentId).classList.toggle('show', on);
+  if (on) $('comment_edit_input_' + commentId).focus();
 }
 
-function cancelEdit(commentId) {
-  document.getElementById('comment_text_' + commentId).style.display = 'block';
-  document.getElementById('comment_edit_' + commentId).classList.remove('show');
-}
-
-async function saveComment(commentId, postId) {
-  const newText = document.getElementById('comment_edit_input_' + commentId).value.trim();
-  if (!newText) return;
-  await db.from('post_comments').update({ content: newText }).eq('id', commentId);
-  document.getElementById('comment_text_' + commentId).textContent = newText;
-  cancelEdit(commentId);
+async function saveComment(commentId) {
+  const content = $('comment_edit_input_' + commentId).value.trim();
+  if (!content) return;
+  const { error } = await db.from('post_comments').update({ content }).eq('id', commentId);
+  if (error) { alert('Şərh yenilənmədi. Yenidən cəhd edin.'); return; }
+  $('comment_text_' + commentId).textContent = content;
+  setEditing(commentId, false);
 }
 
 async function deleteComment(commentId, postId) {
   if (!confirm('Şərhi silmək istəyirsiniz?')) return;
-  await db.from('post_comments').delete().eq('id', commentId);
-  document.getElementById('comment_' + commentId)?.remove();
-  // Sayı azalt
-  const countEl = document.getElementById('comments_' + postId);
-  if (countEl) countEl.textContent = Math.max(0, parseInt(countEl.textContent) - 1);
+  const { error } = await db.from('post_comments').delete().eq('id', commentId);
+  if (error) { alert('Şərh silinmədi. Yenidən cəhd edin.'); return; }
+  $('comment_' + commentId).remove();
+  changeCount('comments_' + postId, -1);
 }
 
 async function addComment(postId) {
-  if (!currentUser) { location.href = 'login.html'; return; }
-  const input = document.getElementById('comment_input_' + postId);
-  const text = input.value.trim();
-  if (!text) return;
-  input.value = '';
-  await db.from('post_comments').insert({ post_id: postId, user_id: currentUser.id, content: text });
-  const countEl = document.getElementById('comments_' + postId);
-  if (countEl) countEl.textContent = parseInt(countEl.textContent) + 1;
+  const input = $('comment_input_' + postId);
+  const content = input.value.trim();
+  if (!content || input.disabled) return;
+  input.disabled = true;
+  const { error } = await db.from('post_comments').insert({ post_id: postId, user_id: currentUser.id, content });
+  input.disabled = false;
+  if (error) { alert('Şərh göndərilmədi. Yenidən cəhd edin.'); return; }
+  changeCount('comments_' + postId, 1);
   await loadComments(postId);
 }
 
 // ── SHARE POST ──
-function sharePost(postId) {
-  const url = window.location.origin + '/feed.html#post_' + postId;
+async function sharePost(postId) {
+  const url = location.origin + location.pathname + '#post_' + postId;
   if (navigator.share) {
-    navigator.share({ title: 'Dolab.az Feed', url });
+    navigator.share({ title: 'Dolab.az Feed', url }).catch(() => {});
   } else {
-    navigator.clipboard.writeText(url).then(() => alert('Link kopyalandı!'));
+    await copyText(url);
+    alert('Link kopyalandı!');
   }
 }
 
 // ── CREATE POST ──
 function addPostImages(input) {
-  Array.from(input.files).forEach(file => {
-    postImages.push(file);
-    const reader = new FileReader();
-    const idx = postImages.length - 1;
-    reader.onload = e => {
-      const preview = document.getElementById('createImgsPreview');
-      preview.innerHTML += `
-        <div class="create-img-thumb" id="img_thumb_${idx}">
-          <img src="${safeUrl(e.target.result)}">
-          <button class="create-img-remove" onclick="removePostImg(${idx})">×</button>
-        </div>`;
-    };
-    reader.readAsDataURL(file);
-  });
+  const files = [...input.files];
   input.value = '';
+  const free = MAX_POST_IMAGES - postImages.length;
+  if (files.length > free) alert(`Bir posta ən çoxu ${MAX_POST_IMAGES} şəkil əlavə etmək olar.`);
+  files.slice(0, free).forEach(file => postImages.push({ file, url: URL.createObjectURL(file) }));
+  renderPreview();
 }
 
-function removePostImg(idx) {
-  postImages[idx] = null;
-  const el = document.getElementById('img_thumb_' + idx);
-  if (el) el.remove();
+function renderPreview() {
+  $('createImgsPreview').innerHTML = postImages.map((img, i) => `
+    <div class="create-img-thumb">
+      <img src="${img.url}" alt="">
+      <button class="create-img-remove" onclick="removePostImg(${i})" aria-label="Şəkli sil">×</button>
+    </div>`).join('');
+}
+
+function removePostImg(i) {
+  URL.revokeObjectURL(postImages[i].url);
+  postImages.splice(i, 1);
+  renderPreview();
 }
 
 function toggleProductSelect() {
-  const el = document.getElementById('postProductSelect');
-  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  if ($('productSelectEl').options.length < 2) { alert('Etiketləmək üçün satışda olan elanınız yoxdur.'); return; }
+  $('postProductSelect').classList.toggle('open');
 }
 
 function tagProduct(sel) {
-  const val = sel.value;
-  const text = sel.options[sel.selectedIndex].text;
-  if (!val) { taggedProduct = null; document.getElementById('createProductTag').innerHTML = ''; return; }
-  taggedProduct = val;
-  document.getElementById('createProductTag').innerHTML = `
+  taggedProduct = sel.value || null;
+  $('createProductTag').innerHTML = taggedProduct ? `
     <div class="create-product-tag">
-      🏷️ ${escapeHtml(text)}
-      <button onclick="taggedProduct=null;document.getElementById('createProductTag').innerHTML='';document.getElementById('productSelectEl').value=''">×</button>
-    </div>`;
-  document.getElementById('postProductSelect').style.display = 'none';
+      🏷️ ${escapeHtml(sel.options[sel.selectedIndex].text)}
+      <button onclick="untagProduct()" aria-label="Məhsulu çıxar">×</button>
+    </div>` : '';
+  $('postProductSelect').classList.remove('open');
+}
+
+function untagProduct() {
+  $('productSelectEl').value = '';
+  tagProduct($('productSelectEl'));
 }
 
 async function submitPost() {
-  const text = document.getElementById('postText').value.trim();
-  const imgs = postImages.filter(f => f !== null);
-  if (!text && imgs.length === 0) { alert('Mətn və ya şəkil əlavə edin'); return; }
+  const text = $('postText').value.trim();
+  if (!text && !postImages.length) { alert('Mətn və ya şəkil əlavə edin.'); return; }
 
-  const btn = document.getElementById('postSubmitBtn');
+  const btn = $('postSubmitBtn');
   btn.disabled = true;
   btn.textContent = 'Paylaşılır...';
+  try {
+    const images = [];
+    for (let i = 0; i < postImages.length; i++) {
+      images.push(await uploadImage('product-images', `${currentUser.id}/post_${Date.now()}_${i}`, postImages[i].file));
+    }
+    const { error } = await db.from('posts').insert({
+      user_id: currentUser.id,
+      content: text || null,
+      images: images.length ? images : null,
+      product_id: taggedProduct,
+      likes_count: 0,
+      comments_count: 0
+    });
+    if (error) throw new Error(error.message);
 
-  // Upload images
-  const uploadedPaths = [];
-  for (const file of imgs) {
-    const ext = file.name.split('.').pop();
-    const path = `posts/${currentUser.id}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
-    const { error } = await db.storage.from('product-images').upload(path, file, { upsert: true });
-    if (!error) uploadedPaths.push(path);
+    $('postText').value = '';
+    $('postText').style.height = '';
+    postImages.forEach(img => URL.revokeObjectURL(img.url));
+    postImages = [];
+    renderPreview();
+    untagProduct();
+    await loadFeed(true);
+  } catch (e) {
+    alert('Post paylaşılmadı: ' + e.message);
   }
-
-  const { error } = await db.from('posts').insert({
-    user_id: currentUser.id,
-    content: text || null,
-    images: uploadedPaths.length > 0 ? uploadedPaths : null,
-    product_id: taggedProduct || null,
-    likes_count: 0,
-    comments_count: 0
-  });
-
-  if (error) { alert('Xəta baş verdi'); btn.disabled = false; btn.textContent = 'Paylaş'; return; }
-
-  document.getElementById('postText').value = '';
-  document.getElementById('createImgsPreview').innerHTML = '';
-  document.getElementById('createProductTag').innerHTML = '';
-  postImages = [];
-  taggedProduct = null;
   btn.disabled = false;
   btn.textContent = 'Paylaş';
-  loadFeed();
 }
 
 async function deletePost(postId) {
   if (!confirm('Postu silmək istəyirsiniz?')) return;
-  await db.from('posts').delete().eq('id', postId);
-  document.getElementById('post_' + postId)?.remove();
+  const { error } = await db.from('posts').delete().eq('id', postId);
+  if (error) { alert('Post silinmədi. Yenidən cəhd edin.'); return; }
+  $('post_' + postId).remove();
 }
 
-// ── LIGHTBOX ──
-function openLightbox(src) {
-  document.getElementById('lightboxImg').src = src;
-  document.getElementById('lightbox').classList.add('open');
+// ── LIGHTBOX (← → ilə digər şəkillərə keçid) ──
+let gallery = [], galleryIdx = 0;
+function openLightbox(btn) {
+  const all = [...btn.parentElement.querySelectorAll('.post-img')];
+  gallery = all.map(b => b.querySelector('img').dataset.src);
+  galleryIdx = all.indexOf(btn);
+  $('lightboxImg').src = gallery[galleryIdx];
+  $('lightbox').classList.add('open');
+}
+function lightboxStep(delta) {
+  galleryIdx = (galleryIdx + delta + gallery.length) % gallery.length;
+  $('lightboxImg').src = gallery[galleryIdx];
 }
 function closeLightbox() {
-  document.getElementById('lightbox').classList.remove('open');
+  $('lightbox').classList.remove('open');
 }
-</script>
-<script>
-let lastScroll = 0;
-window.addEventListener('scroll', function() {
-  const nav = document.querySelector('.mobile-bottom-nav');
-  if (!nav) return;
-  const curr = window.scrollY;
-  if (curr > lastScroll && curr > 100) {
-    nav.style.transform = 'translateY(100%)';
-  } else {
-    nav.style.transform = 'translateY(0)';
-  }
-  lastScroll = curr;
+$('lightboxImg').addEventListener('click', e => { e.stopPropagation(); if (gallery.length > 1) lightboxStep(1); });
+document.addEventListener('keydown', e => {
+  if (!$('lightbox').classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowRight') lightboxStep(1);
+  if (e.key === 'ArrowLeft') lightboxStep(-1);
 });
 </script>
 </body>

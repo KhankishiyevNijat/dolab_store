@@ -6,8 +6,17 @@
 const SUPABASE_URL = 'https://xgmnwhwcselxiyfzfbtm.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhnbW53aHdjc2VseGl5ZnpmYnRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1MDE4MTEsImV4cCI6MjA5MTA3NzgxMX0._C6i5SgkqdnIMPT77-fyh14tgK_I-teLVOcAgk1B5Gk';
 
+// Şifrə bərpası / vaxtı keçmiş link başqa səhifəyə düşübsə (məs. Supabase "Site URL"-ə
+// yönləndirib), giriş səhifəsinə ötürülür — yeni şifrə forması yalnız oradadır.
+const INITIAL_HASH = location.hash; // klient hash-ı oxuyub təmizləyir, ona görə əvvəlcədən saxlanır
+const AUTH_LINK_ELSEWHERE = !/\/login(\.html)?\/?$/.test(location.pathname) &&
+  /[#&](type=recovery|error_code=)/.test(INITIAL_HASH);
+if (AUTH_LINK_ELSEWHERE) location.replace('login.html' + INITIAL_HASH);
+
 const { createClient } = supabase;
-const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { detectSessionInUrl: !AUTH_LINK_ELSEWHERE }
+});
 
 // ── HTML escape helper (XSS qarşısının alınması)
 // İstifadəçi/DB məzmunu innerHTML-ə yazılmazdan əvvəl bundan keçirilməlidir.
@@ -21,16 +30,12 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-// ── İnline onclick="fn('...')" içində tək-dırnaqlı JS sətri üçün təhlükəsiz qaçış
-// (HTML atributu cüt dırnaqla əhatə olunduğu fərz edilir)
+// ── İnline onclick="fn('...')" içində tək-dırnaqlı JS sətri üçün təhlükəsiz qaçış.
+// Bütün xüsusi simvollar \uXXXX olur: HTML entity-lər (məs. &#39;) atributda
+// açıldığı üçün & işarəsi də mütləq qaçırılmalıdır.
 function jsString(value) {
   return String(value === null || value === undefined ? '' : value)
-    .replace(/\\/g, '\\\\')
-    .replace(/'/g, "\\'")
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '\\u003C')
-    .replace(/\r/g, '')
-    .replace(/\n/g, '\\n');
+    .replace(/[\\'"<>&`\r\n\u2028\u2029]/g, ch => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0'));
 }
 
 // ── URL təmizləyici: yalnız http(s) və data:image icazəlidir (javascript: bloklanır)
@@ -55,34 +60,30 @@ async function getCurrentProfile() {
   return data;
 }
 
-// ── Nav-ı auth vəziyyətinə görə yenilə
-async function updateNavAuth() {
-  const user = await getCurrentUser();
-  const authBtn = document.getElementById('nav-auth-btn');
-  const sellBtn = document.getElementById('nav-sell-btn');
-  const profileBtn = document.getElementById('nav-profile-btn');
+// ── Girişə göndər və sonra eyni səhifəyə qaytar
+function goLogin() {
+  location.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search);
+}
 
-  if (user) {
-    if (authBtn) authBtn.style.display = 'none';
-    if (sellBtn) sellBtn.href = 'sell.html';
-    if (profileBtn) {
-      profileBtn.style.display = 'flex';
-      profileBtn.href = 'profile.html';
-    }
-  } else {
-    if (authBtn) authBtn.style.display = 'inline-flex';
-    if (profileBtn) profileBtn.href = 'login.html';
-  }
+// ── Nav-ı auth vəziyyətinə görə yenilə
+function applyNavAuth(user) {
+  const authBtn = document.getElementById('nav-auth-btn');
+  const profileBtn = document.getElementById('nav-profile-btn');
+  if (authBtn) authBtn.style.display = user ? 'none' : '';
+  if (profileBtn) profileBtn.href = user ? 'profile.html' : 'login.html';
+}
+
+async function updateNavAuth() {
+  const { data: { session } } = await db.auth.getSession();
+  applyNavAuth(session && session.user);
 }
 
 // ── Auth state dinlə
-db.auth.onAuthStateChange(() => {
-  updateNavAuth();
-});
+db.auth.onAuthStateChange((event, session) => applyNavAuth(session && session.user));
 
 // ── Məhsul şəkli URL-i al
 function getProductImageUrl(path) {
-  if (!path) return 'assets/placeholder.png';
+  if (!path) return '';
   if (path.startsWith('http')) return path;
   const { data } = db.storage.from('product-images').getPublicUrl(path);
   return data.publicUrl;
@@ -90,75 +91,245 @@ function getProductImageUrl(path) {
 
 // ── Qiymət formatı
 function formatPrice(price) {
-  return '₼' + parseFloat(price).toFixed(0);
+  const n = Number(price);
+  if (!Number.isFinite(n)) return '—';
+  return '₼' + (Number.isInteger(n) ? n : n.toFixed(2));
 }
 
 // ── Vəziyyət adları
 const conditionLabels = {
-  'new_with_tags': '✨ Yeni, etiketle',
+  'new_with_tags': '✨ Yeni, etiketlə',
   'excellent':     '⭐ Əla vəziyyət',
   'good':          '👍 Yaxşı vəziyyət',
   'fair':          '✔️ Kafi vəziyyət'
 };
 
-// ── Məhsul kartı HTML-i yarat
-function createProductCard(product) {
-  const img = product.images && product.images.length > 0
-    ? getProductImageUrl(product.images[0])
-    : null;
+// ── Tarix formatı (brauzerlərin çoxunda az-AZ ay adları yoxdur)
+const AZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'];
+function formatDate(value) {
+  const d = new Date(value);
+  return isNaN(d) ? '' : `${d.getDate()} ${AZ_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function formatMonth(value) {
+  const d = new Date(value);
+  return isNaN(d) ? '' : `${AZ_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function formatTime(value) {
+  const d = new Date(value);
+  return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
 
-  const discount = product.old_price
-    ? Math.round((1 - product.price / product.old_price) * 100)
-    : null;
+// ── Kateqoriya adı: bazada "Dizayner", saytda "Brendlər"
+function categoryLabel(name) {
+  return name === 'Dizayner' ? 'Brendlər' : (name || '');
+}
+
+// ── Mesaj məzmunu: adi mətn, qiymət təklifi və ya şəkil
+function parseMessage(content) {
+  try {
+    const p = JSON.parse(content);
+    if (p && p.type === 'offer' && Number(p.amount) > 0) return p;
+    if (p && p.type === 'image' && p.url) return p;
+  } catch (e) { /* adi mətndir */ }
+  return { type: 'text', text: content || '' };
+}
+function messagePreview(content) {
+  const m = parseMessage(content);
+  if (m.type === 'image') return '📷 Şəkil';
+  if (m.type === 'offer') {
+    const status = { accepted: ' — qəbul edildi', rejected: ' — rədd edildi' }[m.status] || '';
+    return '💰 Qiymət təklifi: ' + formatPrice(m.amount) + status;
+  }
+  return m.text.length > 100 ? m.text.slice(0, 100) + '...' : m.text;
+}
+
+// ── Satışda olan (silinməmiş, satılmamış) məhsullar
+function isAvailable(p) {
+  return p.is_active !== false && !p.is_sold;
+}
+
+// ── Endirim faizi (yalnız köhnə qiymət həqiqətən yüksəkdirsə)
+function discountPercent(product) {
+  const price = Number(product.price), old = Number(product.old_price);
+  return old > price && price > 0 ? Math.round((1 - price / old) * 100) : 0;
+}
+
+// ── İstifadəçinin mətnini təhlükəsiz HTML kimi göstər (blog yazıları).
+// Yalnız icazəli teqlər saxlanır; skriptlər, on* atributları və qalan hər şey atılır.
+function renderSafeHtml(target, html) {
+  const ALLOWED = new Set(['P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'H2', 'H3', 'H4', 'UL', 'OL', 'LI', 'A', 'BLOCKQUOTE', 'IMG', 'HR', 'FIGURE', 'FIGCAPTION', 'SPAN', 'DIV']);
+  const DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'NOSCRIPT', 'SVG', 'MATH', 'TITLE', 'TEXTAREA', 'SELECT']);
+  const isWeb = url => /^https?:\/\//i.test((url || '').trim());
+
+  function copy(from, to) {
+    from.childNodes.forEach(node => {
+      if (node.nodeType === Node.TEXT_NODE) { to.appendChild(document.createTextNode(node.data)); return; }
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      const tag = node.tagName.toUpperCase();
+      if (DROP.has(tag)) return;
+      if (!ALLOWED.has(tag)) { copy(node, to); return; }
+      if (tag === 'IMG' && !isWeb(node.getAttribute('src'))) return;
+      const el = document.createElement(tag);
+      if (tag === 'A' && isWeb(node.getAttribute('href'))) {
+        el.href = node.getAttribute('href').trim();
+        el.target = '_blank';
+        el.rel = 'noopener nofollow';
+      }
+      if (tag === 'IMG') {
+        el.src = node.getAttribute('src').trim();
+        el.alt = node.getAttribute('alt') || '';
+      }
+      copy(node, el);
+      to.appendChild(el);
+    });
+  }
+
+  target.textContent = '';
+  copy(new DOMParser().parseFromString(String(html || ''), 'text/html').body, target);
+}
+function htmlToText(html) {
+  const div = document.createElement('div');
+  renderSafeHtml(div, html);
+  return div.textContent.replace(/\s+/g, ' ').trim();
+}
+
+// ── Şəkli yükləməzdən əvvəl kiçilt (telefon şəkilləri 5-10 MB olur).
+// Oxuna bilməyən fayl üçün istifadəçiyə göstəriləcək xəta atır.
+async function prepareImage(file, maxSide = 1600) {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch (e) {
+    throw new Error(`"${file.name}" açıla bilmədi. JPG və ya PNG şəkil seçin.`);
+  }
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+  if (!blob) throw new Error(`"${file.name}" emal edilə bilmədi.`);
+  return blob;
+}
+
+// ── Şəkli hazırla və bucket-ə yüklə (pathBase — uzantısız yol). Yüklənən yolu qaytarır.
+async function uploadImage(bucket, pathBase, file, maxSide) {
+  const blob = await prepareImage(file, maxSide);
+  const path = pathBase + '.jpg';
+  const { error } = await db.storage.from(bucket).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+  if (error) throw new Error('Şəkil yüklənmədi: ' + error.message);
+  return path;
+}
+
+// ── Məhsul kartı HTML-i yarat
+const NEW_BADGE_DAYS = 7;
+function createProductCard(product) {
+  const img = product.images && product.images.length > 0 ? getProductImageUrl(product.images[0]) : '';
+  const discount = discountPercent(product);
+  const isNew = Date.now() - new Date(product.created_at) < NEW_BADGE_DAYS * 86400000;
 
   return `
     <a class="card" href="product.html?id=${encodeURIComponent(product.id)}">
       <div class="card-img">
         ${img
-          ? `<img src="${safeUrl(img)}" alt="${escapeHtml(product.title)}" style="width:100%;height:100%;object-fit:cover;object-position:top;">`
-          : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:52px;background:linear-gradient(135deg,#f3efe9,#e8d5c4);">👗</div>`
+          ? `<img src="${safeUrl(img)}" alt="${escapeHtml(product.title)}" loading="lazy">`
+          : '<span class="img-fallback">👗</span>'
         }
-        ${discount ? `<span class="card-badge badge-sale">−${discount}%</span>` : '<span class="card-badge badge-new">Yeni</span>'}
-        <div class="fav-btn" onclick="toggleFav(event,'${escapeHtml(product.id)}')">${product.is_favorited ? '❤️' : '🤍'}</div>
+        ${product.is_sold ? '<span class="card-badge badge-sold">Satılıb</span>' : discount ? `<span class="card-badge badge-sale">−${discount}%</span>` : isNew ? '<span class="card-badge badge-new">Yeni</span>' : ''}
+        <div class="fav-btn" role="button" tabindex="0" aria-label="Sevimlilərə əlavə et" data-product-id="${escapeHtml(product.id)}">🤍</div>
       </div>
       <div class="card-body">
-        <div class="card-brand">${escapeHtml(product.brand || '')}</div>
+        <div class="card-brand" lang="en">${escapeHtml(product.brand || '')}</div>
         <div class="card-name">${escapeHtml(product.title)}</div>
         ${product.size ? `<span class="card-size">${escapeHtml(product.size)}</span>` : ''}
         <div class="card-footer">
           <div>
             <span class="card-price">${formatPrice(product.price)}</span>
-            ${product.old_price ? `<span class="card-price-old">${formatPrice(product.old_price)}</span>` : ''}
+            ${discount ? `<span class="card-price-old">${formatPrice(product.old_price)}</span>` : ''}
           </div>
-          <span class="card-rating">${product.seller_rating ? '⭐ ' + product.seller_rating : ''}</span>
+          <span class="card-rating">${product.seller_rating ? '⭐ ' + escapeHtml(product.seller_rating) : ''}</span>
         </div>
       </div>
     </a>
   `;
 }
 
-// ── Favori toggle
-async function toggleFav(event, productId) {
-  event.preventDefault();
-  event.stopPropagation();
-  const btn = event.currentTarget;
-  const user = await getCurrentUser();
-  if (!user) { location.href = 'login.html'; return; }
+// ── Kartları göstər və istifadəçinin sevimlilərini ❤️ ilə işarələ
+async function renderProductCards(grid, products) {
+  grid.innerHTML = products.map(createProductCard).join('');
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) return;
+  const { data } = await db.from('favorites').select('product_id')
+    .eq('user_id', session.user.id).in('product_id', products.map(p => p.id));
+  const favs = new Set((data || []).map(f => String(f.product_id)));
+  grid.querySelectorAll('.fav-btn').forEach(btn => {
+    if (favs.has(btn.dataset.productId)) btn.textContent = '❤️';
+  });
+}
 
-  const { data: existing } = await db
-    .from('favorites')
-    .select('id')
-    .eq('user_id', user.id)
-    .eq('product_id', productId)
-    .maybeSingle();
+// ── Sevimlini dəyiş. Yeni vəziyyəti (true/false), xəta olarsa null qaytarır.
+async function setFavorite(userId, productId, on) {
+  const { error } = on
+    ? await db.from('favorites').insert({ user_id: userId, product_id: productId })
+    : await db.from('favorites').delete().eq('user_id', userId).eq('product_id', productId);
+  // 23505 — artıq sevimlilərdədir
+  if (error && error.code !== '23505') {
+    alert('Sevimlilər yenilənmədi. Yenidən cəhd edin.');
+    return null;
+  }
+  return on;
+}
+async function isFavorite(userId, productId) {
+  const { data } = await db.from('favorites').select('product_id')
+    .eq('user_id', userId).eq('product_id', productId).limit(1);
+  return !!(data && data.length);
+}
+async function toggleFavorite(btn, productId) {
+  if (btn.dataset.busy) return;
+  btn.dataset.busy = '1';
+  try {
+    const user = await getCurrentUser();
+    if (!user) { goLogin(); return; }
+    const state = await setFavorite(user.id, productId, !(await isFavorite(user.id, productId)));
+    if (state !== null) btn.textContent = state ? '❤️' : '🤍';
+  } finally {
+    delete btn.dataset.busy;
+  }
+}
 
-  if (existing) {
-    await db.from('favorites').delete().eq('id', existing.id);
-    btn.textContent = '🤍';
-    btn.dataset.fav = '0';
-  } else {
-    await db.from('favorites').insert({ user_id: user.id, product_id: productId });
-    btn.textContent = '❤️';
-    btn.dataset.fav = '1';
+function onFavButton(e) {
+  const btn = e.target.closest && e.target.closest('.fav-btn[data-product-id]');
+  if (!btn || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault(); // kart linkinə keçməsin
+  toggleFavorite(btn, btn.dataset.productId);
+}
+document.addEventListener('click', onFavButton);
+document.addEventListener('keydown', onFavButton);
+
+// ── Satışda olan məhsulları sorğula. `build(sorğu)` əlavə filtrləri qoyur.
+// Görünüşdə (view) is_sold / is_active sütunu yoxdursa, süzgəc klientdə tətbiq olunur.
+async function queryAvailable(build) {
+  const base = () => db.from('products_with_seller').select('*', { count: 'exact' });
+  let res = await build(base().not('is_sold', 'is', true).not('is_active', 'is', false));
+  if (res.error && res.error.code === '42703') res = await build(base());
+  if (res.data) res.data = res.data.filter(isAvailable);
+  return res;
+}
+
+// ── PostgREST or() filtri üçün dəyəri dırnaqla
+function pgQuote(value) {
+  return '"' + String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+}
+
+// ── Mətni buferə kopyala (köhnə brauzerlərdə prompt ilə)
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    prompt('Linki kopyalayın:', text);
   }
 }

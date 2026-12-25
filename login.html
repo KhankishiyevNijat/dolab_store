@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Giriş / Qeydiyyat — Dolab.az</title>
   <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="assets/shared.css"/>
+  <link rel="icon" type="image/png" href="assets/favicon.png"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261224"/>
   <style>
     nav { justify-content:space-between; }
     .nav-back { font-family:inherit; font-size:13.5px; font-weight:300; color:var(--muted); text-decoration:none; display:flex; align-items:center; gap:6px; transition:color 0.15s; }
@@ -13,7 +14,7 @@
     .auth-page { min-height:calc(100vh - 68px); display:flex; align-items:center; justify-content:center; padding:48px 2rem; }
     .auth-card { background:var(--white); border:1px solid var(--border); border-radius:20px; width:100%; max-width:440px; padding:44px 48px; box-shadow:0 8px 40px rgba(0,0,0,0.07); }
     .card-logo { display:flex; justify-content:center; margin-bottom:28px; }
-    .card-logo img { height:80px; width:auto; object-fit:contain; mix-blend-mode:multiply; }
+    .card-logo img { height:52px; width:auto; }
     .auth-tabs { display:flex; background:var(--cream2); border-radius:10px; padding:4px; margin-bottom:32px; gap:4px; }
     .auth-tab { flex:1; font-family:inherit; font-size:14px; font-weight:300; color:var(--muted); background:none; border:none; border-radius:8px; padding:10px; cursor:pointer; transition:all 0.18s; text-align:center; }
     .auth-tab.active { background:var(--white); color:var(--navy); font-weight:400; box-shadow:0 1px 4px rgba(0,0,0,0.08); }
@@ -26,7 +27,7 @@
     .input-wrap { position:relative; }
     .input-wrap .form-input { padding-right:42px; }
     .eye-btn { position:absolute; right:13px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:16px; color:var(--muted); padding:0; }
-    .forgot-link { display:block; text-align:right; font-size:13px; color:var(--olive); text-decoration:none; margin-top:-10px; margin-bottom:20px; }
+    .forgot-link { display:block; margin-left:auto; background:none; border:none; padding:0; cursor:pointer; font-family:inherit; font-weight:300; text-align:right; font-size:13px; color:var(--olive); text-decoration:none; margin-top:-10px; margin-bottom:20px; }
     .forgot-link:hover { text-decoration:underline; }
     .form-check { display:flex; align-items:flex-start; gap:10px; font-size:13px; color:var(--muted); line-height:1.5; }
     .form-check input[type="checkbox"] { accent-color:var(--olive); width:15px; height:15px; margin-top:2px; flex-shrink:0; cursor:pointer; }
@@ -42,13 +43,18 @@
     .alert-error { background:#fff0f0; color:#d94f4f; border:1px solid rgba(217,79,79,0.2); }
     .alert-success { background:#f0faf0; color:var(--olive); border:1px solid rgba(107,124,74,0.2); }
     .pending-notice { background:var(--cream2); border:1px solid var(--border); border-radius:10px; padding:16px; font-size:13.5px; color:var(--muted); margin-top:16px; text-align:center; display:none; }
+    @media (max-width: 768px) {
+      .auth-page { padding:20px 12px 40px; align-items:flex-start; }
+      .auth-card { padding:28px 20px; }
+      .auth-tabs { margin-bottom:24px; }
+    }
   </style>
 </head>
 <body>
 
 <nav>
   <a class="logo-wrap" href="index.html">
-    <img src="assets/dolablogo.png" alt="Dolab.az" style="mix-blend-mode:multiply;">
+    <img src="assets/logo.png" alt="Dolab.az">
   </a>
   <a class="nav-back" href="index.html">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
@@ -59,12 +65,12 @@
 <div class="auth-page">
   <div class="auth-card">
     <div class="card-logo">
-      <img src="assets/dolablogo.png" alt="Dolab.az">
+      <img src="assets/logo.png" alt="Dolab.az">
     </div>
 
     <div class="auth-tabs">
-      <button class="auth-tab active" id="tab-login" onclick="showLogin()">Giriş</button>
-      <button class="auth-tab" id="tab-register" onclick="showRegister()">Qeydiyyat</button>
+      <button type="button" class="auth-tab active" id="tab-login" onclick="showLogin()">Giriş</button>
+      <button type="button" class="auth-tab" id="tab-register" onclick="showRegister()">Qeydiyyat</button>
     </div>
 
     <!-- ALERTS -->
@@ -72,52 +78,52 @@
     <div class="alert alert-success" id="alertSuccess"></div>
 
     <!-- LOGIN -->
-    <div id="loginForm">
+    <form id="loginForm" onsubmit="event.preventDefault();doLogin()">
       <div class="form-group">
-        <label class="form-label">E-poçt</label>
-        <input class="form-input" type="email" id="loginEmail" placeholder="siz@email.com">
+        <label class="form-label" for="loginEmail">E-poçt</label>
+        <input class="form-input" type="email" id="loginEmail" autocomplete="email" placeholder="siz@email.com">
       </div>
       <div class="form-group">
-        <label class="form-label">Şifrə</label>
+        <label class="form-label" for="loginPassword">Şifrə</label>
         <div class="input-wrap">
-          <input class="form-input" type="password" placeholder="••••••••" id="loginPassword">
-          <button class="eye-btn" onclick="togglePw('loginPassword',this)">👁</button>
+          <input class="form-input" type="password" placeholder="••••••••" id="loginPassword" autocomplete="current-password">
+          <button type="button" class="eye-btn" aria-label="Şifrəni göstər" onclick="togglePw('loginPassword',this)">👁</button>
         </div>
       </div>
-      <a class="forgot-link" href="#" onclick="forgotPassword()">Şifrəni unutmusunuz?</a>
-      <button class="btn-submit" id="loginBtn" onclick="doLogin()">Daxil ol</button>
+      <button type="button" class="forgot-link" id="forgotBtn" onclick="forgotPassword()">Şifrəni unutmusunuz?</button>
+      <button class="btn-submit" id="loginBtn" type="submit">Daxil ol</button>
       <div class="divider-text">və ya</div>
-      <button class="btn-social" onclick="doGoogleLogin()">
+      <button type="button" class="btn-social" id="googleBtn" onclick="doGoogleLogin()">
         <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
         Google ilə daxil ol
       </button>
-    </div>
+    </form>
 
     <!-- REGISTER -->
-    <div id="registerForm" style="display:none;">
+    <form id="registerForm" style="display:none;" onsubmit="event.preventDefault();doRegister()">
       <div class="form-row">
         <div class="form-group">
-          <label class="form-label">Ad</label>
-          <input class="form-input" type="text" id="regFirstName" placeholder="Adınız">
+          <label class="form-label" for="regFirstName">Ad</label>
+          <input class="form-input" type="text" id="regFirstName" autocomplete="given-name" placeholder="Adınız">
         </div>
         <div class="form-group">
-          <label class="form-label">Soyad</label>
-          <input class="form-input" type="text" id="regLastName" placeholder="Soyadınız">
+          <label class="form-label" for="regLastName">Soyad</label>
+          <input class="form-input" type="text" id="regLastName" autocomplete="family-name" placeholder="Soyadınız">
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">E-poçt</label>
-        <input class="form-input" type="email" id="regEmail" placeholder="siz@email.com">
+        <label class="form-label" for="regEmail">E-poçt</label>
+        <input class="form-input" type="email" id="regEmail" autocomplete="email" placeholder="siz@email.com">
       </div>
       <div class="form-group">
-        <label class="form-label">Telefon</label>
-        <input class="form-input" type="tel" id="regPhone" placeholder="+994 50 000 00 00">
+        <label class="form-label" for="regPhone">Telefon <span style="color:var(--muted);">(könüllü)</span></label>
+        <input class="form-input" type="tel" id="regPhone" autocomplete="tel" placeholder="+994 50 000 00 00">
       </div>
       <div class="form-group">
-        <label class="form-label">Şifrə</label>
+        <label class="form-label" for="regPassword">Şifrə</label>
         <div class="input-wrap">
-          <input class="form-input" type="password" placeholder="Minimum 8 simvol" id="regPassword">
-          <button class="eye-btn" onclick="togglePw('regPassword',this)">👁</button>
+          <input class="form-input" type="password" placeholder="Minimum 8 simvol" id="regPassword" autocomplete="new-password">
+          <button type="button" class="eye-btn" aria-label="Şifrəni göstər" onclick="togglePw('regPassword',this)">👁</button>
         </div>
       </div>
       <div class="form-group">
@@ -126,240 +132,214 @@
           <label for="terms"><a href="privacy.html">İstifadəçi şərtlərini</a> və <a href="privacy.html">Gizlilik siyasətini</a> qəbul edirəm</label>
         </div>
       </div>
-      <button class="btn-submit" id="registerBtn" onclick="doRegister()">Qeydiyyatdan keç</button>
+      <button class="btn-submit" id="registerBtn" type="submit">Qeydiyyatdan keç</button>
 
-      <div class="pending-notice" id="pendingNotice">
-        ✅ Qeydiyyatınız qəbul edildi! Admin təsdiqindən sonra məhsul yerləşdirə biləcəksiniz.
-        Giriş etmək üçün e-poçtunuzu yoxlayın.
-      </div>
-    </div>
+      <div class="pending-notice" id="pendingNotice"></div>
+    </form>
 
     <!-- YENİ ŞİFRƏ TƏYİN ET (recovery) -->
-    <div id="resetForm" style="display:none;">
+    <form id="resetForm" style="display:none;" onsubmit="event.preventDefault();doResetPassword()">
       <h2 style="font-family:'Amatic SC',cursive;font-size:30px;font-weight:700;color:var(--navy);text-align:center;margin:0 0 6px;">Yeni şifrə təyin et</h2>
       <p style="font-size:13px;color:var(--muted);text-align:center;margin:0 0 24px;">Hesabınız üçün yeni şifrə daxil edin.</p>
       <div class="form-group">
-        <label class="form-label">Yeni şifrə</label>
+        <label class="form-label" for="newPassword">Yeni şifrə</label>
         <div class="input-wrap">
-          <input class="form-input" type="password" id="newPassword" placeholder="Yeni şifrə (min 8 simvol)">
-          <button class="eye-btn" onclick="togglePw('newPassword',this)">👁</button>
+          <input class="form-input" type="password" id="newPassword" autocomplete="new-password" placeholder="Yeni şifrə (min 8 simvol)">
+          <button type="button" class="eye-btn" aria-label="Şifrəni göstər" onclick="togglePw('newPassword',this)">👁</button>
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Şifrəni təkrarla</label>
+        <label class="form-label" for="newPasswordConfirm">Şifrəni təkrarla</label>
         <div class="input-wrap">
-          <input class="form-input" type="password" id="newPasswordConfirm" placeholder="Şifrəni təkrarla">
-          <button class="eye-btn" onclick="togglePw('newPasswordConfirm',this)">👁</button>
+          <input class="form-input" type="password" id="newPasswordConfirm" autocomplete="new-password" placeholder="Şifrəni təkrarla">
+          <button type="button" class="eye-btn" aria-label="Şifrəni göstər" onclick="togglePw('newPasswordConfirm',this)">👁</button>
         </div>
       </div>
-      <button class="btn-submit" id="resetBtn" onclick="doResetPassword()">Şifrəni yenilə</button>
-    </div>
+      <button class="btn-submit" id="resetBtn" type="submit">Şifrəni yenilə</button>
+    </form>
 
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js"></script>
+<script src="assets/supabase-client.js?v=20261224"></script>
+<script src="assets/site.js?v=20261224"></script>
 <script>
-// Recovery (şifrə bərpası) rejimini URL-dən aşkarla.
-// Link ya hash-da (type=recovery) ya da ?code=... şəklində gəlir.
-function isRecoveryUrl() {
-  const hash = window.location.hash || '';
-  const search = window.location.search || '';
-  return /type=recovery/.test(hash) || /[?&]code=/.test(search);
+const $ = id => document.getElementById(id);
+const FORMS = ['loginForm', 'registerForm', 'resetForm'];
+
+// Girişdən sonra qayıdılacaq səhifə — yalnız bu saytın daxilində
+function nextUrl() {
+  try {
+    const url = new URL(new URLSearchParams(location.search).get('next') || 'index.html', location.href);
+    if (url.origin === location.origin && !/\/login(\.html)?$/.test(url.pathname)) return url.href;
+  } catch (e) { /* yanlış ünvan */ }
+  return 'index.html';
 }
 
-// Recovery vəziyyəti — onAuthStateChange PASSWORD_RECOVERY hadisəsi və ya URL
-let recoveryMode = isRecoveryUrl();
-
-// "Yeni şifrə" formasını göstər, login/register-i gizlət
-function showResetForm() {
-  recoveryMode = true;
-  document.getElementById('loginForm').style.display = 'none';
-  document.getElementById('registerForm').style.display = 'none';
-  document.getElementById('resetForm').style.display = 'block';
-  const tabs = document.querySelector('.auth-tabs');
-  if (tabs) tabs.style.display = 'none';
+function showForm(name) {
+  FORMS.forEach(f => { $(f).style.display = f === name ? 'block' : 'none'; });
+  document.querySelector('.auth-tabs').style.display = name === 'resetForm' ? 'none' : '';
+  $('tab-login').classList.toggle('active', name === 'loginForm');
+  $('tab-register').classList.toggle('active', name === 'registerForm');
   clearAlerts();
 }
-
-// Supabase recovery linki açılanda PASSWORD_RECOVERY hadisəsini göndərir
-db.auth.onAuthStateChange((event) => {
-  if (event === 'PASSWORD_RECOVERY') {
-    showResetForm();
-  }
-});
-
-// Artıq daxil olubsa yönləndir — AMMA recovery rejimində YOX
-(async () => {
-  // URL recovery göstərirsə, formanı göstər və yönləndirmə
-  if (isRecoveryUrl()) {
-    showResetForm();
-    return;
-  }
-  const user = await getCurrentUser();
-  // Recovery hadisəsi bu arada gəlmiş ola bilər — yenidən yoxla
-  if (recoveryMode) {
-    showResetForm();
-    return;
-  }
-  if (user) location.href = 'index.html';
-})();
-
-function showLogin() {
-  document.getElementById('loginForm').style.display = 'block';
-  document.getElementById('registerForm').style.display = 'none';
-  document.getElementById('tab-login').classList.add('active');
-  document.getElementById('tab-register').classList.remove('active');
-  clearAlerts();
-}
-
-function showRegister() {
-  document.getElementById('loginForm').style.display = 'none';
-  document.getElementById('registerForm').style.display = 'block';
-  document.getElementById('tab-register').classList.add('active');
-  document.getElementById('tab-login').classList.remove('active');
-  clearAlerts();
-}
+const showLogin = () => showForm('loginForm');
+const showRegister = () => showForm('registerForm');
 
 function togglePw(id, btn) {
-  const el = document.getElementById(id);
+  const el = $(id);
   el.type = el.type === 'password' ? 'text' : 'password';
   btn.textContent = el.type === 'password' ? '👁' : '🙈';
 }
 
-function showError(msg) {
-  const el = document.getElementById('alertError');
+function showAlert(kind, msg) {
+  clearAlerts();
+  const el = $(kind);
   el.textContent = msg;
   el.style.display = 'block';
-  document.getElementById('alertSuccess').style.display = 'none';
+  el.scrollIntoView({ block: 'nearest' });
 }
-
-function showSuccess(msg) {
-  const el = document.getElementById('alertSuccess');
-  el.textContent = msg;
-  el.style.display = 'block';
-  document.getElementById('alertError').style.display = 'none';
-}
-
+const showError = msg => showAlert('alertError', msg);
+const showSuccess = msg => showAlert('alertSuccess', msg);
 function clearAlerts() {
-  document.getElementById('alertError').style.display = 'none';
-  document.getElementById('alertSuccess').style.display = 'none';
+  $('alertError').style.display = 'none';
+  $('alertSuccess').style.display = 'none';
+}
+
+// Supabase xətalarını istifadəçinin dilinə çevir. Tanınmayan xəta olduğu kimi göstərilir.
+function authError(error) {
+  const text = (error.code || '') + ' ' + (error.message || '');
+  const known = [
+    [/invalid_credentials|invalid login/i, 'E-poçt və ya şifrə səhvdir.'],
+    [/email_not_confirmed|not confirmed/i, 'E-poçtunuz hələ təsdiqlənməyib. Sizə göndərdiyimiz məktubdakı linkə klikləyin (Spam qovluğuna da baxın).'],
+    [/user_already_exists|already registered/i, 'Bu e-poçt artıq qeydiyyatdan keçib. Daxil olun və ya şifrənizi bərpa edin.'],
+    [/rate_limit|rate limit|only request this after/i, 'Çox sayda cəhd edildi. Bir az gözləyib yenidən cəhd edin.'],
+    [/error sending|smtp/i, 'Məktub göndərilə bilmədi (serverin e-poçt ayarında problem var). Bir az sonra cəhd edin və ya bizimlə əlaqə saxlayın.'],
+    [/same_password|different from the old/i, 'Yeni şifrə köhnəsindən fərqli olmalıdır.'],
+    [/weak_password|password should/i, 'Şifrə çox zəifdir. Hərf və rəqəmlərdən ibarət daha uzun şifrə seçin.'],
+    [/session missing|session_not_found|otp_expired|expired/i, 'Bu linkin vaxtı keçib və ya artıq istifadə olunub. "Şifrəni unutmusunuz?" düyməsi ilə yenisini istəyin.'],
+    [/provider is not enabled|unsupported provider/i, 'Google ilə giriş hələ aktiv deyil. E-poçt və şifrə ilə daxil olun.'],
+    [/email_address_invalid|validate email|invalid format/i, 'E-poçt ünvanı düzgün deyil.'],
+    [/fetch|network/i, 'İnternet bağlantısı yoxdur. Yenidən cəhd edin.']
+  ].find(([re]) => re.test(text));
+  return known ? known[1] : 'Xəta baş verdi: ' + error.message;
+}
+
+async function withButton(id, busyText, action) {
+  const btn = $(id), label = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = busyText;
+  try {
+    return await action();
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = label;
+  }
 }
 
 async function doLogin() {
-  const email = document.getElementById('loginEmail').value.trim();
-  const password = document.getElementById('loginPassword').value;
-  const btn = document.getElementById('loginBtn');
-
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
   if (!email || !password) { showError('E-poçt və şifrəni daxil edin.'); return; }
-
-  btn.disabled = true;
-  btn.textContent = 'Gözləyin...';
-
-  const { error } = await db.auth.signInWithPassword({ email, password });
-
-  if (error) {
-    showError('E-poçt və ya şifrə səhvdir.');
-    btn.disabled = false;
-    btn.textContent = 'Daxil ol';
-  } else {
-    location.href = 'index.html';
-  }
+  await withButton('loginBtn', 'Gözləyin...', async () => {
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    if (error) showError(authError(error));
+    else location.href = nextUrl();
+  });
 }
 
 async function doRegister() {
-  const firstName = document.getElementById('regFirstName').value.trim();
-  const lastName  = document.getElementById('regLastName').value.trim();
-  const email     = document.getElementById('regEmail').value.trim();
-  const phone     = document.getElementById('regPhone').value.trim();
-  const password  = document.getElementById('regPassword').value;
-  const terms     = document.getElementById('terms').checked;
-  const btn       = document.getElementById('registerBtn');
+  const full_name = [$('regFirstName').value.trim(), $('regLastName').value.trim()].filter(Boolean).join(' ');
+  const email = $('regEmail').value.trim();
+  const phone = $('regPhone').value.trim();
+  const password = $('regPassword').value;
 
-  if (!firstName || !email || !password) { showError('Bütün məcburi sahələri doldurun.'); return; }
+  if (!$('regFirstName').value.trim() || !email || !password) { showError('Ad, e-poçt və şifrəni doldurun.'); return; }
   if (password.length < 8) { showError('Şifrə minimum 8 simvol olmalıdır.'); return; }
-  if (!terms) { showError('Şərtləri qəbul etməlisiniz.'); return; }
+  if (!$('terms').checked) { showError('Şərtləri qəbul etməlisiniz.'); return; }
 
-  btn.disabled = true;
-  btn.textContent = 'Qeydiyyat...';
-
-  const { data, error } = await db.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        full_name: firstName + ' ' + lastName,
-        phone
-      }
+  await withButton('registerBtn', 'Qeydiyyat...', async () => {
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name, phone }, emailRedirectTo: location.origin + '/login.html' }
+    });
+    if (error) { showError(authError(error)); return; }
+    // Artıq mövcud e-poçt üçün Supabase xəta yox, boş identities qaytarır
+    if (data.user && data.user.identities && !data.user.identities.length) {
+      showError(authError({ code: 'user_already_exists' }));
+      return;
     }
+    if (data.session) await db.from('profiles').update({ phone, full_name }).eq('id', data.user.id);
+
+    $('registerForm').querySelectorAll('.form-row, .form-group, .btn-submit').forEach(el => { el.style.display = 'none'; });
+    $('pendingNotice').style.display = 'block';
+    $('pendingNotice').textContent = (data.session ? '' : `${email} ünvanına təsdiq linki göndərdik — hesabı aktivləşdirmək üçün ona klikləyin (Spam qovluğuna da baxın). `) +
+      'Admin təsdiqindən sonra elan yerləşdirə biləcəksiniz.';
+    showSuccess('Qeydiyyat uğurludur!');
   });
-
-  if (error) {
-    showError(error.message === 'User already registered'
-      ? 'Bu e-poçt artıq qeydiyyatdan keçib.'
-      : 'Xəta baş verdi. Yenidən cəhd edin.');
-    btn.disabled = false;
-    btn.textContent = 'Qeydiyyatdan keç';
-  } else {
-    // Phone-u profiles-a əlavə et
-    if (data.user) {
-      await db.from('profiles').update({ phone, full_name: firstName + ' ' + lastName })
-        .eq('id', data.user.id);
-    }
-    document.getElementById('pendingNotice').style.display = 'block';
-    btn.style.display = 'none';
-    showSuccess('Qeydiyyat uğurludur! Admin təsdiqini gözləyin.');
-  }
 }
 
 async function doGoogleLogin() {
-  await db.auth.signInWithOAuth({
+  const hasNext = new URLSearchParams(location.search).has('next');
+  const { error } = await db.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: window.location.origin + '/index.html' }
+    options: { redirectTo: hasNext ? location.href.split('#')[0] : location.origin + '/index.html' }
   });
+  if (error) showError(authError(error));
 }
 
 async function forgotPassword() {
-  const email = document.getElementById('loginEmail').value.trim();
-  if (!email) { showError('E-poçtunuzu daxil edib "Şifrəni unutmuşsunuz?" klikləyin.'); return; }
-  const { error } = await db.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + '/login.html'
+  const email = $('loginEmail').value.trim();
+  if (!email) {
+    showError('Əvvəlcə yuxarıdakı xanaya e-poçtunuzu yazın, sonra "Şifrəni unutmusunuz?" düyməsinə klikləyin.');
+    $('loginEmail').focus();
+    return;
+  }
+  await withButton('forgotBtn', 'Göndərilir...', async () => {
+    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/login.html' });
+    if (error) showError(authError(error));
+    else showSuccess('Bu e-poçtla hesab varsa, şifrə bərpası linki göndərildi. Spam qovluğuna da baxın.');
   });
-  if (!error) showSuccess('Şifrə sıfırlama linki e-poçtunuza göndərildi.');
 }
 
 async function doResetPassword() {
-  const newPassword = document.getElementById('newPassword').value;
-  const confirm = document.getElementById('newPasswordConfirm').value;
-  const btn = document.getElementById('resetBtn');
-
-  if (newPassword.length < 8) { showError('Şifrə minimum 8 simvol olmalıdır.'); return; }
-  if (newPassword !== confirm) { showError('Şifrələr uyğun gəlmir.'); return; }
-
-  btn.disabled = true;
-  btn.textContent = 'Gözləyin...';
-
-  const { error } = await db.auth.updateUser({ password: newPassword });
-
-  if (error) {
-    showError(error.message);
-    btn.disabled = false;
-    btn.textContent = 'Şifrəni yenilə';
-  } else {
-    showSuccess('Şifrəniz yeniləndi');
+  const password = $('newPassword').value;
+  if (password.length < 8) { showError('Şifrə minimum 8 simvol olmalıdır.'); return; }
+  if (password !== $('newPasswordConfirm').value) { showError('Şifrələr uyğun gəlmir.'); return; }
+  await withButton('resetBtn', 'Gözləyin...', async () => {
+    const { error } = await db.auth.updateUser({ password });
+    if (error) { showError(authError(error)); return; }
+    showSuccess('Şifrəniz yeniləndi. Ana səhifəyə keçirsiniz...');
     setTimeout(() => { location.href = 'index.html'; }, 1500);
-  }
+  });
 }
 
-// Enter key
-document.addEventListener('keydown', e => {
-  if (e.key === 'Enter') {
-    if (document.getElementById('resetForm').style.display !== 'none') doResetPassword();
-    else if (document.getElementById('loginForm').style.display !== 'none') doLogin();
-    else doRegister();
+// ── Səhifə açılanda: bərpa linki / xətalı link / artıq daxil olmuş istifadəçi
+let recoveryMode = false;
+function startRecovery() {
+  recoveryMode = true;
+  showForm('resetForm');
+}
+db.auth.onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY' && !recoveryMode) startRecovery(); });
+
+(async () => {
+  const hash = new URLSearchParams(INITIAL_HASH.slice(1));
+  if (hash.has('error')) {
+    showError(authError({ code: hash.get('error_code') || '', message: hash.get('error_description') || hash.get('error') }));
+    history.replaceState(null, '', location.pathname + location.search);
+    return;
   }
-});
+  if (hash.get('type') === 'recovery') {
+    startRecovery();
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) { showLogin(); showError(authError({ code: 'otp_expired' })); }
+    return;
+  }
+  const user = await getCurrentUser();
+  if (user && !recoveryMode) location.replace(nextUrl());
+})();
 </script>
 </body>
 </html>

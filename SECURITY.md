@@ -37,6 +37,10 @@ alter table public.profiles enable row level security;
 create policy "profiles_select" on public.profiles
   for select using (true);
 
+-- ⚠️ Yuxarıdakı siyasət BÜTÜN sütunları, o cümlədən `phone`-u hamıya açır (anon
+-- açarı publikdir). Telefonu ayrıca, yalnız sahibin və adminin oxuya bildiyi
+-- cədvələ köçürün. Sayt telefonu yalnız öz profilində və admin panelində istifadə edir.
+
 -- İstifadəçi yalnız öz profilini redaktə edə bilər
 create policy "profiles_update_own" on public.profiles
   for update using (auth.uid() = id) with check (auth.uid() = id);
@@ -84,6 +88,10 @@ create policy "messages_select_participants" on public.messages
 
 create policy "messages_insert_sender" on public.messages
   for insert with check (auth.uid() = sender_id);
+
+-- Qəbul edən mesajı oxunmuş işarələyir və qiymət təklifinə cavab verir
+create policy "messages_update_receiver" on public.messages
+  for update using (auth.uid() = receiver_id) with check (auth.uid() = receiver_id);
 ```
 
 ### contact_messages
@@ -152,13 +160,13 @@ create policy "delete_own_files" on storage.objects
 - Mümkün olduqda `innerHTML` əvəzinə `textContent` istifadə edin.
 - `javascript:` URL-ləri `safeUrl` tərəfindən bloklanır — onları keçməyin.
 
-### Bilinən istisna
+### Bloq məzmunu
 
-`blog-post.html`-də `post.content` qəsdən zəngin HTML kimi göstərilir
-(formatlaşdırma üçün). Bu, yalnız admin `is_verified = true` təyin etdikdən
-sonra publik görünür. Əgər gələcəkdə etibarsız müəlliflərə icazə verilərsə,
-bu sahə server tərəfində sanitizasiya olunmalıdır (məs. DOMPurify və ya
-HTML sanitizer).
+Bloq yazısını istənilən daxil olmuş istifadəçi göndərə bilər və admin onu
+yoxlamaq üçün açır — ona görə `post.content` heç vaxt birbaşa `innerHTML`-ə
+yazılmamalıdır. `blog-post.html` onu `renderSafeHtml(target, html)` ilə göstərir:
+yalnız icazəli formatlaşdırma teqləri saxlanılır, skriptlər və `on...` atributları
+atılır. Siyahıdakı qısa mətn `htmlToText()` ilə alınır.
 
 ---
 
