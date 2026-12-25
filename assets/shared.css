@@ -795,3 +795,12 @@ a:focus-visible, button:focus-visible, [role=button]:focus-visible {
   .fav-btn { position: absolute; }
   .section-link::after, .nav-back::after, .post-back::after, .forgot-link::after, .card-link::after, .post-more::after, .fav-btn::after, .logo-wrap::after { content: ''; position: absolute; inset: -10px -6px; }
 }
+
+/* ── Satıcının Instagram düyməsi ── */
+.ig-link { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 40px; box-sizing: border-box; padding: 8px 16px; border: 1.5px solid var(--border); border-radius: 9px; background: var(--white); color: var(--navy); font-family: inherit; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; transition: border-color 0.18s; }
+.ig-link:hover { border-color: #e1306c; }
+.ig-link svg { width: 18px; height: 18px; flex-shrink: 0; fill: #e1306c; }
+.ig-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-info .ig-link { margin-bottom: 16px; }
+.ig-add { border-style: dashed; color: var(--olive); }
+#sellerInstagram .ig-link { display: flex; justify-content: center; min-height: 46px; }

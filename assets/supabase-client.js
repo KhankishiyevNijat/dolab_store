@@ -81,6 +81,33 @@ function getProductImageUrl(path) {
   return data.publicUrl;
 }
 
+// ── Kiçik nüsxə: siyahılarda böyük şəkil yerinə yüklənir (uid/123_0.jpg → uid/123_0_s.jpg).
+// Nüsxəsi olmayan köhnə şəkildə site.js böyük şəklə keçir.
+const THUMB_SIDE = 640;
+function thumbPath(path) {
+  return path.replace(/(\.[a-z0-9]+)?$/i, '_s.jpg');
+}
+function thumbImg(path, alt = '', attrs = '') {
+  const full = safeUrl(getProductImageUrl(path));
+  if (path.startsWith('http')) return `<img src="${full}" data-full="${full}" alt="${escapeHtml(alt)}" ${attrs}>`;
+  return `<img src="${safeUrl(getProductImageUrl(thumbPath(path)))}" data-full="${full}" alt="${escapeHtml(alt)}" ${attrs}>`;
+}
+
+// ── Instagram: "@ad", "ad" və ya profil linki → "ad"; boşdursa '', yanlışdırsa null
+function instagramName(value) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  const m = text.match(/^(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/([^/?#]+)\/?(?:[?#].*)?$/i);
+  const name = (m ? m[1] : text.replace(/^@/, '')).toLowerCase();
+  return /^[a-z0-9._]{1,30}$/.test(name) && !/^(p|reel|reels|stories|explore|accounts)$/.test(name) ? name : null;
+}
+function instagramLink(value) {
+  const name = instagramName(value);
+  if (!name) return '';
+  return `<a class="ig-link" href="https://www.instagram.com/${name}/" target="_blank" rel="noopener nofollow ugc" aria-label="Instagram: ${name}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg><span>${name}</span></a>`;
+}
+
 // ── Qiymət formatı
 function formatPrice(price) {
   const n = Number(price);
@@ -187,7 +214,7 @@ function htmlToText(html) {
 
 // ── Şəkli yükləməzdən əvvəl kiçilt (telefon şəkilləri 5-10 MB olur).
 // Oxuna bilməyən fayl üçün istifadəçiyə göstəriləcək xəta atır.
-async function prepareImage(file, maxSide = 1600) {
+async function prepareImage(file, maxSide = 1600, quality = 0.85) {
   let bitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -203,17 +230,32 @@ async function prepareImage(file, maxSide = 1600) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
   if (!blob) throw new Error(`"${file.name}" emal edilə bilmədi.`);
   return blob;
 }
 
 // ── Şəkli hazırla və bucket-ə yüklə (pathBase — uzantısız yol). Yüklənən yolu qaytarır.
+// Hər şəklin adı təkrarsızdır, ona görə brauzer onu 1 il yaddaşında saxlaya bilər.
+const IMAGE_OPTIONS = { contentType: 'image/jpeg', upsert: false, cacheControl: '31536000' };
 async function uploadImage(bucket, pathBase, file, maxSide) {
   const blob = await prepareImage(file, maxSide);
   const path = pathBase + '.jpg';
-  const { error } = await db.storage.from(bucket).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+  const { error } = await db.storage.from(bucket).upload(path, blob, IMAGE_OPTIONS);
   if (error) throw new Error('Şəkil yüklənmədi: ' + error.message);
+  return path;
+}
+
+// ── Elan şəkli: böyük şəkil + siyahılar üçün kiçik nüsxə.
+// Kiçik nüsxə alınmasa da elan yerləşdirilir (thumbImg böyük şəklə keçir).
+async function uploadThumb(path, source) {
+  const blob = await prepareImage(source, THUMB_SIDE, 0.75);
+  const { error } = await db.storage.from('product-images').upload(thumbPath(path), blob, IMAGE_OPTIONS);
+  if (error) throw new Error(error.message);
+}
+async function uploadProductPhoto(pathBase, file) {
+  const path = await uploadImage('product-images', pathBase, file);
+  try { await uploadThumb(path, file); } catch (e) { console.warn('Kiçik nüsxə yaradılmadı:', e.message); }
   return path;
 }
 
@@ -228,7 +270,7 @@ function setHeart(btn, on) {
 }
 
 function createProductCard(product) {
-  const img = product.images && product.images.length > 0 ? getProductImageUrl(product.images[0]) : '';
+  const img = product.images && product.images[0];
   const discount = discountPercent(product);
   const isNew = Date.now() - new Date(product.created_at) < NEW_BADGE_DAYS * 86400000;
   const isVip = !!product.vip_at && !product.is_sold;
@@ -238,7 +280,7 @@ function createProductCard(product) {
     <a class="card" href="product.html?id=${encodeURIComponent(product.id)}">
       <div class="card-img">
         ${img
-          ? `<img src="${safeUrl(img)}" alt="${escapeHtml(product.title)}" loading="lazy">`
+          ? thumbImg(img, product.title, 'loading="lazy"')
           : '<span class="img-fallback">👗</span>'
         }
         ${isVip ? '<span class="card-badge badge-vip">👑 VIP</span>' : ''}
