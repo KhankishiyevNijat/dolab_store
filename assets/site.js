@@ -58,10 +58,17 @@
     if (e.key === 'Enter' && e.target.matches && e.target.matches('.search-bar input')) runSearch(e.target);
   });
 
-  // Yüklənməyən məhsul şəkli "sınıq şəkil" ikonu əvəzinə 👗 ilə göstərilir
+  // Kiçik nüsxəsi olmayan şəkil böyüyü ilə əvəz olunur (thumbImg);
+  // o da yüklənməsə, məhsul şəkli "sınıq şəkil" ikonu əvəzinə 👗 ilə göstərilir
   document.addEventListener('error', e => {
     const img = e.target;
-    if (img.tagName === 'IMG' && img.closest('.card-img, .swipe-card-img, .acard-img, .modal-img, .post-product')) {
+    if (img.tagName !== 'IMG') return;
+    if (img.dataset.full && !img.dataset.tried) {
+      img.dataset.tried = '1';
+      img.src = img.dataset.full;
+      return;
+    }
+    if (img.closest('.card-img, .swipe-card-img, .acard-img, .modal-img, .post-product')) {
       const span = document.createElement('span');
       span.textContent = '👗';
       span.className = 'img-fallback';

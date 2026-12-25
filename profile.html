@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261226"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261227"/>
   <style>
     .profile-header { background:var(--white); border-bottom:1px solid var(--border); padding:40px 2rem 32px; }
     .profile-header-inner { max-width:1160px; margin:0 auto; display:flex; align-items:flex-start; gap:28px; flex-wrap:wrap; }
@@ -242,6 +242,11 @@
           <option>Bakı</option><option>Sumqayıt</option><option>Gəncə</option><option>Lənkəran</option>
         </select>
       </div>
+      <div class="form-group" id="instagramGroup" hidden>
+        <label class="form-label" for="editInstagram">Instagram səhifəniz</label>
+        <input class="form-input" type="text" id="editInstagram" maxlength="200" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@magaza_adi">
+        <p style="font-size:12px;color:var(--muted);margin-top:6px;">Profilinizdə və elanlarınızda hamıya görünür. İstəmirsinizsə, boş saxlayın.</p>
+      </div>
       <button class="btn-save" id="saveBtn" onclick="saveProfile()">Yadda saxla</button>
     </div>
   </div>
@@ -292,8 +297,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261226"></script>
-<script src="assets/site.js?v=20261226"></script>
+<script src="assets/supabase-client.js?v=20261227"></script>
+<script src="assets/site.js?v=20261227"></script>
 <script>
 const profileIdParam = new URLSearchParams(window.location.search).get('id');
 const $ = id => document.getElementById(id);
@@ -311,7 +316,9 @@ async function loadProfile() {
   const readProfile = columns => db.from('profiles').select(columns).eq('id', profileId).maybeSingle();
   let { data: profile, error } = isOwnProfile
     ? await db.rpc('my_profile').maybeSingle()
-    : await readProfile('id,full_name,avatar_url,location,rating,created_at');
+    : await readProfile('id,full_name,avatar_url,location,rating,created_at,instagram');
+  if (error && ['42703', '42501'].includes(error.code)) // instagram sütunu hələ yaradılmayıb
+    ({ data: profile, error } = await readProfile('id,full_name,avatar_url,location,rating,created_at'));
   if (error && error.code === 'PGRST202') ({ data: profile, error } = await readProfile('*')); // funksiya hələ yaradılmayıb
   if (error || !profile) {
     $('profileHeader').innerHTML = `
@@ -350,6 +357,8 @@ async function loadProfile() {
         <span>🕐 ${formatMonth(profile.created_at)}</span>
         ${isOwnProfile && !profile.is_approved ? '<span class="pending-badge">⏳ Admin təsdiqini gözləyir</span>' : ''}
       </div>
+      ${instagramLink(profile.instagram)
+        || (isOwnProfile && 'instagram' in profile ? '<button type="button" class="ig-link ig-add" onclick="addInstagram()">+ Instagram səhifəni əlavə et</button>' : '')}
       <div class="profile-stats">
         <div class="stat-item"><div class="stat-num">${sold.count || 0}</div><div class="stat-label">Satış</div></div>
         <div class="stat-item"><div class="stat-num">${active.count || 0}</div><div class="stat-label">Aktiv elan</div></div>
@@ -413,6 +422,8 @@ function fillEditForm(profile) {
   if (profile.avatar_url) setAvatar(profile.avatar_url);
   $('editName').value = profile.full_name || '';
   $('editPhone').value = profile.phone || '';
+  $('instagramGroup').hidden = !('instagram' in profile);
+  $('editInstagram').value = profile.instagram ? '@' + profile.instagram : '';
   const select = $('editLocation');
   if (profile.location) {
     // Siyahıda olmayan məkan itməsin
@@ -424,9 +435,19 @@ function fillEditForm(profile) {
 async function saveProfile() {
   const full_name = $('editName').value.trim();
   if (!full_name) { alert('Ad daxil edin.'); return; }
+  const changes = { full_name, phone: $('editPhone').value.trim(), location: $('editLocation').value };
+  if (!$('instagramGroup').hidden) {
+    const instagram = instagramName($('editInstagram').value);
+    if (instagram === null) {
+      alert('Instagram adı düzgün deyil. Yalnız səhifənin adını yazın, məsələn: @magaza_adi');
+      $('editInstagram').focus();
+      return;
+    }
+    changes.instagram = instagram || null;
+  }
   $('saveBtn').disabled = true;
   const { data, error } = await db.from('profiles')
-    .update({ full_name, phone: $('editPhone').value.trim(), location: $('editLocation').value })
+    .update(changes)
     .eq('id', currentUser.id).select('id');
   $('saveBtn').disabled = false;
   if (error || !data.length) {
@@ -435,6 +456,12 @@ async function saveProfile() {
   }
   alert('Profil yeniləndi!');
   window.location.reload();
+}
+
+function addInstagram() {
+  $('editTab').click();
+  $('editInstagram').scrollIntoView({ block: 'center' });
+  $('editInstagram').focus({ preventScroll: true });
 }
 
 async function uploadAvatar(input) {

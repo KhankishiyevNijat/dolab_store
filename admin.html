@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261226"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261227"/>
   <style>
     body { background:#f0f0f5; }
     .admin-wrap { max-width:1224px; margin:0 auto; padding:28px 2rem 80px; }
@@ -221,7 +221,9 @@
             <button type="button" class="filter-btn" onclick="filterProducts('active')" id="pr-active">Aktiv</button>
             <button type="button" class="filter-btn" onclick="filterProducts('sold')" id="pr-sold">Satılmış</button>
             <button type="button" class="filter-btn" onclick="filterProducts('all')" id="pr-all">Hamısı</button>
+            <button type="button" class="filter-btn" onclick="makeThumbs(this)" id="thumbsBtn">🖼️ Köhnə şəkilləri yüngülləşdir</button>
           </div>
+          <p id="thumbsStatus" role="status" style="font-size:13px;color:var(--muted);margin-bottom:14px;" hidden></p>
           <div class="admin-table" id="productsTable">
             <div class="empty-msg">Yüklənir...</div>
           </div>
@@ -232,8 +234,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261226"></script>
-<script src="assets/site.js?v=20261226"></script>
+<script src="assets/supabase-client.js?v=20261227"></script>
+<script src="assets/site.js?v=20261227"></script>
 <script>
 const $ = id => document.getElementById(id);
 const filters = { profiles: 'all', vips: 'pending', blogs: 'pending', products: 'active' };
@@ -541,6 +543,43 @@ function renderProducts() {
 async function setProductActive(id, active) {
   if (!active && !confirm('Məhsulu saytdan silmək istəyirsiniz?')) return;
   if (await updateRow('products', id, { is_active: active })) { loadProducts(); loadStats(); }
+}
+
+// Kiçik nüsxəsi olmayan köhnə elan şəkilləri üçün nüsxə yaradır. Böyük şəkillərə toxunmur,
+// təkrar basılanda yalnız çatışmayanları tamamlayır.
+async function makeThumbs(btn) {
+  const status = $('thumbsStatus');
+  btn.disabled = true;
+  status.hidden = false;
+  status.textContent = 'Şəkillər yoxlanılır...';
+  const paths = [];
+  for (let from = 0; ; from += 500) {
+    const { data, error } = await db.from('products').select('images').eq('is_active', true).order('id').range(from, from + 499);
+    if (error) { status.textContent = 'Elanlar oxunmadı: ' + error.message; btn.disabled = false; return; }
+    data.forEach(p => paths.push(...(p.images || []).filter(path => path && !path.startsWith('http'))));
+    if (data.length < 500) break;
+  }
+
+  let done = 0, made = 0, failed = 0, lastError = '';
+  const queue = [...new Set(paths)], total = queue.length;
+  async function worker() {
+    for (let path; (path = queue.shift());) {
+      try {
+        const exists = await fetch(getProductImageUrl(thumbPath(path)), { method: 'HEAD', cache: 'no-store' });
+        if (!exists.ok) {
+          const res = await fetch(getProductImageUrl(path));
+          if (!res.ok) throw new Error('böyük şəkil tapılmadı');
+          await uploadThumb(path, await res.blob());
+          made++;
+        }
+      } catch (e) { failed++; lastError = e.message; }
+      status.textContent = `${++done} / ${total} şəkil yoxlanıldı. Səhifəni bağlamayın.`;
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  status.textContent = `Hazırdır: ${total} şəkildən ${made} üçün kiçik nüsxə yaradıldı` +
+    (failed ? `, ${failed} alınmadı (${lastError}).` : '.');
+  btn.disabled = false;
 }
 
 // ── NAVİQASİYA ──

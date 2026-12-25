@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261226"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261227"/>
   <style>
     .breadcrumb { flex-wrap:wrap; max-width:1224px; margin:0 auto; padding:18px 2rem 0; display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
     .breadcrumb a { color:var(--muted); text-decoration:none; } .breadcrumb a:hover { color:var(--olive); }
@@ -292,8 +292,8 @@
   <a href="profile.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</a>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261226"></script>
-<script src="assets/site.js?v=20261226"></script>
+<script src="assets/supabase-client.js?v=20261227"></script>
+<script src="assets/site.js?v=20261227"></script>
 <script>
 const productId = new URLSearchParams(window.location.search).get('id');
 
@@ -347,7 +347,7 @@ async function loadProduct() {
 
   const thumbsHtml = images.map((img, i) => `
     <button type="button" class="thumb ${i===0?'active':''}" onclick="switchImg(this)" aria-label="Şəkil ${i + 1}">
-      <img src="${safeUrl(getProductImageUrl(img))}" alt="">
+      ${thumbImg(img)}
     </button>
   `).join('');
 
@@ -426,6 +426,8 @@ async function loadProduct() {
         <svg class="seller-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
       </a>
 
+      <div id="sellerInstagram" hidden></div>
+
       ${product.description ? `
         <div>
           <h3 style="font-size:16px;margin-bottom:10px;color:var(--navy);">Təsvir</h3>
@@ -449,9 +451,20 @@ async function loadProduct() {
   document.getElementById('msgSellerName').textContent = `${product.seller_name || 'Satıcı'} ilə əlaqə saxlayın`;
 
   if (isOwner && !product.is_sold) loadVipBox();
+  loadSellerInstagram(product.seller_id);
 
   // Load similar
   loadSimilar(product.category_id, productId);
+}
+
+// ── Satıcının Instagram səhifəsi (yazmayıbsa, heç nə görünmür)
+async function loadSellerInstagram(sellerId) {
+  const { data } = await db.from('profiles').select('instagram').eq('id', sellerId).maybeSingle();
+  const link = instagramLink(data && data.instagram);
+  if (!link) return;
+  const box = document.getElementById('sellerInstagram');
+  box.innerHTML = link;
+  box.hidden = false;
 }
 
 // ── VIP (yalnız elanın sahibinə görünür)
@@ -496,7 +509,7 @@ async function loadSimilar(categoryId, excludeId) {
 }
 
 function switchImg(thumb) {
-  document.getElementById('mainImg').src = thumb.querySelector('img').src;
+  document.getElementById('mainImg').src = thumb.querySelector('img').dataset.full;
   document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
   thumb.classList.add('active');
 }
