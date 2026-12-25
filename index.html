@@ -6,7 +6,7 @@
   <title>Dolab.az — İkinci əl moda</title>
   <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261224"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
   <style>
     .section { max-width:1160px; margin:0 auto; padding:52px 2rem; }
 
@@ -50,6 +50,7 @@
     .skeleton { background:linear-gradient(90deg,var(--cream2) 25%,var(--border) 50%,var(--cream2) 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:14px; }
     @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
     .card-skeleton { height:320px; }
+    #products { scroll-margin-top:72px; }
 
     /* ══════════════════════════════════
        MOBİL — index.html
@@ -219,7 +220,7 @@
 </div>
 
 <!-- NEW ARRIVALS -->
-<div class="section">
+<div class="section" id="products">
   <div class="section-header">
     <h2 class="section-title">Yeni əlavələr</h2>
     <a class="section-link" href="category.html">Hamısına bax →</a>
@@ -233,6 +234,7 @@
     <div class="skeleton card-skeleton"></div>
     <div class="skeleton card-skeleton"></div>
   </div>
+  <div class="pager" id="pager" role="navigation" aria-label="Səhifələr"></div>
 </div>
 
 <!-- CTA BANNER -->
@@ -304,14 +306,52 @@
 
 <!-- Supabase CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261224"></script>
-<script src="assets/site.js?v=20261224"></script>
+<script src="assets/supabase-client.js?v=20261225"></script>
+<script src="assets/site.js?v=20261225"></script>
 <script>
-async function loadProducts() {
-  const grid = document.getElementById('productsGrid');
-  const { data: products, error } = await queryAvailable(q =>
-    q.order('created_at', { ascending: false }).limit(8));
+// Səhifə nömrəsi linkdə saxlanır (?page=2): "geri" düyməsi və paylaşılan link işləsin
+const PAGE_SIZE = 24;
+const pageFromUrl = () => Math.max(1, parseInt(new URLSearchParams(location.search).get('page'), 10) || 1);
+const pageUrl = page => page > 1 ? '?page=' + page : location.pathname;
+let requestId = 0; // gecikmiş cavabları atmaq üçün
 
+function renderPager(page, total) {
+  const pager = document.getElementById('pager');
+  if (total < 2) { pager.innerHTML = ''; return; }
+  const link = (n, label, attrs = '') => `<a href="${pageUrl(n)}" data-page="${n}" ${attrs}>${label}</a>`;
+  const numbers = [];
+  for (let n = 1; n <= total; n++) {
+    if (n === 1 || n === total || Math.abs(n - page) <= 1) numbers.push(link(n, n, n === page ? 'aria-current="page"' : ''));
+    else if (Math.abs(n - page) === 2) numbers.push('<span>…</span>');
+  }
+  pager.innerHTML = (page > 1 ? link(page - 1, '‹', 'aria-label="Əvvəlki səhifə"') : '') + numbers.join('') +
+    (page < total ? link(page + 1, '›', 'aria-label="Növbəti səhifə"') : '');
+}
+
+document.getElementById('pager').addEventListener('click', e => {
+  const link = e.target.closest('a[data-page]');
+  if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  history.pushState(null, '', link.getAttribute('href'));
+  loadProducts();
+  document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+});
+window.addEventListener('popstate', loadProducts);
+
+async function loadProducts() {
+  const id = ++requestId;
+  const page = pageFromUrl();
+  const from = (page - 1) * PAGE_SIZE;
+  const grid = document.getElementById('productsGrid');
+  const { data: products, count, error } = await queryAvailable(q => orderVipFirst(q).range(from, from + PAGE_SIZE - 1));
+  if (id !== requestId) return;
+
+  // PGRST103 — belə səhifə yoxdur (köhnə link)
+  if (page > 1 && (error ? error.code === 'PGRST103' : !products.length)) {
+    history.replaceState(null, '', pageUrl(1));
+    return loadProducts();
+  }
+  renderPager(page, error ? 0 : Math.ceil(count / PAGE_SIZE));
   if (error) {
     grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>Məhsullar yüklənmədi</h3><p>Səhifəni yeniləyib bir daha cəhd edin.</p></div>';
     return;

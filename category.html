@@ -6,7 +6,7 @@
   <title>Kateqoriya — Dolab.az</title>
   <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261224"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
   <style>
     .page-wrap { max-width:1160px; margin:0 auto; padding:32px 2rem 64px; display:grid; grid-template-columns:230px minmax(0,1fr); gap:32px; align-items:start; }
     .sidebar { display:flex; flex-direction:column; gap:24px; }
@@ -264,8 +264,8 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261224"></script>
-<script src="assets/site.js?v=20261224"></script>
+<script src="assets/supabase-client.js?v=20261225"></script>
+<script src="assets/site.js?v=20261225"></script>
 <script>
 const PAGE_SIZE = 24;
 const params = new URLSearchParams(window.location.search);
@@ -323,11 +323,12 @@ function buildQuery(query) {
   if (conds.length) query = query.in('condition', conds);
 
   const sort = $('sortSelect').value;
-  query = sort === 'created_at_desc'
-    ? query.order('created_at', { ascending: false })
-    : query.order('price', { ascending: sort === 'price_asc' });
+  // Qiymətə görə sıralama seçiləndə VIP önə çəkilmir
   // id — eyni qiymətli/tarixli məhsullar səhifələr arasında təkrarlanmasın
-  return query.order('id').range(offset, offset + PAGE_SIZE - 1);
+  query = sort === 'created_at_desc'
+    ? orderVipFirst(query)
+    : query.order('price', { ascending: sort === 'price_asc' }).order('id');
+  return query.range(offset, offset + PAGE_SIZE - 1);
 }
 
 function applyFilters() {

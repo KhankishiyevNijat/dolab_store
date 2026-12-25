@@ -6,7 +6,7 @@
   <title>Məhsul — Dolab.az</title>
   <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261224"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
   <style>
     .breadcrumb { flex-wrap:wrap; max-width:1160px; margin:0 auto; padding:18px 2rem 0; display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
     .breadcrumb a { color:var(--muted); text-decoration:none; } .breadcrumb a:hover { color:var(--olive); }
@@ -56,6 +56,12 @@
     .similar-section { max-width:1160px; margin:0 auto; padding:0 2rem 64px; }
     .sold-badge { background:#d94f4f; color:white; font-size:13px; padding:6px 16px; border-radius:20px; display:inline-block; }
     .owner-actions { display:flex; gap:10px; }
+    .vip-box { background:#fdf8ea; border:1px solid #ecd9a0; border-radius:12px; padding:16px; margin-top:14px; font-size:14px; line-height:1.6; color:var(--navy); display:grid; gap:14px; }
+    .vip-box[hidden] { display:none; }
+    .vip-box strong { font-weight:500; }
+    .btn-vip { font-family:inherit; font-size:14px; font-weight:500; color:var(--navy); background:#f0c95a; border:none; border-radius:10px; padding:12px; cursor:pointer; }
+    .btn-vip:hover { background:#e8bd43; }
+    .btn-vip:disabled { opacity:0.6; }
     .btn-edit { flex:1; font-family:inherit; font-size:14px; font-weight:300; color:var(--navy); background:transparent; border:1.5px solid var(--border); border-radius:10px; padding:12px; cursor:pointer; transition:border-color 0.18s; }
     .btn-edit:hover { border-color:var(--navy); }
     .btn-delete { flex:1; font-family:inherit; font-size:14px; font-weight:300; color:#d94f4f; background:transparent; border:1.5px solid rgba(217,79,79,0.3); border-radius:10px; padding:12px; cursor:pointer; transition:all 0.18s; }
@@ -284,8 +290,8 @@
   <a href="profile.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</a>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261224"></script>
-<script src="assets/site.js?v=20261224"></script>
+<script src="assets/supabase-client.js?v=20261225"></script>
+<script src="assets/site.js?v=20261225"></script>
 <script>
 const productId = new URLSearchParams(window.location.search).get('id');
 
@@ -392,6 +398,7 @@ async function loadProduct() {
           </button>
           <button class="btn-delete" onclick="deleteProduct(this)">🗑️ Sil</button>
         </div>
+        ${product.is_sold ? '' : '<div class="vip-box" id="vipBox" hidden></div>'}
       ` : `
         ${!product.is_sold ? `<button class="btn-buy" onclick="contactSeller('Salam! Bu məhsulu almaq istəyirəm. Hələ satışdadır?')">Satın al — ${formatPrice(product.price)}</button>` : ''}
         <button class="btn-message" onclick="contactSeller()">💬 Satıcıya mesaj göndər</button>
@@ -439,8 +446,41 @@ async function loadProduct() {
 
   document.getElementById('msgSellerName').textContent = `${product.seller_name || 'Satıcı'} ilə əlaqə saxlayın`;
 
+  if (isOwner && !product.is_sold) loadVipBox();
+
   // Load similar
   loadSimilar(product.category_id, productId);
+}
+
+// ── VIP (yalnız elanın sahibinə görünür)
+async function loadVipBox() {
+  const { data, error } = await db.from('vip_requests').select('days,amount')
+    .eq('product_id', productId).eq('status', 'pending').limit(1);
+  if (error) return;
+  const until = currentProduct.vip_until;
+  const active = until ? `<p>👑 <strong>Elanınız VIP-dir</strong> — ${formatDate(until)}, saat ${formatTime(until)}-dək.</p>` : '';
+  const box = document.getElementById('vipBox');
+  box.hidden = false;
+  box.innerHTML = active + (data.length
+    ? `<p>⏳ <strong>VIP sorğunuz göndərilib</strong> (${escapeHtml(data[0].days)} gün — ${formatPrice(data[0].amount)}). Ödəniş üçün sizinlə əlaqə saxlayacağıq.</p>`
+    : `${active ? '' : '<p>👑 <strong>Elanı VIP et</strong> — ana səhifədə və öz kateqoriyasında ən üstdə görünsün.</p>'}
+       <button type="button" class="btn-vip" onclick="openVipForm(this)">${active ? 'Müddəti uzat' : 'VIP et'} — gündə ${formatPrice(VIP_DAY_PRICE)}</button>`);
+}
+
+function openVipForm(btn) {
+  btn.insertAdjacentHTML('beforebegin', vipFieldsHtml());
+  btn.textContent = 'VIP sorğusu göndər';
+  btn.onclick = () => sendVipRequest(btn);
+  prefillVipPhone();
+}
+
+async function sendVipRequest(btn) {
+  const fields = readVipFields();
+  if (!fields) { alert('Əlaqə nömrənizi yazın.'); document.getElementById('vipPhone').focus(); return; }
+  btn.disabled = true;
+  const error = await requestVip(productId, currentProduct.seller_id, fields);
+  if (error) { alert('VIP sorğusu göndərilmədi: ' + error); btn.disabled = false; return; }
+  loadVipBox();
 }
 
 async function loadSimilar(categoryId, excludeId) {

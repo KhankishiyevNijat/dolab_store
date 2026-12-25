@@ -6,14 +6,14 @@
   <title>Tariflər — Dolab.az</title>
   <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261224"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
   <style>
     .page-hero { background:var(--cream2); border-bottom:1px solid var(--border); padding:52px 2rem 40px; }
     .page-hero-inner { max-width:1000px; margin:0 auto; }
     .page-title { font-size:52px; color:var(--navy); margin-bottom:10px; }
     .page-subtitle { font-size:15px; color:var(--muted); line-height:1.7; max-width:560px; }
     .plans-wrap { max-width:1000px; margin:0 auto; padding:52px 2rem 80px; }
-    .plans-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-bottom:52px; }
+    .plans-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; max-width:720px; margin:0 auto 52px; }
     .plan-card { background:var(--white); border:1.5px solid var(--border); border-radius:20px; padding:32px 28px; position:relative; display:flex; flex-direction:column; }
     .plan-card.featured { border-color:var(--olive); box-shadow:0 8px 32px rgba(107,124,74,0.12); }
     .plan-badge { position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:var(--olive); color:white; font-size:12px; padding:4px 16px; border-radius:20px; white-space:nowrap; }
@@ -27,8 +27,7 @@
     .plan-cta { margin-top:auto; padding-top:20px; }
     .btn-plan-free { width:100%; font-family:inherit; font-size:15px; color:var(--olive); background:none; border:1.5px solid var(--olive); border-radius:10px; padding:13px; cursor:pointer; transition:all 0.18s; }
     .btn-plan-free:hover { background:var(--olive); color:white; }
-    .btn-plan-soon { width:100%; font-family:inherit; font-size:15px; color:var(--muted); background:var(--cream2); border:1.5px solid var(--border); border-radius:10px; padding:13px; cursor:default; }
-    .btn-plan-featured { width:100%; font-family:inherit; font-size:15px; color:white; background:var(--olive); border:none; border-radius:10px; padding:13px; cursor:default; }
+    .btn-plan-featured { width:100%; font-family:inherit; font-size:15px; color:white; background:var(--olive); border:none; border-radius:10px; padding:13px; cursor:pointer; }
 
     .faq-section { max-width:720px; margin:0 auto; }
     .faq-section h2 { font-size:36px; color:var(--navy); margin-bottom:24px; text-align:center; }
@@ -100,7 +99,7 @@
 <section class="page-hero">
   <div class="page-hero-inner">
     <h1 class="page-title">Tariflər</h1>
-    <p class="page-subtitle">Dolab.az-da satış tamamilə pulsuzdur. Komissiya yoxdur, gizli ödəniş yoxdur. Gələcəkdə elanınızı daha çox insana çatdırmaq üçün könüllü reklam imkanları olacaq.</p>
+    <p class="page-subtitle">Dolab.az-da satış tamamilə pulsuzdur. Komissiya yoxdur, gizli ödəniş yoxdur. Elanınızı daha çox insana çatdırmaq istəsəniz, könüllü VIP elan seçə bilərsiniz.</p>
   </div>
 </section>
 
@@ -119,45 +118,27 @@
       <div class="plan-feature"><span class="check">✓</span> Profil səhifəsi</div>
       <div class="plan-feature"><span class="check">✓</span> Şəkil yüklə (8-ə qədər)</div>
       <div class="plan-feature"><span class="check">✓</span> Kəşf et, Feed</div>
-      <div class="plan-feature"><span class="cross">✗</span> Elan öncə göstərilmir</div>
+      <div class="plan-feature"><span class="cross">✗</span> Elan önə çəkilmir</div>
       <div class="plan-feature"><span class="cross">✗</span> Reklam banneri yoxdur</div>
       <div class="plan-cta">
         <button class="btn-plan-free" onclick="location.href='sell.html'">İndi başla</button>
       </div>
     </div>
 
-    <!-- BOOST -->
+    <!-- VIP -->
     <div class="plan-card featured">
-      <div class="plan-badge">✨ Tezliklə</div>
-      <div class="plan-name">Boost</div>
-      <div class="plan-price" style="color:#856000;">₼?</div>
-      <div class="plan-period">7 günlük güclənmə</div>
+      <div class="plan-badge">👑 Önə çək</div>
+      <div class="plan-name">VIP elan</div>
+      <div class="plan-price">₼5</div>
+      <div class="plan-period">1 elan üçün, 1 gün</div>
       <hr class="plan-divider">
       <div class="plan-feature"><span class="check">✓</span> Pulsuz planın hər şeyi</div>
-      <div class="plan-feature"><span class="check">✓</span> Elanınız əsas səhifədə öncə görünür</div>
-      <div class="plan-feature"><span class="check">✓</span> Kateqoriya siyahısında üstdə çıxır</div>
-      <div class="plan-feature"><span class="check">✓</span> "Boost" nişanı elanda görünür</div>
-      <div class="plan-feature"><span class="check">✓</span> Daha çox baxış, daha tez satış</div>
-      <div class="plan-feature"><span class="cross">✗</span> Satıcı profil reklamı yoxdur</div>
+      <div class="plan-feature"><span class="check">✓</span> Elanınız ana səhifədə ən üstdə görünür</div>
+      <div class="plan-feature"><span class="check">✓</span> Öz kateqoriyasında ilk sıralarda çıxır</div>
+      <div class="plan-feature"><span class="check">✓</span> Elanda 👑 VIP nişanı</div>
+      <div class="plan-feature"><span class="check">✓</span> Ən son VIP olan elan ən qabaqda durur</div>
       <div class="plan-cta">
-        <button class="btn-plan-featured">Tezliklə gəlir</button>
-      </div>
-    </div>
-
-    <!-- VIP -->
-    <div class="plan-card">
-      <div class="plan-name">VIP</div>
-      <div class="plan-price" style="color:#856000;">₼?</div>
-      <div class="plan-period">Aylıq abunə</div>
-      <hr class="plan-divider">
-      <div class="plan-feature"><span class="check">✓</span> Boost planının hər şeyi</div>
-      <div class="plan-feature"><span class="check">✓</span> Satıcı profili "VIP Satıcılar" bölməsində</div>
-      <div class="plan-feature"><span class="check">✓</span> Ana səhifədə reklam banneri</div>
-      <div class="plan-feature"><span class="check">✓</span> VIP profil nişanı</div>
-      <div class="plan-feature"><span class="check">✓</span> Bütün elanlar həmişə üstdə</div>
-      <div class="plan-feature"><span class="check">✓</span> Prioritet müştəri dəstəyi</div>
-      <div class="plan-cta">
-        <button class="btn-plan-soon">Tezliklə gəlir</button>
+        <button class="btn-plan-featured" onclick="location.href='sell.html'">VIP elan yerləşdir</button>
       </div>
     </div>
 
@@ -172,8 +153,8 @@
       <div class="faq-a">Bəli. Dolab.az-da satdığınız məhsulun 100%-i sizindir. Heç bir gizli komissiya və ya ödəniş tutulmur.</div>
     </div>
     <div class="faq-item">
-      <button class="faq-q" onclick="toggleFaq(this)">Boost nə zaman aktiv olacaq? <span>＋</span></button>
-      <div class="faq-a">Platformamız böyüdükcə Boost xidməti əlavə ediləcək. İstifadəçilərə əvvəlcədən xəbər veriləcək.</div>
+      <button class="faq-q" onclick="toggleFaq(this)">Elanımı necə VIP edə bilərəm? <span>＋</span></button>
+      <div class="faq-a">Elan yerləşdirərkən “Elanımı VIP et” seçin və ya artıq yerləşdirdiyiniz elanın səhifəsində “VIP et” düyməsinə basın. Ödəniş üçün sizinlə əlaqə saxlayacağıq, ödənişdən sonra elan VIP olur və müddət həmin andan başlayır.</div>
     </div>
     <div class="faq-item">
       <button class="faq-q" onclick="toggleFaq(this)">Neçə elan yerləşdirə bilərəm? <span>＋</span></button>
@@ -231,8 +212,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261224"></script>
-<script src="assets/site.js?v=20261224"></script>
+<script src="assets/supabase-client.js?v=20261225"></script>
+<script src="assets/site.js?v=20261225"></script>
 <script>
 updateNavAuth();
 function toggleFaq(btn) {

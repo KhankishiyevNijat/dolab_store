@@ -6,7 +6,7 @@
   <title>Admin Panel — Dolab.az</title>
   <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261224"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
   <style>
     body { background:#f0f0f5; }
     .admin-wrap { max-width:1200px; margin:0 auto; padding:28px 2rem 80px; }
@@ -127,6 +127,7 @@
       <div class="admin-sidebar">
         <button class="admin-nav-item active" data-section="dashboard" onclick="showSection('dashboard')">📊 İcmal</button>
         <button class="admin-nav-item" data-section="profiles" onclick="showSection('profiles')">👤 İstifadəçilər <span class="admin-nav-badge" hidden id="badge-profiles">0</span></button>
+        <button class="admin-nav-item" data-section="vips" onclick="showSection('vips')">👑 VIP elanlar <span class="admin-nav-badge" hidden id="badge-vips">0</span></button>
         <button class="admin-nav-item" data-section="blogs" onclick="showSection('blogs')">📝 Bloglar <span class="admin-nav-badge" hidden id="badge-blogs">0</span></button>
         <button class="admin-nav-item" data-section="contacts" onclick="showSection('contacts')">✉️ Əlaqə <span class="admin-nav-badge" hidden id="badge-contacts">0</span></button>
         <button class="admin-nav-item" data-section="messages" onclick="showSection('messages')">💬 Mesajlar</button>
@@ -159,6 +160,19 @@
             <button type="button" class="filter-btn" onclick="filterProfiles('approved')" id="pf-approved">✅ Təsdiqlənmiş</button>
           </div>
           <div class="admin-table" id="profilesTable">
+            <div class="empty-msg">Yüklənir...</div>
+          </div>
+        </div>
+
+        <!-- VIP -->
+        <div class="admin-section" id="section-vips">
+          <h2 class="section-title">VIP elanlar</h2>
+          <div class="filter-row">
+            <button type="button" class="filter-btn" onclick="filterVips('pending')" id="vp-pending">⏳ Gözləyən</button>
+            <button type="button" class="filter-btn" onclick="filterVips('active')" id="vp-active">👑 Aktiv</button>
+            <button type="button" class="filter-btn" onclick="filterVips('all')" id="vp-all">Hamısı</button>
+          </div>
+          <div class="admin-table" id="vipsTable">
             <div class="empty-msg">Yüklənir...</div>
           </div>
         </div>
@@ -209,12 +223,12 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261224"></script>
-<script src="assets/site.js?v=20261224"></script>
+<script src="assets/supabase-client.js?v=20261225"></script>
+<script src="assets/site.js?v=20261225"></script>
 <script>
 const $ = id => document.getElementById(id);
-const filters = { profiles: 'all', blogs: 'pending', products: 'active' };
-let allProfiles = [], allBlogs = [], allProducts = [];
+const filters = { profiles: 'all', vips: 'pending', blogs: 'pending', products: 'active' };
+let allProfiles = [], allVips = [], allBlogs = [], allProducts = [];
 
 (async () => {
   const user = await getCurrentUser();
@@ -227,7 +241,7 @@ let allProfiles = [], allBlogs = [], allProducts = [];
   }
   $('adminContent').style.display = 'block';
   $('adminName').textContent = profile.full_name || user.email;
-  await Promise.all([loadStats(), loadProfiles(), loadBlogs(), loadContacts(), loadMessages(), loadProducts()]);
+  await Promise.all([loadStats(), loadProfiles(), loadVips(), loadBlogs(), loadContacts(), loadMessages(), loadProducts()]);
 })();
 
 const muted = text => `<div class="empty-msg">${text}</div>`;
@@ -255,13 +269,15 @@ async function loadStats() {
   const pending = (tableName, columns, flag) =>
     db.from(tableName).select(columns, { count: 'exact' }).eq(flag, false).order('created_at', { ascending: false }).limit(5);
 
-  const [users, products, messages, newUsers, newBlogs, newContacts] = await Promise.all([
+  const [users, products, messages, newUsers, newBlogs, newContacts, newVips] = await Promise.all([
     count('profiles'),
     count('products', q => q.eq('is_active', true).eq('is_sold', false)),
     count('messages'),
     pending('profiles', 'id,full_name,created_at', 'is_approved'),
     pending('blog_posts', 'id,title,created_at', 'is_verified'),
-    pending('contact_messages', 'id,name,subject,created_at', 'is_read')
+    pending('contact_messages', 'id,name,subject,created_at', 'is_read'),
+    db.from('vip_requests').select('id,days,amount,products(title)', { count: 'exact' }).eq('status', 'pending')
+      .order('created_at', { ascending: false }).limit(5)
   ]);
 
   const num = r => r.error ? '—' : r.count || 0;
@@ -270,7 +286,7 @@ async function loadStats() {
   $('s-messages').textContent = num(messages);
   $('s-pending').textContent = num(newUsers);
 
-  [['profiles', newUsers], ['blogs', newBlogs], ['contacts', newContacts]].forEach(([name, r]) => {
+  [['profiles', newUsers], ['vips', newVips], ['blogs', newBlogs], ['contacts', newContacts]].forEach(([name, r]) => {
     $('badge-' + name).textContent = num(r);
     $('badge-' + name).hidden = !r.count;
   });
@@ -278,6 +294,8 @@ async function loadStats() {
   const row = (kind, text, actions) => `
     <div class="pending-row"><div><small>${kind}</small><strong>${escapeHtml(text)}</strong></div><div class="row-actions">${actions}</div></div>`;
   const html = [
+    ...(newVips.data || []).map(v => row('👑 VIP sorğusu', `${v.products?.title || 'Elan'} — ${v.days} gün, ${formatPrice(v.amount)}`,
+      `<button class="btn-view" onclick="showSection('vips')">Bax →</button>`)),
     ...(newUsers.data || []).map(u => row('👤 İstifadəçi', u.full_name || 'Adsız',
       `<a class="btn-view" href="profile.html?id=${encodeURIComponent(u.id)}" target="_blank">Bax</a>
        <button class="btn-approve" onclick="approveProfile('${jsString(u.id)}',true)">Təsdiqlə</button>`)),
@@ -287,7 +305,7 @@ async function loadStats() {
     ...(newContacts.data || []).map(c => row('✉️ Əlaqə', `${c.name || 'Adsız'} — ${c.subject || 'Mövzusuz'}`,
       `<button class="btn-view" onclick="showSection('contacts')">Bax →</button>`))
   ].join('');
-  const failed = newUsers.error || newBlogs.error || newContacts.error;
+  const failed = newUsers.error || newBlogs.error || newContacts.error || newVips.error;
   $('dashboardPending').innerHTML = html || (failed ? 'Məlumatın bir hissəsi yüklənmədi. Səhifəni yeniləyin.' : '✅ Gözləyən əməliyyat yoxdur');
 }
 
@@ -298,6 +316,7 @@ function setFilter(name, prefix, type, render) {
   render();
 }
 const filterProfiles = type => setFilter('profiles', 'pf', type, renderProfiles);
+const filterVips = type => setFilter('vips', 'vp', type, renderVips);
 const filterBlogs = type => setFilter('blogs', 'bl', type, renderBlogs);
 const filterProducts = type => setFilter('products', 'pr', type, renderProducts);
 
@@ -334,6 +353,54 @@ function renderProfiles() {
 async function approveProfile(id, approve) {
   if (!approve && !confirm('Bu istifadəçini bloklamaq istəyirsiniz? Yeni elan yerləşdirə bilməyəcək.')) return;
   if (await updateRow('profiles', id, { is_approved: approve })) { loadProfiles(); loadStats(); }
+}
+
+// ── VIP ──
+// Müddəti və bitmə vaxtını təsdiq anında baza hesablayır
+async function loadVips() {
+  const { data, error } = await db.from('vip_requests')
+    .select('*, products(title,is_active,is_sold), seller:profiles!vip_requests_seller_id_fkey(full_name)')
+    .order('created_at', { ascending: false }).limit(300);
+  if (error) { $('vipsTable').innerHTML = LOAD_ERROR; return; }
+  allVips = data;
+  filterVips(filters.vips);
+}
+
+const isVipActive = v => v.status === 'approved' && new Date(v.ends_at) > new Date();
+
+function renderVips() {
+  const list = allVips.filter(v => filters.vips === 'all' || (filters.vips === 'active' ? isVipActive(v) : v.status === 'pending'));
+  const empty = { pending: 'Gözləyən VIP sorğusu yoxdur', active: 'Aktiv VIP elan yoxdur', all: 'VIP sorğusu yoxdur' };
+  const time = value => `${formatDate(value)}, ${formatTime(value)}`;
+  $('vipsTable').innerHTML = !list.length ? muted(empty[filters.vips]) : table('1.8fr 1.5fr 0.9fr 1.3fr 1.7fr',
+    ['Elan', 'Satıcı', 'Müddət', 'Status', 'Əməliyyat'],
+    list.map(v => {
+      const gone = v.products?.is_active === false ? 'Elan silinib' : v.products?.is_sold ? 'Elan satılıb' : '';
+      const id = jsString(v.id);
+      return [
+        `${escapeHtml(v.products?.title || '—')}${gone ? `<div style="font-size:11px;color:#c0392b;">${gone}</div>` : ''}<div style="font-size:11px;color:var(--muted);">${time(v.created_at)}</div>`,
+        `${escapeHtml(v.seller?.full_name || 'Adsız')}<br><a href="tel:${escapeHtml(v.phone.replace(/[^\d+]/g, ''))}" style="font-size:13px;color:var(--olive);">📞 ${escapeHtml(v.phone)}</a>`,
+        `${escapeHtml(v.days)} gün<br><span style="color:var(--olive);">${formatPrice(v.amount)}</span>`,
+        v.status === 'pending' ? chip('pending', '⏳ Gözləyir') : v.status === 'rejected' ? chip('rejected', 'Rədd edilib')
+          : `${isVipActive(v) ? chip('approved', '👑 Aktiv') : chip('pending', 'Bitib')}<div style="font-size:11px;color:var(--muted);margin-top:4px;">${time(v.ends_at)}-dək</div>`,
+        `<div class="row-actions">
+          <a class="btn-view" href="product.html?id=${encodeURIComponent(v.product_id)}" target="_blank">Bax</a>
+          <a class="btn-view" href="profile.html?id=${encodeURIComponent(v.seller_id)}" target="_blank">Yaz</a>
+          ${v.status === 'pending' ? `
+            <button class="btn-approve" onclick="setVip('${id}','approved')">Təsdiqlə</button>
+            <button class="btn-reject" onclick="setVip('${id}','rejected')">Rədd et</button>`
+          : isVipActive(v) ? `<button class="btn-delete" onclick="setVip('${id}','rejected')">Dayandır</button>` : ''}
+        </div>`
+      ];
+    }));
+}
+
+async function setVip(id, status) {
+  const v = allVips.find(x => String(x.id) === id);
+  const question = status === 'approved' ? `${formatPrice(v.amount)} ödənişi aldınız? Təsdiqləyən kimi elan ${v.days} günlük VIP olacaq.`
+    : v.status === 'pending' ? 'VIP sorğusunu rədd etmək istəyirsiniz?' : 'Bu elanın VIP-ni vaxtından əvvəl dayandırmaq istəyirsiniz?';
+  if (!confirm(question)) return;
+  if (await updateRow('vip_requests', id, { status })) { loadVips(); loadStats(); }
 }
 
 // ── BLOG ──
