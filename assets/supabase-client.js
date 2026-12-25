@@ -223,6 +223,8 @@ function createProductCard(product) {
   const img = product.images && product.images.length > 0 ? getProductImageUrl(product.images[0]) : '';
   const discount = discountPercent(product);
   const isNew = Date.now() - new Date(product.created_at) < NEW_BADGE_DAYS * 86400000;
+  const isVip = !!product.vip_at && !product.is_sold;
+  const badge = (cls, text) => `<span class="card-badge ${cls}${isVip ? ' badge-below' : ''}">${text}</span>`;
 
   return `
     <a class="card" href="product.html?id=${encodeURIComponent(product.id)}">
@@ -231,7 +233,8 @@ function createProductCard(product) {
           ? `<img src="${safeUrl(img)}" alt="${escapeHtml(product.title)}" loading="lazy">`
           : '<span class="img-fallback">👗</span>'
         }
-        ${product.is_sold ? '<span class="card-badge badge-sold">Satılıb</span>' : discount ? `<span class="card-badge badge-sale">−${discount}%</span>` : isNew ? '<span class="card-badge badge-new">Yeni</span>' : ''}
+        ${isVip ? '<span class="card-badge badge-vip">👑 VIP</span>' : ''}
+        ${product.is_sold ? badge('badge-sold', 'Satılıb') : discount ? badge('badge-sale', `−${discount}%`) : isNew ? badge('badge-new', 'Yeni') : ''}
         <div class="fav-btn" role="button" tabindex="0" aria-label="Sevimlilərə əlavə et" data-product-id="${escapeHtml(product.id)}">🤍</div>
       </div>
       <div class="card-body">
@@ -310,6 +313,48 @@ async function queryAvailable(build) {
   if (res.error && res.error.code === '42703') res = await build(base());
   if (res.data) res.data = res.data.filter(isAvailable);
   return res;
+}
+
+// ── Əsas sıralama: aktiv VIP-lər üstdə (ən son təsdiqlənən birinci), sonra ən yeni elanlar.
+// vip_at müddət bitəndə bazada özü boşalır.
+function orderVipFirst(query) {
+  return query.order('vip_at', { ascending: false, nullsFirst: false })
+    .order('created_at', { ascending: false }).order('id');
+}
+
+// ── VIP sorğusu (elan yerləşdirəndə və elan səhifəsində eyni xanalar).
+// Məbləği baza hesablayır; VIP_DAY_PRICE yalnız göstərmək üçündür.
+const VIP_DAY_PRICE = 5;
+const VIP_DAYS = [1, 2, 3, 5, 7, 10, 14, 30];
+function vipFieldsHtml() {
+  return `
+    <div class="vip-fields">
+      <div>
+        <label for="vipDays">Müddət</label>
+        <select id="vipDays">${VIP_DAYS.map(d => `<option value="${d}">${d} gün — ${formatPrice(d * VIP_DAY_PRICE)}</option>`).join('')}</select>
+      </div>
+      <div>
+        <label for="vipPhone">Əlaqə nömrəniz</label>
+        <input type="tel" id="vipPhone" maxlength="30" autocomplete="tel" placeholder="+994 50 000 00 00">
+      </div>
+      <p>Ödəniş üçün bu nömrə ilə sizinlə əlaqə saxlayacağıq. Ödənişdən sonra elan VIP olur və müddət həmin andan başlayır.</p>
+    </div>`;
+}
+async function prefillVipPhone() {
+  const { data } = await db.rpc('my_profile').maybeSingle();
+  const input = document.getElementById('vipPhone');
+  if (input && !input.value && data && data.phone) input.value = data.phone;
+}
+// Nömrə yanlışdırsa null qaytarır
+function readVipFields() {
+  const phone = document.getElementById('vipPhone').value.trim();
+  if (phone.replace(/\D/g, '').length < 7) return null;
+  return { days: Number(document.getElementById('vipDays').value), phone };
+}
+async function requestVip(productId, sellerId, fields) {
+  const { error } = await db.from('vip_requests').insert({ product_id: productId, seller_id: sellerId, ...fields });
+  // 23505 — bu elan üçün gözləyən sorğu artıq var
+  return error && error.code !== '23505' ? error.message : null;
 }
 
 // ── PostgREST or() filtri üçün dəyəri dırnaqla

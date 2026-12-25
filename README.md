@@ -11,6 +11,7 @@ brauzerdə birbaşa işləyən HTML/CSS/JS fayllarıdır.
 - 🛍️ Məhsul elanları, kateqoriyalar, axtarış və filtrlər
 - ❤️ Sevimlilər (favorites)
 - 💬 Alıcı–satıcı mesajlaşması + qiymət təklifləri (offers)
+- 👑 VIP elanlar (gündə ₼5, admin təsdiqi ilə; `vip_requests` cədvəli)
 - 🔨 Auksiyonlar (vaxtlı və təklifli) — hələ aktiv deyil, menyuda gizlədilib
 - 📱 Kəşf et rejimi (sürüşdürərək seçim)
 - 📝 Bloq (admin təsdiqi ilə)

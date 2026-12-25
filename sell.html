@@ -6,7 +6,7 @@
   <title>Məhsul yerləşdir — Dolab.az</title>
   <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261224"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
   <style>
     .nav-title { font-family:'Amatic SC',cursive; font-size:22px; color:var(--navy); }
     .btn-cancel { font-family:inherit; font-size:13.5px; font-weight:300; color:var(--muted); background:none; border:1.5px solid var(--border); border-radius:8px; padding:8px 16px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; transition:border-color 0.18s; }
@@ -30,6 +30,11 @@
     select.form-input { cursor:pointer; }
     .char-count { font-size:11.5px; color:var(--muted); text-align:right; margin-top:5px; }
     .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .vip-check { display:flex; gap:12px; align-items:flex-start; font-size:14px; line-height:1.6; color:var(--navy); cursor:pointer; }
+    .vip-check strong { font-weight:500; }
+    .vip-check .hint { font-size:12px; color:var(--muted); }
+    .vip-check input { width:20px; height:20px; margin-top:2px; flex-shrink:0; accent-color:var(--olive); }
+    #vipFields { margin-top:18px; }
 
     /* PHOTO UPLOAD */
     .photo-upload-area { border:2px dashed var(--border); border-radius:14px; padding:32px; text-align:center; cursor:pointer; transition:all 0.2s; background:var(--cream2); margin-bottom:16px; }
@@ -286,6 +291,16 @@
       </div>
     </div>
 
+    <!-- VIP -->
+    <div class="form-section">
+      <h2 class="form-section-title">👑 VIP elan</h2>
+      <label class="vip-check">
+        <input type="checkbox" id="vipCheck" onchange="$('vipFields').hidden = !this.checked">
+        <span><strong>Elanımı VIP et</strong> <span class="hint">(könüllü, 1 gün ₼5)</span><br>Elanınız ana səhifədə və öz kateqoriyasında ən üstdə görünəcək.</span>
+      </label>
+      <div id="vipFields" hidden></div>
+    </div>
+
   </div>
 
   <!-- SIDEBAR -->
@@ -307,8 +322,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261224"></script>
-<script src="assets/site.js?v=20261224"></script>
+<script src="assets/supabase-client.js?v=20261225"></script>
+<script src="assets/site.js?v=20261225"></script>
 <script>
 const MAX_PHOTOS = 8;
 let selectedSize = '';
@@ -338,6 +353,8 @@ async function loadCategories() {
   currentUser = await getCurrentUser();
   if (!currentUser) { goLogin(); return; }
   loadCategories();
+  $('vipFields').innerHTML = vipFieldsHtml();
+  prefillVipPhone();
 
   const { data: profile, error } = await db.from('profiles').select('is_approved').eq('id', currentUser.id).maybeSingle();
   if (!error && !(profile && profile.is_approved)) {
@@ -448,6 +465,9 @@ async function publishProduct() {
   if (!(price > 0)) { fail('price', 'Düzgün qiymət daxil edin.'); return; }
   if (oldPrice && oldPrice <= price) { fail('oldPrice', 'Orijinal qiymət satış qiymətindən yüksək olmalıdır (və ya boş saxlayın).'); return; }
 
+  const vip = $('vipCheck').checked ? readVipFields() : null;
+  if ($('vipCheck').checked && !vip) { fail('vipPhone', 'VIP üçün əlaqə nömrənizi yazın.'); return; }
+
   setPublishState(true, 'Göndərilir...');
 
   // Ayrıca sütun olmadığı üçün çatdırılma üsulu təsvirin sonuna yazılır
@@ -475,6 +495,8 @@ async function publishProduct() {
     return;
   }
   dirty = false;
+  const vipError = vip && await requestVip(data.id, currentUser.id, vip);
+  if (vipError) alert('Elan yerləşdirildi, amma VIP sorğusu göndərilmədi: ' + vipError + '\nElan səhifəsindən yenidən göndərə bilərsiniz.');
   location.href = 'product.html?id=' + encodeURIComponent(data.id);
 }
 </script>
