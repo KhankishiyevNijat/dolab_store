@@ -2,14 +2,16 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
   <title>Tariflər — Dolab.az</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <meta name="theme-color" content="#1a1f36"/>
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261226"/>
   <style>
     .page-hero { background:var(--cream2); border-bottom:1px solid var(--border); padding:52px 2rem 40px; }
-    .page-hero-inner { max-width:1000px; margin:0 auto; }
+    .page-hero-inner { max-width:720px; margin:0 auto; }
     .page-title { font-size:52px; color:var(--navy); margin-bottom:10px; }
     .page-subtitle { font-size:15px; color:var(--muted); line-height:1.7; max-width:560px; }
     .plans-wrap { max-width:1000px; margin:0 auto; padding:52px 2rem 80px; }
@@ -17,8 +19,8 @@
     .plan-card { background:var(--white); border:1.5px solid var(--border); border-radius:20px; padding:32px 28px; position:relative; display:flex; flex-direction:column; }
     .plan-card.featured { border-color:var(--olive); box-shadow:0 8px 32px rgba(107,124,74,0.12); }
     .plan-badge { position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:var(--olive); color:white; font-size:12px; padding:4px 16px; border-radius:20px; white-space:nowrap; }
-    .plan-name { font-size:32px; color:var(--navy); margin-bottom:6px; }
-    .plan-price { font-family:'Amatic SC',cursive; font-size:52px; font-weight:700; color:var(--olive); line-height:1; margin-bottom:4px; }
+    .plan-name { font-size:22px; font-weight:600; color:var(--navy); margin-bottom:6px; }
+    .plan-price { font-family:inherit; font-size:38px; font-weight:700; color:var(--olive); line-height:1; margin-bottom:4px; }
     .plan-period { font-size:13px; color:var(--muted); margin-bottom:20px; }
     .plan-divider { border:none; border-top:1px solid var(--border); margin:20px 0; }
     .plan-feature { display:flex; align-items:flex-start; gap:10px; margin-bottom:12px; font-size:14px; color:var(--muted); line-height:1.5; }
@@ -38,6 +40,7 @@
 
     @media (max-width:768px) {
       .plans-grid { grid-template-columns:1fr; gap:16px; }
+      .page-hero { padding:32px 12px 26px; }
       .page-title { font-size:38px; }
       .plans-wrap { padding:28px 12px 80px; }
     }
@@ -45,7 +48,7 @@
 </head>
 <body>
 
-<div class="topbar">🎉 Dolab.az-a xoş gəldiniz — <strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
+<div class="topbar">🎉 <span class="topbar-hi">Dolab.az-a xoş gəldiniz — </span><strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
 <nav>
   <a class="logo-wrap" href="index.html"><img src="assets/logo.png" alt="Dolab.az" width="112" height="38"></a>
   <div class="catalog-wrap">
@@ -212,8 +215,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261225"></script>
-<script src="assets/site.js?v=20261225"></script>
+<script src="assets/supabase-client.js?v=20261226"></script>
+<script src="assets/site.js?v=20261226"></script>
 <script>
 updateNavAuth();
 function toggleFaq(btn) {

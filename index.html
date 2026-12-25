@@ -2,27 +2,29 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
   <title>Dolab.az — İkinci əl moda</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <meta name="theme-color" content="#1a1f36"/>
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261226"/>
   <style>
-    .section { max-width:1160px; margin:0 auto; padding:52px 2rem; }
+    .section { max-width:1224px; margin:0 auto; padding:52px 2rem; }
 
     .hero { position:relative; width:100%; height:460px; overflow:hidden; background:#d4ccc2; }
     .hero-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
     .hero-overlay { position:absolute; inset:0; background:linear-gradient(to right,rgba(250,248,245,0.92) 0%,rgba(250,248,245,0.6) 45%,rgba(250,248,245,0) 70%); z-index:1; }
-    .hero-card { position:absolute; left:56px; top:50%; transform:translateY(-50%); z-index:2; background:var(--white); border-radius:14px; padding:38px 42px 42px; width:340px; box-shadow:0 8px 40px rgba(0,0,0,0.12); }
+    .hero-card { position:absolute; left:max(2rem, calc((100% - 1160px) / 2)); top:50%; transform:translateY(-50%); z-index:2; background:var(--white); border-radius:14px; padding:38px 42px 42px; width:340px; box-shadow:0 8px 40px rgba(0,0,0,0.12); }
     .hero-card h1 { font-size:40px; line-height:1.12; color:var(--navy); margin-bottom:26px; letter-spacing:0.5px; }
-    .hero-card .card-btn { display:block; width:100%; font-family:inherit; font-size:15px; font-weight:400; color:var(--white); background:var(--olive); border:none; border-radius:9px; padding:13px 20px; cursor:pointer; text-align:center; margin-bottom:14px; transition:background 0.18s; }
+    .hero-card .card-btn { display:block; width:100%; font-family:inherit; font-size:15px; font-weight:500; color:var(--white); background:var(--olive); border:none; border-radius:9px; padding:13px 20px; cursor:pointer; text-align:center; margin-bottom:14px; transition:background 0.18s; }
     .hero-card .card-btn:hover { background:var(--olive-dark); }
-    .hero-card .card-link { display:block; text-align:center; font-family:inherit; font-size:14px; font-weight:300; color:var(--olive); cursor:pointer; text-decoration:none; }
+    .hero-card .card-link { display:block; text-align:center; font-family:inherit; font-size:14px; font-weight:400; color:var(--olive); cursor:pointer; text-decoration:none; }
     .hero-card .card-link:hover { color:var(--navy); text-decoration:underline; }
 
     .stats-strip { background:var(--cream2); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:20px 2.5rem; display:flex; align-items:center; justify-content:center; gap:64px; }
     .stat { text-align:center; }
-    .stat-num { font-family:'Amatic SC',cursive; font-size:32px; font-weight:700; color:var(--olive); line-height:1; }
+    .stat-num { font-family:inherit; font-size:24px; font-weight:700; color:var(--olive); line-height:1; }
     .stat-label { font-size:12px; color:var(--muted); margin-top:3px; }
 
     .cta-wrap { padding:0 2rem; }
@@ -31,22 +33,22 @@
     .cta-banner::after  { content:''; position:absolute; right:80px; bottom:-60px; width:180px; height:180px; background:rgba(107,124,74,0.08); border-radius:50%; }
     .cta-banner > * { position:relative; z-index:1; }
     .cta-text h2 { font-size:36px; color:var(--white); margin-bottom:8px; }
-    .cta-text p  { font-size:14.5px; color:rgba(255,255,255,0.65); line-height:1.65; max-width:400px; }
-    .btn-cta { font-family:inherit; font-size:15px; font-weight:400; color:var(--navy); background:var(--white); border:none; border-radius:10px; padding:14px 32px; cursor:pointer; white-space:nowrap; flex-shrink:0; transition:background 0.18s,transform 0.18s; }
+    .cta-text p  { font-size:15px; color:rgba(255,255,255,0.65); line-height:1.65; max-width:400px; }
+    .btn-cta { font-family:inherit; font-size:15px; font-weight:500; color:var(--navy); background:var(--white); border:none; border-radius:10px; padding:14px 32px; cursor:pointer; white-space:nowrap; flex-shrink:0; transition:background 0.18s,transform 0.18s; }
     .btn-cta:hover { background:var(--cream); transform:translateY(-2px); }
 
     .how-section { background:var(--cream2); padding:64px 2rem; text-align:center; }
     .how-section h2 { font-size:40px; color:var(--navy); margin-bottom:6px; }
-    .how-section > p { font-size:14.5px; color:var(--muted); margin-bottom:48px; }
+    .how-section > p { font-size:15px; color:var(--muted); margin-bottom:48px; }
     .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:20px; max-width:1000px; margin:0 auto; }
     .step { background:var(--white); border:1px solid var(--border); border-radius:16px; padding:30px 26px; text-align:left; }
-    .step-num { font-family:'Amatic SC',cursive; font-size:44px; font-weight:700; color:var(--nude-light); margin-bottom:14px; line-height:1; }
+    .step-num { font-family:inherit; font-size:32px; font-weight:700; color:#a07c5a; margin-bottom:14px; line-height:1; }
     .step-icon { font-size:30px; margin-bottom:12px; }
-    .step h3 { font-size:22px; color:var(--navy); margin-bottom:8px; }
-    .step p { font-size:13.5px; color:var(--muted); line-height:1.65; }
+    .step h3 { font-size:17px; color:var(--navy); margin-bottom:8px; }
+    .step p { font-size:14px; color:var(--muted); line-height:1.65; }
 
     .empty-state { text-align:center; padding:64px 2rem; color:var(--muted); }
-    .empty-state h3 { font-size:28px; color:var(--navy); margin-bottom:8px; }
+    .empty-state h3 { font-size:21px; color:var(--navy); margin-bottom:8px; }
     .skeleton { background:linear-gradient(90deg,var(--cream2) 25%,var(--border) 50%,var(--cream2) 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:14px; }
     @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
     .card-skeleton { height:320px; }
@@ -91,8 +93,8 @@
         padding: 14px 8px;
         justify-content: space-around;
       }
-      .stat-num { font-size: 24px; }
-      .stat-label { font-size: 10.5px; }
+      .stat-num { font-size: 18px; }
+      .stat-label { font-size: 12px; }
 
       /* SECTION */
       .section { padding: 28px 12px; }
@@ -111,26 +113,26 @@
         margin-bottom: 28px;
       }
       .cta-text h2 { font-size: 26px; margin-bottom: 8px; }
-      .cta-text p { font-size: 13.5px; }
+      .cta-text p { font-size: 14px; }
       .btn-cta { width: 100%; padding: 13px; }
 
       /* HOW IT WORKS */
       .how-section { padding: 36px 14px; }
       .how-section h2 { font-size: 32px; }
-      .how-section > p { font-size: 13.5px; margin-bottom: 28px; }
+      .how-section > p { font-size: 14px; margin-bottom: 28px; }
       .steps { grid-template-columns: 1fr 1fr; gap: 10px; }
       .step { padding: 18px 14px; }
-      .step-num { font-size: 32px; margin-bottom: 10px; }
+      .step-num { font-size: 24px; margin-bottom: 10px; }
       .step-icon { font-size: 24px; margin-bottom: 8px; }
-      .step h3 { font-size: 18px; }
-      .step p { font-size: 12.5px; }
+      .step h3 { font-size: 15px; }
+      .step p { font-size: 13px; }
     }
   </style>
 </head>
 <body>
 
 <div class="topbar">
-  🎉 Dolab.az-a xoş gəldiniz — <strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!
+  🎉 <span class="topbar-hi">Dolab.az-a xoş gəldiniz — </span><strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!
 </div>
 
 <nav>
@@ -306,8 +308,8 @@
 
 <!-- Supabase CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261225"></script>
-<script src="assets/site.js?v=20261225"></script>
+<script src="assets/supabase-client.js?v=20261226"></script>
+<script src="assets/site.js?v=20261226"></script>
 <script>
 // Səhifə nömrəsi linkdə saxlanır (?page=2): "geri" düyməsi və paylaşılan link işləsin
 const PAGE_SIZE = 24;

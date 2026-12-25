@@ -75,7 +75,7 @@
     const bar = document.querySelector('.mobile-bottom-nav');
     if (!bar) return;
     const curr = window.scrollY;
-    bar.style.transform = curr > lastScroll && curr > 100 ? 'translateY(100%)' : 'translateY(0)';
+    bar.style.transform = curr > lastScroll && curr > 100 ? 'translateY(calc(100% + 16px))' : 'translateY(0)';
     lastScroll = curr;
   }, { passive: true });
 })();

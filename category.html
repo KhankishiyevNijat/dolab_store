@@ -2,31 +2,33 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
   <title>Kateqoriya — Dolab.az</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <meta name="theme-color" content="#1a1f36"/>
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261226"/>
   <style>
-    .page-wrap { max-width:1160px; margin:0 auto; padding:32px 2rem 64px; display:grid; grid-template-columns:230px minmax(0,1fr); gap:32px; align-items:start; }
+    .page-wrap { max-width:1224px; margin:0 auto; padding:32px 2rem 64px; display:grid; grid-template-columns:230px minmax(0,1fr); gap:32px; align-items:start; }
     .sidebar { display:flex; flex-direction:column; gap:24px; }
     .sheet-head, .filter-overlay, .filter-toggle-btn { display:none; }
-    .filter-group h3 { font-size:20px; color:var(--navy); margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    .filter-group h3 { font-size:16px; color:var(--navy); margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid var(--border); }
     .filter-options { display:flex; flex-direction:column; gap:9px; }
-    .filter-option { display:flex; align-items:center; gap:10px; cursor:pointer; font-size:13.5px; color:var(--navy); }
+    .filter-option { display:flex; align-items:center; gap:10px; cursor:pointer; font-size:14px; color:var(--navy); }
     .filter-option input { accent-color:var(--olive); width:16px; height:16px; cursor:pointer; flex-shrink:0; }
     .price-range { display:flex; gap:8px; align-items:center; color:var(--muted); }
-    .price-input { flex:1; min-width:0; border:1.5px solid var(--border); border-radius:8px; padding:8px 12px; font-family:inherit; font-size:13.5px; font-weight:300; color:var(--navy); background:var(--cream2); outline:none; }
+    .price-input { flex:1; min-width:0; border:1.5px solid var(--border); border-radius:8px; padding:8px 12px; font-family:inherit; font-size:14px; font-weight:400; color:var(--navy); background:var(--cream2); outline:none; }
     .price-input:focus { border-color:var(--olive); background:var(--white); }
     .size-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
-    .size-btn { padding:7px 2px; border:1.5px solid var(--border); border-radius:7px; font-family:inherit; font-size:12.5px; color:var(--navy); background:none; cursor:pointer; text-align:center; transition:all 0.15s; }
+    .size-btn { padding:7px 2px; border:1.5px solid var(--border); border-radius:7px; font-family:inherit; font-size:13px; color:var(--navy); background:none; cursor:pointer; text-align:center; transition:all 0.15s; }
     .size-btn:nth-child(7) { grid-column:span 2; }
     .size-btn.active { border-color:var(--olive); background:var(--olive); color:white; }
     @media (hover:hover) { .size-btn:hover { border-color:var(--olive); } }
     .filter-actions { display:flex; gap:8px; }
-    .apply-btn { flex:2; font-family:inherit; font-size:14px; font-weight:400; color:var(--white); background:var(--olive); border:none; border-radius:9px; padding:12px; cursor:pointer; transition:background 0.18s; }
+    .apply-btn { flex:2; font-family:inherit; font-size:14px; font-weight:500; color:var(--white); background:var(--olive); border:none; border-radius:9px; padding:12px; cursor:pointer; transition:background 0.18s; }
     .apply-btn:hover { background:var(--olive-dark); }
-    .clear-btn { flex:1; font-family:inherit; font-size:14px; font-weight:300; color:var(--navy); background:none; border:1.5px solid var(--border); border-radius:9px; cursor:pointer; padding:12px; }
+    .clear-btn { flex:1; font-family:inherit; font-size:14px; font-weight:400; color:var(--navy); background:none; border:1.5px solid var(--border); border-radius:9px; cursor:pointer; padding:12px; }
     .clear-btn:hover { border-color:var(--navy); }
     .filter-actions .apply-btn { display:none; }
     .results-tools { display:flex; align-items:center; gap:8px; }
@@ -35,11 +37,11 @@
     .more-btn:disabled { opacity:0.5; }
     .results-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px; }
     .results-title { display:inline; font-size:30px; color:var(--navy); overflow-wrap:anywhere; }
-    .results-count { font-size:13.5px; color:var(--muted); margin-left:8px; font-weight:300; }
-    .sort-select { font-family:inherit; font-size:13.5px; font-weight:300; color:var(--navy); background:var(--white); border:1.5px solid var(--border); border-radius:8px; padding:8px 12px; cursor:pointer; outline:none; }
+    .results-count { font-size:14px; color:var(--muted); margin-left:8px; font-weight:400; }
+    .sort-select { font-family:inherit; font-size:14px; font-weight:400; color:var(--navy); background:var(--white); border:1.5px solid var(--border); border-radius:8px; padding:8px 12px; cursor:pointer; outline:none; }
     .sort-select:focus { border-color:var(--olive); }
     .empty-state { text-align:center; padding:64px 2rem; color:var(--muted); grid-column:1/-1; }
-    .empty-state h3 { font-size:28px; color:var(--navy); margin-bottom:8px; }
+    .empty-state h3 { font-size:21px; color:var(--navy); margin-bottom:8px; }
     .skeleton { background:linear-gradient(90deg,var(--cream2) 25%,var(--border) 50%,var(--cream2) 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:14px; height:300px; }
     @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
     @media (max-width:768px) {
@@ -55,7 +57,7 @@
       .sheet-head h2 { font-size:26px; color:var(--navy); }
       .sheet-close { background:none; border:none; font-size:28px; line-height:1; color:var(--muted); cursor:pointer; padding:4px 10px; }
       #categoryOptions, #conditionOptions { display:grid; grid-template-columns:1fr 1fr; gap:14px 10px; }
-      .size-btn { padding:10px 2px; font-size:13.5px; }
+      .size-btn { padding:10px 2px; font-size:14px; }
       .filter-actions { position:sticky; bottom:0; background:var(--white); padding:12px 0 calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--border); }
       .filter-actions .apply-btn { display:block; }
     }
@@ -63,7 +65,7 @@
 </head>
 <body>
 
-<div class="topbar">🎉 Dolab.az-a xoş gəldiniz — <strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
+<div class="topbar">🎉 <span class="topbar-hi">Dolab.az-a xoş gəldiniz — </span><strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
 
 <nav>
   <a class="logo-wrap" href="index.html"><img src="assets/logo.png" alt="Dolab.az" width="112" height="38"></a>
@@ -264,8 +266,8 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261225"></script>
-<script src="assets/site.js?v=20261225"></script>
+<script src="assets/supabase-client.js?v=20261226"></script>
+<script src="assets/site.js?v=20261226"></script>
 <script>
 const PAGE_SIZE = 24;
 const params = new URLSearchParams(window.location.search);

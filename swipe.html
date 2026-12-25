@@ -2,11 +2,13 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
   <title>Kəşf et — Dolab.az</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <meta name="theme-color" content="#1a1f36"/>
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261226"/>
   <style>
     body { overflow-x:hidden; }
     .swipe-page { max-width:420px; margin:0 auto; padding:16px 16px 48px; }
@@ -26,46 +28,46 @@
     .swipe-card-img { width:100%; flex:1; min-height:0; object-fit:cover; object-position:top; background:var(--cream2); display:flex; align-items:center; justify-content:center; font-size:80px; }
     .swipe-card-img img { width:100%; height:100%; object-fit:cover; object-position:top; }
     .swipe-card-body { padding:16px 18px; }
-    .swipe-card-brand { font-size:11px; color:var(--olive); font-weight:500; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:3px; }
-    .swipe-card-title { font-size:20px; color:var(--navy); margin-bottom:6px; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .swipe-card-brand { font-size:12px; color:var(--olive); font-weight:600; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:3px; }
+    .swipe-card-title { font-size:20px; font-weight:500; color:var(--navy); margin-bottom:6px; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
     .swipe-card-meta { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-    .swipe-card-price { font-family:'Amatic SC',cursive; font-size:26px; font-weight:700; color:var(--olive); }
+    .swipe-card-price { font-family:inherit; font-size:20px; font-weight:700; color:var(--olive); }
     .swipe-card-size { font-size:12px; background:var(--cream2); color:var(--muted); padding:3px 8px; border-radius:6px; }
     .swipe-card-location { font-size:12px; color:var(--muted); }
 
     /* SWIPE OVERLAYS */
     .swipe-overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; opacity:0; border-radius:20px; transition:opacity 0.15s; pointer-events:none; }
-    .overlay-like { background:rgba(46,204,113,0.15); border:3px solid #2ecc71; }
-    .overlay-nope { background:rgba(231,76,60,0.15); border:3px solid #e74c3c; }
+    .overlay-like { background:rgba(46,204,113,0.15); border:3px solid #1f8a4c; }
+    .overlay-nope { background:rgba(231,76,60,0.15); border:3px solid #c93f3f; }
     .overlay-super { background:rgba(52,152,219,0.15); border:3px solid #3498db; }
-    .overlay-label { font-family:'Amatic SC',cursive; font-size:48px; font-weight:700; transform:rotate(-20deg); }
-    .overlay-like .overlay-label { color:#2ecc71; }
-    .overlay-nope .overlay-label { color:#e74c3c; transform:rotate(20deg); }
-    .overlay-super .overlay-label { color:#3498db; transform:rotate(0); font-size:40px; }
+    .overlay-label { font-family:inherit; font-size:36px; font-weight:700; transform:rotate(-20deg); }
+    .overlay-like .overlay-label { color:#1f8a4c; }
+    .overlay-nope .overlay-label { color:#c93f3f; transform:rotate(20deg); }
+    .overlay-super .overlay-label { color:#3498db; transform:rotate(0); font-size:29px; }
 
     /* ACTION BUTTONS */
     .swipe-actions { display:flex; align-items:center; justify-content:center; gap:16px; }
     .swipe-btn { width:56px; height:56px; border-radius:50%; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:22px; box-shadow:0 4px 12px rgba(0,0,0,0.1); transition:transform 0.15s, box-shadow 0.15s; }
     .swipe-btn:hover { transform:scale(1.1); box-shadow:0 6px 20px rgba(0,0,0,0.15); }
     .swipe-btn:active { transform:scale(0.95); }
-    .btn-nope { background:white; color:#e74c3c; border:2px solid #fde8e8; width:52px; height:52px; font-size:20px; }
+    .btn-nope { background:white; color:#c93f3f; border:2px solid #fde8e8; width:52px; height:52px; font-size:20px; }
     .btn-msg { background:white; color:#3498db; border:2px solid #e3f2fd; }
-    .btn-like { background:white; color:#2ecc71; border:2px solid #d4f5e2; width:64px; height:64px; font-size:26px; }
+    .btn-like { background:white; color:#1f8a4c; border:2px solid #d4f5e2; width:64px; height:64px; font-size:26px; }
     .btn-fav { background:white; color:var(--nude); border:2px solid #fde8e8; width:52px; height:52px; font-size:20px; }
 
     /* EMPTY */
     .swipe-empty { text-align:center; padding:60px 20px; }
     .swipe-empty-icon { font-size:64px; margin-bottom:16px; }
-    .swipe-empty h3 { font-size:28px; color:var(--navy); margin-bottom:8px; }
+    .swipe-empty h3 { font-size:21px; color:var(--navy); margin-bottom:8px; }
     .swipe-empty p { font-size:14px; color:var(--muted); margin-bottom:24px; }
     .btn-refresh { font-family:inherit; font-size:14px; color:white; background:var(--olive); border:none; border-radius:10px; padding:12px 28px; cursor:pointer; }
 
     /* MSG MODAL */
     .msg-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:flex-end; justify-content:center; }
     .msg-modal.open { display:flex; }
-    .msg-sheet { background:var(--white); border-radius:20px 20px 0 0; width:100%; max-width:420px; padding:20px 20px 32px; }
-    .msg-sheet h3 { font-size:24px; color:var(--navy); margin-bottom:6px; }
-    .msg-sheet p { font-size:13.5px; color:var(--muted); margin-bottom:16px; }
+    .msg-sheet { background:var(--white); border-radius:20px 20px 0 0; width:100%; max-width:420px; padding:20px 20px calc(32px + env(safe-area-inset-bottom)); }
+    .msg-sheet h3 { font-size:18px; color:var(--navy); margin-bottom:6px; }
+    .msg-sheet p { font-size:14px; color:var(--muted); margin-bottom:16px; }
     .msg-textarea { width:100%; font-family:inherit; font-size:14px; background:var(--cream2); border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; outline:none; resize:none; min-height:100px; box-sizing:border-box; }
     .msg-textarea:focus { border-color:var(--olive); background:var(--white); }
     .msg-sheet-actions { display:flex; gap:10px; margin-top:12px; }
@@ -75,18 +77,18 @@
     /* STATS */
     .swipe-stats { display:flex; justify-content:center; gap:28px; margin-bottom:16px; }
     .stat { text-align:center; }
-    .stat-n { font-family:'Amatic SC',cursive; font-size:28px; color:var(--navy); font-weight:700; }
-    .stat-l { font-size:11px; color:var(--muted); }
+    .stat-n { font-family:inherit; font-size:21px; color:var(--navy); font-weight:700; }
+    .stat-l { font-size:12px; color:var(--muted); }
 
     /* LOGIN PROMPT */
     .login-prompt { background:var(--white); border:1px solid var(--border); border-radius:16px; padding:32px 20px; text-align:center; margin-top:40px; }
-    .login-prompt h3 { font-size:26px; color:var(--navy); margin-bottom:8px; }
+    .login-prompt h3 { font-size:20px; color:var(--navy); margin-bottom:8px; }
     .login-prompt p { font-size:14px; color:var(--muted); margin-bottom:20px; }
   </style>
 </head>
 <body>
 
-<div class="topbar">🎉 Dolab.az-a xoş gəldiniz — <strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
+<div class="topbar">🎉 <span class="topbar-hi">Dolab.az-a xoş gəldiniz — </span><strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
 
 <nav>
   <a class="logo-wrap" href="index.html"><img src="assets/logo.png" alt="Dolab.az" width="112" height="38"></a>
@@ -229,8 +231,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261225"></script>
-<script src="assets/site.js?v=20261225"></script>
+<script src="assets/supabase-client.js?v=20261226"></script>
+<script src="assets/site.js?v=20261226"></script>
 <script>
 let currentUser = null;
 let products = [];

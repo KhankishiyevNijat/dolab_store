@@ -2,11 +2,13 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
   <title>Auksiyon — Dolab.az</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <meta name="theme-color" content="#1a1f36"/>
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261225"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261226"/>
   <style>
     /* ── HERO ── */
     .auction-hero { background:linear-gradient(135deg,var(--navy) 0%,#2d3555 100%); padding:48px 2.5rem 40px; text-align:center; }
@@ -14,17 +16,17 @@
     .auction-hero p { font-size:15px; color:rgba(255,255,255,0.65); max-width:500px; margin:0 auto 24px; }
     .auction-hero-stats { display:flex; justify-content:center; gap:40px; flex-wrap:wrap; }
     .hero-stat { text-align:center; }
-    .hero-stat-num { font-family:'Amatic SC',cursive; font-size:32px; font-weight:700; color:var(--nude); }
+    .hero-stat-num { font-family:inherit; font-size:24px; font-weight:700; color:var(--nude); }
     .hero-stat-label { font-size:12px; color:rgba(255,255,255,0.5); margin-top:2px; }
 
     /* ── TABS ── */
-    .auction-tabs { background:var(--white); border-bottom:1px solid var(--border); padding:0 2.5rem; display:flex; gap:0; overflow-x:auto; }
-    .auction-tab { font-family:inherit; font-size:14px; font-weight:300; color:var(--muted); padding:14px 24px; cursor:pointer; border-bottom:2px solid transparent; background:none; border-left:none; border-right:none; border-top:none; white-space:nowrap; transition:all 0.18s; }
+    .auction-tabs { background:var(--white); border-bottom:1px solid var(--border); padding:0 max(2rem, calc((100% - 1160px) / 2)); display:flex; gap:0; overflow-x:auto; }
+    .auction-tab { font-family:inherit; font-size:14px; font-weight:400; color:var(--muted); padding:14px 24px; cursor:pointer; border-bottom:2px solid transparent; background:none; border-left:none; border-right:none; border-top:none; white-space:nowrap; transition:all 0.18s; }
     .auction-tab:hover { color:var(--navy); }
-    .auction-tab.active { color:var(--navy); font-weight:400; border-bottom-color:var(--olive); }
+    .auction-tab.active { color:var(--navy); font-weight:500; border-bottom-color:var(--olive); }
 
     /* ── GRID ── */
-    .auction-wrap { max-width:1160px; margin:0 auto; padding:36px 2rem 80px; }
+    .auction-wrap { max-width:1224px; margin:0 auto; padding:36px 2rem 80px; }
     .auction-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
 
     /* ── AUCTION CARD ── */
@@ -32,31 +34,31 @@
     .acard:hover { transform:translateY(-3px); box-shadow:0 10px 32px rgba(0,0,0,0.10); }
     .acard-img { width:100%; height:220px; object-fit:cover; object-position:top; background:var(--cream2); display:flex; align-items:center; justify-content:center; font-size:52px; position:relative; overflow:hidden; }
     .acard-img img { width:100%; height:100%; object-fit:cover; object-position:top; }
-    .acard-type { position:absolute; top:10px; left:10px; font-size:11px; font-weight:500; padding:4px 10px; border-radius:20px; letter-spacing:0.03em; }
+    .acard-type { position:absolute; top:10px; left:10px; font-size:12px; font-weight:600; padding:4px 10px; border-radius:20px; letter-spacing:0.03em; }
     .type-timed { background:var(--navy); color:white; }
     .type-offer { background:var(--olive); color:white; }
     .acard-timer { position:absolute; bottom:10px; left:10px; right:10px; background:rgba(26,31,54,0.85); border-radius:8px; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; }
     .acard-timer-label { font-size:12px; color:rgba(255,255,255,0.8); }
-    .acard-timer-val { font-family:'Amatic SC',cursive; font-size:20px; font-weight:700; color:var(--nude); }
+    .acard-timer-val { font-family:inherit; font-size:16px; font-weight:700; color:var(--nude); }
     .acard-timer-val.urgent { color:#ff6b6b; }
     .acard-body { padding:16px 18px 18px; }
-    .acard-brand { font-size:11px; color:var(--olive); font-weight:500; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:4px; }
+    .acard-brand { font-size:12px; color:var(--olive); font-weight:600; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:4px; }
     .acard-title { font-size:17px; color:var(--navy); margin-bottom:12px; line-height:1.3; }
     .acard-prices { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px; }
     .acard-current { display:flex; flex-direction:column; }
-    .acard-current-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
-    .acard-current-price { font-family:'Amatic SC',cursive; font-size:28px; font-weight:700; color:var(--olive); }
+    .acard-current-label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+    .acard-current-price { font-family:inherit; font-size:21px; font-weight:700; color:var(--olive); }
     .acard-start { display:flex; flex-direction:column; align-items:flex-end; }
-    .acard-start-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+    .acard-start-label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
     .acard-start-price { font-size:14px; color:var(--muted); }
     .acard.ended { opacity:0.7; }
     .acard-meta { display:flex; align-items:center; justify-content:space-between; padding-top:10px; border-top:1px solid var(--border); }
     .acard-bids { font-size:12px; color:var(--muted); }
-    .acard-bids span { color:var(--navy); font-weight:400; }
+    .acard-bids span { color:var(--navy); font-weight:500; }
     .acard-seller { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
-    .acard-seller-av { width:20px; height:20px; border-radius:50%; background:var(--cream2); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:10px; border:1px solid var(--border); }
+    .acard-seller-av { width:20px; height:20px; border-radius:50%; background:var(--cream2); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:12px; border:1px solid var(--border); }
     .acard-seller-av img { width:100%; height:100%; object-fit:cover; }
-    .seller-approved { display:inline-flex; align-items:center; gap:4px; font-size:11px; color:#2ecc71; background:#d4f5e2; padding:3px 8px; border-radius:20px; margin-top:6px; }
+    .seller-approved { display:inline-flex; align-items:center; gap:4px; font-size:12px; color:#1a7a40; background:#d4f5e2; padding:3px 8px; border-radius:20px; margin-top:6px; }
 
     /* ── MODAL ── */
     .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:1000; align-items:center; justify-content:center; padding:20px; }
@@ -65,17 +67,17 @@
     .modal-img { width:100%; height:240px; object-fit:cover; object-position:top; background:var(--cream2); display:flex; align-items:center; justify-content:center; font-size:64px; border-radius:20px 20px 0 0; overflow:hidden; }
     .modal-img img { width:100%; height:100%; object-fit:cover; object-position:top; }
     .modal-body { padding:24px 28px 28px; }
-    .modal-brand { font-size:11px; color:var(--olive); font-weight:500; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:4px; }
+    .modal-brand { font-size:12px; color:var(--olive); font-weight:600; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:4px; }
     .modal-title { font-size:28px; color:var(--navy); margin-bottom:16px; line-height:1.2; }
     .modal-timer-box { background:var(--navy); border-radius:12px; padding:16px 20px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; }
     .modal-timer-label { font-size:12px; color:rgba(255,255,255,0.55); margin-bottom:4px; }
-    .modal-timer-val { font-family:'Amatic SC',cursive; font-size:36px; font-weight:700; color:var(--nude); }
+    .modal-timer-val { font-family:inherit; font-size:26px; font-weight:700; color:var(--nude); }
     .modal-timer-val.urgent { color:#ff6b6b; }
     .modal-timer-ended { font-size:14px; color:rgba(255,255,255,0.6); }
     .modal-price-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:20px; }
     .modal-price-box { background:var(--cream2); border-radius:10px; padding:12px 14px; }
-    .modal-price-box-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; }
-    .modal-price-box-val { font-family:'Amatic SC',cursive; font-size:22px; font-weight:700; color:var(--navy); }
+    .modal-price-box-label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; }
+    .modal-price-box-val { font-family:inherit; font-size:17px; font-weight:700; color:var(--navy); }
     .modal-price-box.highlight { background:var(--olive); }
     .modal-price-box.highlight .modal-price-box-label { color:rgba(255,255,255,0.7); }
     .modal-price-box.highlight .modal-price-box-val { color:white; }
@@ -84,17 +86,17 @@
     .modal-bid-item:last-child { border-bottom:none; }
     .modal-bid-av { width:32px; height:32px; border-radius:50%; background:var(--cream2); border:1px solid var(--border); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
     .modal-bid-av img { width:100%; height:100%; object-fit:cover; }
-    .modal-bid-name { font-size:13.5px; color:var(--navy); flex:1; }
-    .modal-bid-time { font-size:11px; color:var(--muted); }
-    .modal-bid-amount { font-family:'Amatic SC',cursive; font-size:22px; font-weight:700; color:var(--olive); }
+    .modal-bid-name { font-size:14px; color:var(--navy); flex:1; }
+    .modal-bid-time { font-size:12px; color:var(--muted); }
+    .modal-bid-amount { font-family:inherit; font-size:17px; font-weight:700; color:var(--olive); }
     .modal-bid-amount.top { color:var(--olive); }
-    .seller-approve-btn { width:100%; font-family:inherit; font-size:14px; color:white; background:#2ecc71; border:none; border-radius:10px; padding:12px; cursor:pointer; margin-bottom:8px; display:flex; align-items:center; justify-content:center; gap:8px; transition:background 0.18s; }
+    .seller-approve-btn { width:100%; font-family:inherit; font-size:14px; color:white; background:#1f8a4c; border:none; border-radius:10px; padding:12px; cursor:pointer; margin-bottom:8px; display:flex; align-items:center; justify-content:center; gap:8px; transition:background 0.18s; }
     .seller-approve-btn:hover { background:#27ae60; }
     .seller-approved-badge { background:#d4f5e2; border:1px solid #2ecc71; border-radius:10px; padding:12px 16px; text-align:center; font-size:14px; color:#1a7a40; margin-bottom:12px; }
     .bid-input-row { display:flex; gap:10px; }
-    .bid-input { flex:1; font-family:'Amatic SC',cursive; font-size:24px; font-weight:700; color:var(--olive); background:var(--cream2); border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; outline:none; }
+    .bid-input { flex:1; font-family:inherit; font-size:18px; font-weight:700; color:var(--olive); background:var(--cream2); border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; outline:none; }
     .bid-input:focus { border-color:var(--olive); background:var(--white); }
-    .bid-btn { font-family:inherit; font-size:15px; font-weight:400; color:white; background:var(--olive); border:none; border-radius:10px; padding:12px 24px; cursor:pointer; transition:background 0.18s; white-space:nowrap; }
+    .bid-btn { font-family:inherit; font-size:15px; font-weight:500; color:white; background:var(--olive); border:none; border-radius:10px; padding:12px 24px; cursor:pointer; transition:background 0.18s; white-space:nowrap; }
     .bid-btn:hover { background:var(--olive-dark); }
     .bid-btn:disabled { opacity:0.6; cursor:not-allowed; }
     .bid-hint { font-size:12px; color:var(--muted); margin-top:6px; }
@@ -103,14 +105,14 @@
     .update-price-section { background:var(--cream2); border-radius:10px; padding:14px; margin-bottom:12px; }
     .update-price-section label { font-size:12px; color:var(--muted); display:block; margin-bottom:6px; }
     .update-price-row { display:flex; gap:8px; }
-    .update-price-input { flex:1; font-family:'Amatic SC',cursive; font-size:20px; color:var(--olive); background:var(--white); border:1.5px solid var(--border); border-radius:8px; padding:8px 12px; outline:none; }
+    .update-price-input { flex:1; font-family:inherit; font-size:16px; color:var(--olive); background:var(--white); border:1.5px solid var(--border); border-radius:8px; padding:8px 12px; outline:none; }
     .update-price-btn { font-family:inherit; font-size:13px; color:white; background:var(--navy); border:none; border-radius:8px; padding:8px 16px; cursor:pointer; }
     .empty-auction { text-align:center; padding:80px 2rem; grid-column:1/-1; }
-    .empty-auction h3 { font-size:32px; color:var(--navy); margin-bottom:10px; }
+    .empty-auction h3 { font-size:24px; color:var(--navy); margin-bottom:10px; }
     .empty-auction p { font-size:15px; color:var(--muted); margin-bottom:24px; }
 
     /* CREATE AUCTION */
-    .create-btn { font-family:inherit; font-size:14px; font-weight:400; color:white; background:var(--olive); border:none; border-radius:10px; padding:10px 22px; cursor:pointer; transition:background 0.18s; display:inline-flex; align-items:center; gap:8px; }
+    .create-btn { font-family:inherit; font-size:14px; font-weight:500; color:white; background:var(--olive); border:none; border-radius:10px; padding:10px 22px; cursor:pointer; transition:background 0.18s; display:inline-flex; align-items:center; gap:8px; }
     .create-btn:hover { background:var(--olive-dark); }
     .create-modal-box { background:var(--white); border-radius:20px; width:100%; max-width:500px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.2); padding:28px 32px; }
     .create-modal-box h2 { font-size:32px; color:var(--navy); margin-bottom:20px; }
@@ -128,7 +130,7 @@
       .auction-hero h1 { font-size:36px; }
       .auction-hero-stats { gap:20px; }
       .auction-tabs { padding:0 8px; }
-      .auction-tab { padding:12px 12px; font-size:12.5px; }
+      .auction-tab { padding:12px 12px; font-size:13px; }
       .auction-wrap { padding:20px 12px 80px; }
       .auction-grid { grid-template-columns:1fr; gap:14px; }
       .modal-price-row { grid-template-columns:1fr 1fr; }
@@ -138,7 +140,7 @@
     @media (max-width:768px) {
       .modal-body { padding:18px 18px 22px; }
       .modal-title { font-size:21px; }
-      .modal-timer-val { font-size:28px; }
+      .modal-timer-val { font-size:21px; }
       .modal-price-row { grid-template-columns:repeat(3,1fr); gap:8px; }
       .modal-price-box { padding:10px; }
       .modal-price-box-label { font-size:9px; }
@@ -147,7 +149,7 @@
 </head>
 <body>
 
-<div class="topbar">🎉 Dolab.az-a xoş gəldiniz — <strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
+<div class="topbar">🎉 <span class="topbar-hi">Dolab.az-a xoş gəldiniz — </span><strong>Komissiya yoxdur</strong>, satışın 100%-i sizindir!</div>
 
 <nav>
   <a class="logo-wrap" href="index.html"><img src="assets/logo.png" alt="Dolab.az" width="112" height="38"></a>
@@ -273,7 +275,7 @@
     </div>
     <div id="createStatus" style="font-size:13px;color:var(--muted);margin-bottom:8px;"></div>
     <button class="btn-create-submit" id="createSubmitBtn" onclick="submitAuction()">Auksiyon yarat 🔨</button>
-    <button onclick="closeCreateModal()" style="width:100%;font-family:inherit;font-size:13.5px;color:var(--muted);background:none;border:none;cursor:pointer;padding:10px;margin-top:4px;">Ləğv et</button>
+    <button onclick="closeCreateModal()" style="width:100%;font-family:inherit;font-size:14px;color:var(--muted);background:none;border:none;cursor:pointer;padding:10px;margin-top:4px;">Ləğv et</button>
   </div>
 </div>
 
@@ -322,8 +324,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261225"></script>
-<script src="assets/site.js?v=20261225"></script>
+<script src="assets/supabase-client.js?v=20261226"></script>
+<script src="assets/site.js?v=20261226"></script>
 <script>
 const DAY = 86400000;
 const DEFAULT_INCREMENT = 5;
@@ -408,7 +410,7 @@ function renderGrid() {
 const imageHtml = a => a.images && a.images[0]
   ? `<img src="${safeUrl(getProductImageUrl(a.images[0]))}" alt="${escapeHtml(a.title)}" loading="lazy">`
   : '<span class="img-fallback">👗</span>';
-const avatarHtml = url => url ? `<img src="${safeUrl(url)}" alt="">` : '👤';
+const avatarHtml = url => url ? `<img src="${safeUrl(url)}" alt="">` : NO_AVATAR;
 
 function renderCard(a) {
   const timed = a.auction_type === 'timed';
@@ -540,7 +542,7 @@ async function renderBidModal(a) {
               </div>
               <div class="modal-bid-amount">${formatPrice(b.amount)}</div>
               ${isOwner && a.auction_type === 'offer' && !approved ? `
-                <button onclick="approveBid(this,'${jsString(b.id)}')" style="font-family:inherit;font-size:12px;color:white;background:#1f9d55;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap;">✅ Razıyam</button>` : ''}
+                <button onclick="approveBid(this,'${jsString(b.id)}')" style="font-family:inherit;font-size:12px;color:white;background:#1f8a4c;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap;">✅ Razıyam</button>` : ''}
             </div>`).join('')}
         </div>` : `
         <div style="text-align:center;padding:20px;color:var(--muted);font-size:14px;">${closed ? 'Heç bir təklif verilməyib.' : isOwner ? 'Hələ təklif yoxdur.' : 'Hələ təklif yoxdur. İlk sən ol!'}</div>`}
