@@ -11,7 +11,7 @@ brauzerdə birbaşa işləyən HTML/CSS/JS fayllarıdır.
 - 🛍️ Məhsul elanları, kateqoriyalar, axtarış və filtrlər
 - ❤️ Sevimlilər (favorites)
 - 💬 Alıcı–satıcı mesajlaşması + qiymət təklifləri (offers)
-- 🔨 Auksiyonlar (vaxtlı və təklifli)
+- 🔨 Auksiyonlar (vaxtlı və təklifli) — hələ aktiv deyil, menyuda gizlədilib
 - 📱 Kəşf et rejimi (sürüşdürərək seçim)
 - 📝 Bloq (admin təsdiqi ilə)
 - 👤 İstifadəçi profilləri və rəylər
@@ -28,7 +28,7 @@ brauzerdə birbaşa işləyən HTML/CSS/JS fayllarıdır.
 | `profile.html` | İstifadəçi profili + mesajlar |
 | `feed.html` | Sosial lent |
 | `swipe.html` | Swipe kəşf rejimi |
-| `auction.html` | Auksiyonlar |
+| `auction.html` | Auksiyonlar (gizlədilib: bazada cədvəlləri yoxdur) |
 | `blog.html`, `blog-post.html` | Bloq |
 | `login.html` | Giriş / qeydiyyat |
 | `favorites.html` | Sevimlilər |
