@@ -181,11 +181,10 @@
   <section class="contact-card">
     <h2>Bizimlə əlaqə</h2>
     <p>
-      Əgər platforma ilə bağlı sualınız varsa, texniki problemlə üzləşmisinizsə və ya ümumi rəyinizi bölüşmək istəyirsinizsə, aşağıdakı ünvanlarla bizimlə əlaqə saxlaya bilərsiniz.
+      Əgər platforma ilə bağlı sualınız varsa, texniki problemlə üzləşmisinizsə və ya ümumi rəyinizi bölüşmək istəyirsinizsə, bu səhifədəki formadan bizə yazın. Cavabı formada göstərdiyiniz e-poçta göndərəcəyik.
     </p>
     <ul class="contact-list">
-      <li><strong>E-poçt:</strong> <a href="mailto:support@dolab.store">support@dolab.store</a></li>
-      <li><strong>Əməkdaşlıq:</strong> <a href="mailto:manager@dolab.store">manager@dolab.store</a></li>
+      <li><strong>Əməkdaşlıq:</strong> formada mövzu olaraq “Əməkdaşlıq” yazın</li>
       <li><strong>Ünvan:</strong> Bakı, Azərbaycan</li>
     </ul>
   </section>
@@ -288,7 +287,7 @@ $('contactForm').addEventListener('submit', async e => {
   });
   $('cSubmit').disabled = false;
   $('cSubmit').textContent = 'Göndər';
-  if (error) { status('Mesaj göndərilmədi. Yenidən cəhd edin və ya support@dolab.store ünvanına yazın.', '#c0392b'); return; }
+  if (error) { status('Mesaj göndərilmədi. İnternet bağlantınızı yoxlayıb bir az sonra yenidən cəhd edin.', '#c0392b'); return; }
   $('contactForm').reset();
   status('Təşəkkür edirik! Mesajınız göndərildi.', '#1a7a40');
 });
