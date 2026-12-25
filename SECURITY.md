@@ -37,9 +37,10 @@ alter table public.profiles enable row level security;
 create policy "profiles_select" on public.profiles
   for select using (true);
 
--- ⚠️ Yuxarıdakı siyasət BÜTÜN sütunları, o cümlədən `phone`-u hamıya açır (anon
--- açarı publikdir). Telefonu ayrıca, yalnız sahibin və adminin oxuya bildiyi
--- cədvələ köçürün. Sayt telefonu yalnız öz profilində və admin panelində istifadə edir.
+-- ⚠️ `phone` sütununa anon və authenticated üçün SELECT qrantı verməyin: telefonu
+-- yalnız `my_profile()` (sahibinə) və `admin_profiles()` (adminə) funksiyaları
+-- qaytarır. Buna görə `profiles` üçün `select('*')` işləmir, sütunları adla yazın;
+-- yeni sütun əlavə edəndə ona ayrıca SELECT qrantı verin.
 
 -- İstifadəçi yalnız öz profilini redaktə edə bilər
 create policy "profiles_update_own" on public.profiles

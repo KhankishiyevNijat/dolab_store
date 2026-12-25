@@ -306,10 +306,12 @@ async function loadProfile() {
   if (!profileId) { goLogin(); return; }
   isOwnProfile = !!currentUser && currentUser.id === profileId;
 
-  // Başqasının telefon nömrəsi sorğulanmır
-  const { data: profile, error } = await db.from('profiles')
-    .select(isOwnProfile ? '*' : 'id,full_name,avatar_url,location,rating,created_at')
-    .eq('id', profileId).maybeSingle();
+  // Telefon cədvəldən oxunmur: onu yalnız sahibinə my_profile() funksiyası qaytarır
+  const readProfile = columns => db.from('profiles').select(columns).eq('id', profileId).maybeSingle();
+  let { data: profile, error } = isOwnProfile
+    ? await db.rpc('my_profile').maybeSingle()
+    : await readProfile('id,full_name,avatar_url,location,rating,created_at');
+  if (error && error.code === 'PGRST202') ({ data: profile, error } = await readProfile('*')); // funksiya hələ yaradılmayıb
   if (error || !profile) {
     $('profileHeader').innerHTML = `
       <div class="empty-state" style="width:100%;">
