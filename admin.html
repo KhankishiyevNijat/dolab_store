@@ -100,6 +100,12 @@
       .admin-nav-item { border-bottom:none; border-right:1px solid var(--border); white-space:nowrap; flex-shrink:0; width:auto; padding:12px 14px; font-size:13px; }
       .stat-row { grid-template-columns:1fr 1fr; }
     }
+    .storage-panel { background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:16px; margin-bottom:16px; font-size:14px; }
+    .storage-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid var(--border); margin-top:12px; }
+    .storage-row + .storage-row { margin-top:0; }
+    .storage-panel summary { cursor:pointer; color:var(--muted); padding:6px 0; }
+    .storage-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:8px; margin-top:8px; }
+    .storage-grid img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; }
   </style>
 </head>
 <body>
@@ -222,8 +228,10 @@
             <button type="button" class="filter-btn" onclick="filterProducts('sold')" id="pr-sold">Satılmış</button>
             <button type="button" class="filter-btn" onclick="filterProducts('all')" id="pr-all">Hamısı</button>
             <button type="button" class="filter-btn" onclick="makeThumbs(this)" id="thumbsBtn">🖼️ Köhnə şəkilləri yüngülləşdir</button>
+            <button type="button" class="filter-btn" onclick="checkStorage(this)" id="storageBtn">🧹 Yaddaşı təmizlə</button>
           </div>
           <p id="thumbsStatus" role="status" style="font-size:13px;color:var(--muted);margin-bottom:14px;" hidden></p>
+          <div id="storagePanel" class="storage-panel" hidden></div>
           <div class="admin-table" id="productsTable">
             <div class="empty-msg">Yüklənir...</div>
           </div>
@@ -580,6 +588,97 @@ async function makeThumbs(btn) {
   status.textContent = `Hazırdır: ${total} şəkildən ${made} üçün kiçik nüsxə yaradıldı` +
     (failed ? `, ${failed} alınmadı (${lastError}).` : '.');
   btn.disabled = false;
+}
+
+// ── YADDAŞ TƏMİZLİYİ ──
+// Böyük köhnə şəkilləri yeni elanlardakı ölçüyə salır, heç yerdə işlənməyənləri silir.
+// Hansı şəklin işlənmədiyini baza müəyyən edir (admin_photo_files).
+const BIG_PHOTO = 700 * 1024;
+const toMB = bytes => (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB';
+const sumSize = files => files.reduce((sum, f) => sum + f.size, 0);
+let bigPhotos = [], unusedPhotos = [];
+
+async function checkStorage(btn) {
+  const panel = $('storagePanel');
+  btn.disabled = true;
+  panel.hidden = false;
+  panel.textContent = 'Şəkillər yoxlanılır...';
+  const files = [];
+  let error;
+  for (let from = 0; ; from += 1000) {
+    const res = await db.rpc('admin_photo_files').range(from, from + 999);
+    if ((error = res.error)) break;
+    files.push(...res.data);
+    if (res.data.length < 1000) break;
+  }
+  btn.disabled = false;
+  if (error) {
+    panel.textContent = error.code === 'PGRST202'
+      ? 'Əvvəlcə Supabase-də yaddaş təmizliyi skriptini işlədin.' : 'Şəkillər oxunmadı: ' + error.message;
+    return;
+  }
+  unusedPhotos = files.filter(f => f.unused);
+  bigPhotos = files.filter(f => !f.unused && f.size > BIG_PHOTO);
+  panel.innerHTML = `
+    <p>Elan şəkilləri: <strong>${files.length} fayl, ${toMB(sumSize(files))}</strong></p>
+    <div class="storage-row">
+      <span id="shrinkStatus" role="status">${bigPhotos.length
+        ? `<strong>${bigPhotos.length} böyük şəkil</strong> (${toMB(sumSize(bigPhotos))}) kiçildilə bilər.` : 'Böyük şəkil yoxdur ✓'}</span>
+      ${bigPhotos.length ? '<button type="button" class="btn-approve" onclick="shrinkPhotos(this)">Kiçilt</button>' : ''}
+    </div>
+    <div class="storage-row">
+      <span id="unusedStatus" role="status">${unusedPhotos.length
+        ? `<strong>${unusedPhotos.length} şəkil</strong> (${toMB(sumSize(unusedPhotos))}) heç yerdə işlənmir.` : 'İşlənməyən şəkil yoxdur ✓'}</span>
+      ${unusedPhotos.length ? '<button type="button" class="btn-delete" onclick="deleteUnusedPhotos(this)">Sil</button>' : ''}
+    </div>
+    ${unusedPhotos.length ? `<details id="unusedPreview"><summary>Silinəcək şəkillərə bax</summary><div class="storage-grid">${
+      unusedPhotos.map(f => `<img src="${safeUrl(getProductImageUrl(f.name))}" alt="" loading="lazy">`).join('')}</div></details>` : ''}`;
+}
+
+async function shrinkPhotos(btn) {
+  if (!confirm(`${bigPhotos.length} böyük şəkil kiçildilsin? İlkin böyük fayllar geri qaytarılmır.`)) return;
+  const status = $('shrinkStatus'), queue = [...bigPhotos], total = queue.length;
+  let done = 0, made = 0, saved = 0, failed = 0, lastError = '';
+  $('storageBtn').disabled = btn.disabled = true;
+  async function worker() {
+    for (let file; (file = queue.shift());) {
+      try {
+        const res = await fetch(getProductImageUrl(file.name) + '?v=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('şəkil oxunmadı');
+        const blob = await prepareImage(new File([await res.blob()], file.name));
+        if (blob.size < file.size * 0.8) {
+          const { error } = await db.storage.from('product-images').update(file.name, blob, IMAGE_OPTIONS);
+          if (error) throw new Error(error.message);
+          made++;
+          saved += file.size - blob.size;
+        }
+      } catch (e) { failed++; lastError = e.message; }
+      status.textContent = `${++done} / ${total} şəkil yoxlanıldı. Səhifəni bağlamayın.`;
+    }
+  }
+  await Promise.all([worker(), worker()]);
+  status.textContent = `Hazırdır: ${made} şəkil kiçildildi, ${toMB(saved)} yer açıldı` +
+    (failed ? `, ${failed} alınmadı (${lastError}).` : '.');
+  $('storageBtn').disabled = false;
+  btn.remove();
+}
+
+async function deleteUnusedPhotos(btn) {
+  if (!confirm(`Heç yerdə işlənməyən ${unusedPhotos.length} şəkil silinsin? Bunu geri qaytarmaq olmur.`)) return;
+  const status = $('unusedStatus'), names = unusedPhotos.map(f => f.name);
+  $('storageBtn').disabled = btn.disabled = true;
+  status.textContent = 'Silinir...';
+  let removed = 0, problem = '';
+  for (let i = 0; i < names.length && !problem; i += 100) {
+    const { data, error } = await db.storage.from('product-images').remove(names.slice(i, i + 100));
+    if (error) problem = error.message;
+    else removed += data.length;
+  }
+  if (!problem && removed < names.length) problem = 'icazə yoxdur və ya artıq silinib';
+  status.textContent = `Hazırdır: ${removed} şəkil silindi` + (problem ? `, ${names.length - removed} silinmədi (${problem}).` : '.');
+  $('unusedPreview').remove();
+  $('storageBtn').disabled = false;
+  btn.remove();
 }
 
 // ── NAVİQASİYA ──
