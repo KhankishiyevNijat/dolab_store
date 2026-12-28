@@ -3,19 +3,19 @@ const list = async () => (await (await fetch('http://127.0.0.1:9222/json')).json
 const ws = new WebSocket((await list()).webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
 let n = 0; const wait = new Map(), errors = [];
 ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { wait.get(m.id)?.(m.result); wait.delete(m.id); } if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description?.split('\n')[0] || m.params.exceptionDetails.text); };
-const send = (method, params = {}) => new Promise(r => { wait.set(++n, r); ws.send(JSON.stringify({ id: n, method, params })); });
+const send = (method, params = {}) => new Promise(r => { const id = ++n; wait.set(id, r); setTimeout(() => { if (wait.delete(id)) r({}); }, 12000); ws.send(JSON.stringify({ id, method, params })); });
 const js = async expression => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 await send('Runtime.enable');
-const facts = [], fail = [];
-const check = (name, ok, info) => { facts.push(`${ok ? 'OK' : 'SƏHV'} ${name}: ${info}`); if (!ok) fail.push(name); };
+const fail = [];
+const check = (name, ok, info) => { console.log(`::${ok ? 'notice' : 'error'}::${ok ? 'OK' : 'SƏHV'} ${name}: ${info}`); if (!ok) fail.push(name); };
 async function go(page, ready) {
   await js(`location.href = ${JSON.stringify(page)}`); await sleep(1500);
   for (let i = 0; i < 25; i++) { if (await js(ready).catch(() => 0)) return true; await sleep(1000); }
   return false;
 }
 await go('index.html', `document.querySelectorAll('.card').length`);
-const home = JSON.parse(await js(`JSON.stringify({ platform: Capacitor.getPlatform(), cards: document.querySelectorAll('.card').length, img: [...document.images].filter(i => i.naturalWidth > 0).length, top: getComputedStyle(document.body).paddingTop, wide: document.documentElement.scrollWidth - innerWidth, font: document.fonts.check('16px Inter'), ua: navigator.userAgent.match(/Chrome\\/\\d+/)?.[0] })`));
+const home = JSON.parse(await js(`JSON.stringify({ platform: Capacitor.getPlatform(), cards: document.querySelectorAll('.card').length, img: [...document.images].filter(i => i.naturalWidth > 0).length, top: getComputedStyle(document.body).paddingTop, wide: document.documentElement.scrollWidth - innerWidth, font: document.fonts.check('16px Inter'), ua: navigator.userAgent.match(/Chrome\\/\\d+/)?.[0] })`) || '{}');
 check('ana səhifə', home.platform === 'android' && home.cards > 0 && home.img > 0 && home.wide <= 0, JSON.stringify(home));
 check('yuxarı zolaq üçün yer', parseFloat(home.top) > 0 || Number(home.ua?.split('/')[1]) < 140, home.top);
 check('kataloq', await go('category.html', `document.querySelectorAll('.card').length`), await js(`document.querySelectorAll('.card').length + ' elan'`));
@@ -25,5 +25,4 @@ check('giriş səhifəsi', await go('login.html', `!!document.getElementById('lo
 await js(`db.auth.signInWithOAuth({ provider: 'google' }).then(r => window.o = r.data.url)`); await sleep(2500);
 const oauth = String(await js('window.o')); check('Google girişi', oauth.includes('store.dolab.app') && oauth.includes('code_challenge'), oauth.split('?')[0]);
 check('JS xətası yoxdur', !errors.length, errors.join(' | ') || '0');
-for (const f of facts) console.log(`::${f.startsWith('OK') ? 'notice' : 'error'}::${f}`);
 process.exit(fail.length ? 1 : 0);
