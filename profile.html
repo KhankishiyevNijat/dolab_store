@@ -249,6 +249,7 @@
       </div>
       <button class="btn-save" id="saveBtn" onclick="saveProfile()">Yadda saxla</button>
     </div>
+    <button type="button" class="report-link delete-account" onclick="openDeleteAccount()">Hesabımı sil</button>
   </div>
 </div>
 
@@ -780,6 +781,53 @@ async function toggleBlock() {
   $('blockBtn').disabled = false;
   if (error) { alert('Alınmadı. Yenidən cəhd edin.'); return; }
   showBlocked(!isBlocked);
+}
+
+// ── Hesabın silinməsi
+function openDeleteAccount() {
+  const modal = document.createElement('div');
+  modal.className = 'report-modal';
+  modal.innerHTML = `
+    <form role="dialog" aria-modal="true" aria-label="Hesabı sil">
+      <h3>Hesabınızı silirsiniz?</h3>
+      <p>Profiliniz, elanlarınız, şəkilləriniz, mesajlarınız, postlarınız, bloqlarınız və rəyləriniz həmişəlik silinəcək. Geri qaytarmaq mümkün deyil.</p>
+      <label class="delete-agree"><input type="checkbox" required> Başa düşürəm, hesabım silinsin</label>
+      <button type="submit" class="report-send delete-send">Hesabı həmişəlik sil</button>
+      <button type="button" class="report-cancel">Ləğv et</button>
+    </form>`;
+  modal.addEventListener('click', e => { if (e.target === modal || e.target.className === 'report-cancel') modal.remove(); });
+  modal.querySelector('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = modal.querySelector('.delete-send');
+    btn.disabled = true;
+    btn.textContent = 'Silinir...';
+    const files = await myFiles();
+    const { error } = await db.rpc('delete_my_account');
+    if (error) {
+      btn.disabled = false;
+      btn.textContent = 'Hesabı həmişəlik sil';
+      alert(error.code === 'P0001' ? error.message + '.' : 'Hesab silinmədi. Yenidən cəhd edin və ya "Əlaqə" səhifəsindən bizə yazın.');
+      return;
+    }
+    // Fayllar hesabdan sonra silinir: hesab silinməsə, şəkillər yerində qalsın
+    for (const [bucket, names] of files)
+      for (let i = 0; i < names.length; i += 100) await db.storage.from(bucket).remove(names.slice(i, i + 100));
+    sessionStorage.clear();
+    await db.auth.signOut({ scope: 'local' });
+    alert('Hesabınız silindi.');
+    location.replace('index.html');
+  });
+  document.body.append(modal);
+}
+async function myFiles() {
+  return Promise.all(['product-images', 'avatars'].map(async bucket => {
+    const names = [];
+    for (let offset = 0; ; offset += 1000) {
+      const { data } = await db.storage.from(bucket).list(currentUser.id, { limit: 1000, offset });
+      names.push(...(data || []).map(f => `${currentUser.id}/${f.name}`));
+      if (!data || data.length < 1000) return [bucket, names];
+    }
+  }));
 }
 
 function openDirectMsg() {

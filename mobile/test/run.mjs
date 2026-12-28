@@ -56,6 +56,8 @@ async function open(file, { login = false } = {}) {
       const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*', 'content-range': '0-3/4' };
       if (req.method() === 'OPTIONS') return r.fulfill({ status: 200, headers: h });
       const json = b => r.fulfill({ status: 200, headers: h, contentType: 'application/json', body: JSON.stringify(b) });
+      if (u.pathname.includes('/object/list/')) return json([{ name: '1.jpg' }]);
+      if (u.pathname.endsWith('/rpc/delete_my_account')) return p.refuse ? r.fulfill({ status: 400, headers: h, contentType: 'application/json', body: '{"code":"P0001","message":"Admin hesabı buradan silinmir"}' }) : r.fulfill({ status: 204, headers: h });
       if (u.pathname.includes('/storage/') && req.method() !== 'GET') { p.uploads.push(u.pathname); return json({ Key: 'k', Id: '1', path: u.pathname }); }
       if (u.pathname.includes('/storage/')) return r.fulfill({ path: path.join(root, '../assets/banner.png'), headers: h });
       if (u.pathname.endsWith('/token')) { login = true; return json(session); }
@@ -130,6 +132,16 @@ const tests = {
     const own = await open('product.html?id=1', { login: true }); ok('öz elanında şikayət düyməsi yoxdur', !await own.$('.report-link')); await own.done();
     const out = await open('product.html?id=5'); await out.click('.btn-share + .report-link'); await out.waitForURL('**/login.html**', { timeout: 3000 }).catch(() => {}); ok('şikayət üçün giriş tələb olunur', out.url().includes('login.html'), out.url()); await out.done();
     const f = await open('feed.html', { login: true }); await f.click('#post_7 .post-more'); ok('postdan şikayət etmək olur', (await f.textContent('.report-modal p')).includes("D'Leyla")); await f.done();
+  },
+  async hesab() {
+    const p = await open('profile.html', { login: true }); await p.click('#editTab'); await p.click('.delete-account'); if (shots) await p.screenshot({ path: shots + '/hesab.png' });
+    await p.click('.delete-send'); await p.waitForTimeout(200); const did = n => p.requests.some(r => r.includes(n));
+    ok('hesab: təsdiq qutusu olmadan silinmir', !did('delete_my_account'));
+    p.refuse = true; await p.check('.delete-agree input'); await p.click('.delete-send'); await p.waitForTimeout(400);
+    ok('hesab: baza imtina edəndə şəkillərə toxunulmur', p.errors.some(e => e.includes('Admin')) && !p.requests.some(r => r.startsWith('DELETE')) && await p.isVisible('.delete-send'), p.errors.join());
+    p.refuse = false; p.errors.length = 0; await p.click('.delete-send'); await p.waitForURL('**/index.html', { timeout: 5000 }).catch(() => {});
+    const order = p.requests.map((r, i) => [r, i]), rpc = order.filter(([r]) => r.includes('delete_my_account')).pop()[1], del = order.filter(([r]) => r.startsWith('DELETE'));
+    ok('hesab: silinir, şəkillər silinir, çıxış edilir', del.length === 2 && del.every(([r, i]) => i > rpc && r.includes(user.id + '/1.jpg')) && p.url().endsWith('index.html') && did('/logout?scope=local'), JSON.stringify([del, p.url(), p.errors])); await p.done();
   },
   async blok() {
     const p = await open('profile.html?id=' + other.id, { login: true }); p.accept = true; if (shots) await p.screenshot({ path: shots + '/blok.png' });

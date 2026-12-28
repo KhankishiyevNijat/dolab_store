@@ -821,3 +821,7 @@ a:focus-visible, button:focus-visible, [role=button]:focus-visible {
 .report-send:disabled { opacity: .6; }
 .report-cancel { margin-top: 6px; color: var(--muted); background: none; }
 @media (max-width: 768px) { .profile-actions:has(.profile-more) { flex-wrap: wrap; } .profile-more { flex-basis: 100%; } }
+.delete-account { display: block; margin: 16px auto 0; color: #c93f3f; }
+.report-modal .delete-agree { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.delete-agree input { width: 20px; height: 20px; flex-shrink: 0; }
+.delete-send { background: #c93f3f; }
