@@ -804,3 +804,24 @@ a:focus-visible, button:focus-visible, [role=button]:focus-visible {
 .profile-info .ig-link { margin-bottom: 16px; }
 .ig-add { border-style: dashed; color: var(--olive); }
 #sellerInstagram .ig-link { display: flex; justify-content: center; min-height: 46px; }
+
+/* ── Şikayət və bloklama ── */
+.report-link { font-family: inherit; font-size: 13px; color: var(--muted); background: none; border: none; min-height: 40px; padding: 8px 12px; cursor: pointer; }
+.report-link:hover { color: var(--navy); text-decoration: underline; }
+.btn-share + .report-link { display: block; margin: 6px auto 0; }
+.profile-more { display: flex; flex-wrap: wrap; justify-content: center; }
+.report-modal { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,0.5); }
+.report-modal form { width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 24px; border-radius: 16px; background: var(--white); }
+.report-modal h3 { margin: 0 0 6px; font-size: 20px; color: var(--navy); }
+.report-modal p { margin: 0 0 12px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.report-modal label { display: block; margin: 12px 0 6px; font-size: 14px; color: var(--navy); }
+.report-modal select, .report-modal textarea { width: 100%; box-sizing: border-box; padding: 12px; border: 1.5px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 16px; color: var(--navy); background: var(--cream2); }
+.report-send, .report-cancel { width: 100%; min-height: 46px; margin-top: 14px; border: none; border-radius: 10px; font-family: inherit; font-size: 15px; cursor: pointer; }
+.report-send { color: #fff; background: var(--olive); }
+.report-send:disabled { opacity: .6; }
+.report-cancel { margin-top: 6px; color: var(--muted); background: none; }
+@media (max-width: 768px) { .profile-actions:has(.profile-more) { flex-wrap: wrap; } .profile-more { flex-basis: 100%; } }
+.delete-account { display: block; margin: 16px auto 0; color: #c93f3f; }
+.report-modal .delete-agree { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.delete-agree input { width: 20px; height: 20px; flex-shrink: 0; }
+.delete-send { background: #c93f3f; }

@@ -355,10 +355,76 @@ function onFavButton(e) {
 document.addEventListener('click', onFavButton);
 document.addEventListener('keydown', onFavButton);
 
+// ── Blok: bloklanan istifadəçinin elanları, postları və mesajları göstərilmir.
+// Mesaj göndərməsinə baza icazə vermir. Siyahı hər səhifədə yenidən sorğulanmasın deyə yadda saxlanır.
+const BLOCKS_KEY = 'dolab-blocks';
+async function blockedIds() {
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) return [];
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(BLOCKS_KEY));
+    if (saved.user === session.user.id) return saved.ids;
+  } catch (e) { /* hələ saxlanmayıb */ }
+  const { data, error } = await db.from('blocks').select('blocked_id').eq('blocker_id', session.user.id);
+  if (error) return [];
+  const ids = data.map(b => b.blocked_id);
+  sessionStorage.setItem(BLOCKS_KEY, JSON.stringify({ user: session.user.id, ids }));
+  return ids;
+}
+async function setBlocked(userId, blockedId, on) {
+  const { error } = on
+    ? await db.from('blocks').upsert({ blocker_id: userId, blocked_id: blockedId }, { ignoreDuplicates: true })
+    : await db.from('blocks').delete().eq('blocker_id', userId).eq('blocked_id', blockedId);
+  sessionStorage.removeItem(BLOCKS_KEY);
+  return error;
+}
+
+// ── Şikayət: admin panelin "Əlaqə" bölməsinə düşür
+const REPORT_REASONS = ['Saxta və ya aldadıcı', 'Qadağan olunmuş əşya', 'Təhqir və ya təhdid', 'Uyğunsuz şəkil və ya mətn', 'Spam', 'Digər'];
+async function openReport(kind, name, path) {
+  const user = await getCurrentUser();
+  if (!user) { goLogin(); return; }
+  const modal = document.createElement('div');
+  modal.className = 'report-modal';
+  modal.innerHTML = `
+    <form role="dialog" aria-modal="true" aria-label="Şikayət et">
+      <h3>🚩 Şikayət et</h3>
+      <p>${escapeHtml(kind)}: ${escapeHtml(name)}</p>
+      <label for="reportReason">Səbəb</label>
+      <select id="reportReason" required><option value="">Seçin</option>${REPORT_REASONS.map(r => `<option>${r}</option>`).join('')}</select>
+      <label for="reportText">Ətraflı (istəyə görə)</label>
+      <textarea id="reportText" maxlength="1000" rows="3"></textarea>
+      <button type="submit" class="report-send">Göndər</button>
+      <button type="button" class="report-cancel">Ləğv et</button>
+    </form>`;
+  modal.addEventListener('click', e => { if (e.target === modal || e.target.className === 'report-cancel') modal.remove(); });
+  modal.querySelector('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const send = modal.querySelector('.report-send'), text = modal.querySelector('#reportText').value.trim();
+    send.disabled = true;
+    const { error } = await db.from('contact_messages').insert({
+      name: (user.user_metadata && user.user_metadata.full_name) || user.email,
+      email: user.email,
+      subject: `🚩 Şikayət: ${kind}`,
+      message: [`Səbəb: ${modal.querySelector('#reportReason').value}`, text, `${kind}: ${name}`, `https://dolab.store/${path}`].filter(Boolean).join('\n'),
+      is_read: false
+    });
+    send.disabled = false;
+    if (error) { alert('Şikayət göndərilmədi. Yenidən cəhd edin.'); return; }
+    modal.remove();
+    alert('Təşəkkürlər! Şikayətiniz bizə çatdı, yoxlayacağıq.');
+  });
+  document.body.append(modal);
+}
+
 // ── Satışda olan məhsulları sorğula. `build(sorğu)` əlavə filtrləri qoyur.
 // Görünüşdə (view) is_sold / is_active sütunu yoxdursa, süzgəc klientdə tətbiq olunur.
 async function queryAvailable(build) {
-  const base = () => db.from('products_with_seller').select('*', { count: 'exact' });
+  const blocked = await blockedIds();
+  const base = () => {
+    const q = db.from('products_with_seller').select('*', { count: 'exact' });
+    return blocked.length ? q.not('seller_id', 'in', `(${blocked})`) : q;
+  };
   let res = await build(base().not('is_sold', 'is', true).not('is_active', 'is', false));
   if (res.error && res.error.code === '42703') res = await build(base());
   if (res.data) res.data = res.data.filter(isAvailable);

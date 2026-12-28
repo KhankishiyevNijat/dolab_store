@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261227"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261228"/>
   <style>
     .feed-wrap { max-width:600px; margin:0 auto; padding:24px 16px 80px; }
 
@@ -261,8 +261,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261227"></script>
-<script src="assets/site.js?v=20261227"></script>
+<script src="assets/supabase-client.js?v=20261228"></script>
+<script src="assets/site.js?v=20261228"></script>
 <script>
 const POSTS_PER_PAGE = 20;
 const MAX_POST_IMAGES = 10;
@@ -304,6 +304,8 @@ async function loadFeed(reset = false) {
 
   let query = db.from('posts_with_details').select('*').order('created_at', { ascending: false }).limit(POSTS_PER_PAGE);
   if (lastPostDate) query = query.lt('created_at', lastPostDate);
+  const blocked = await blockedIds();
+  if (blocked.length) query = query.not('user_id', 'in', `(${blocked})`);
   const { data: posts, error } = await query;
   more.disabled = false;
 
@@ -397,7 +399,7 @@ function renderPost(p, userLikes) {
           <a class="post-author" href="profile.html?id=${encodeURIComponent(p.user_id)}">${escapeHtml(p.author_name || 'İstifadəçi')}</a>
           <div class="post-time">${timeAgo(p.created_at)}</div>
         </div>
-        ${isOwn ? `<button class="post-more" onclick="deletePost('${jsString(p.id)}')" title="Postu sil" aria-label="Postu sil">🗑️</button>` : ''}
+        ${isOwn ? `<button class="post-more" onclick="deletePost('${jsString(p.id)}')" title="Postu sil" aria-label="Postu sil">🗑️</button>` : `<button class="post-more" onclick="openReport('Post', '${jsString(p.author_name || 'İstifadəçi')}', 'feed.html#post_' + encodeURIComponent('${jsString(p.id)}'))" title="Şikayət et" aria-label="Postdan şikayət et">🚩</button>`}
       </div>
       ${p.content ? `<div class="post-content">${escapeHtml(p.content)}</div>` : ''}
       ${imgsHtml}
@@ -454,8 +456,9 @@ async function loadComments(postId) {
 
   const section = $('comments_section_' + postId);
   if (error) { section.innerHTML = '<p class="post-time">Şərhlər yüklənmədi.</p>'; return; }
+  const blocked = await blockedIds();
   const post = jsString(postId);
-  section.innerHTML = comments.map(c => {
+  section.innerHTML = comments.filter(c => !blocked.includes(c.user_id)).map(c => {
     const id = escapeHtml(c.id), arg = jsString(c.id);
     return `
     <div class="comment-item" id="comment_${id}">

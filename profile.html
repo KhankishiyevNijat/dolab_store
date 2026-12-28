@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261227"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261228"/>
   <style>
     .profile-header { background:var(--white); border-bottom:1px solid var(--border); padding:40px 2rem 32px; }
     .profile-header-inner { max-width:1160px; margin:0 auto; display:flex; align-items:flex-start; gap:28px; flex-wrap:wrap; }
@@ -249,6 +249,7 @@
       </div>
       <button class="btn-save" id="saveBtn" onclick="saveProfile()">Yadda saxla</button>
     </div>
+    <button type="button" class="report-link delete-account" onclick="openDeleteAccount()">Hesabımı sil</button>
   </div>
 </div>
 
@@ -297,8 +298,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261227"></script>
-<script src="assets/site.js?v=20261227"></script>
+<script src="assets/supabase-client.js?v=20261228"></script>
+<script src="assets/site.js?v=20261228"></script>
 <script>
 const profileIdParam = new URLSearchParams(window.location.search).get('id');
 const $ = id => document.getElementById(id);
@@ -369,9 +370,16 @@ async function loadProfile() {
       ${isOwnProfile
         ? `${profile.is_admin ? '<a class="btn-msg" href="admin.html" style="text-decoration:none;">🔐 Admin panel</a>' : ''}<button class="btn-logout" onclick="doLogout()">Çıxış</button>`
         : `<button class="btn-follow" id="followBtn" onclick="toggleFollow()"></button>
-           <button class="btn-msg" onclick="openDirectMsg()">💬 Mesaj</button>`}
+           <button class="btn-msg" onclick="openDirectMsg()">💬 Mesaj</button>
+           <div class="profile-more">
+             <button type="button" class="report-link" onclick="openReport('İstifadəçi', document.querySelector('.profile-name').textContent, 'profile.html?id=' + encodeURIComponent(profileId))">🚩 Şikayət et</button>
+             <button type="button" class="report-link" id="blockBtn" onclick="toggleBlock()"></button>
+           </div>`}
     </div>`;
-  if (!isOwnProfile) setFollowing((following.data || []).length > 0);
+  if (!isOwnProfile) {
+    setFollowing((following.data || []).length > 0);
+    showBlocked((await blockedIds()).includes(profileId));
+  }
 
   $('listingsTab').textContent = `Aktiv elanlar (${active.count || 0})`;
   $('soldTab').textContent = `Satılanlar (${sold.count || 0})`;
@@ -504,11 +512,13 @@ async function loadMessages() {
     return;
   }
 
+  const blocked = await blockedIds();
   // Həmsöhbət + məhsul üzrə qruplaşdır (siyahı yenidən köhnəyə doğrudur)
   const byKey = new Map();
   msgs.forEach(m => {
     const mine = m.sender_id === me;
     const otherId = mine ? m.receiver_id : m.sender_id;
+    if (blocked.includes(otherId)) return;
     const key = otherId + '_' + m.product_id;
     if (!byKey.has(key)) byKey.set(key, { otherId, other: mine ? m.receiver : m.sender, productId: m.product_id, product: m.products, last: m, mine, unread: 0 });
     if (!mine && !m.is_read) byKey.get(key).unread++;
@@ -754,6 +764,70 @@ async function toggleFollow() {
   setFollowing(!isFollowing);
   const count = $('followerCount');
   count.textContent = Math.max(0, Number(count.textContent) + (isFollowing ? 1 : -1));
+}
+
+// ── Bloklama
+let isBlocked = false;
+function showBlocked(on) {
+  isBlocked = on;
+  $('blockBtn').textContent = on ? '✅ Blokdan çıxar' : '🚫 Blokla';
+  document.querySelector('.profile-actions .btn-msg').hidden = on;
+}
+async function toggleBlock() {
+  if (!currentUser) { goLogin(); return; }
+  if (!isBlocked && !confirm('Bu istifadəçini bloklayırsınız?\nO sizə mesaj yaza bilməyəcək, elanlarını və postlarını görməyəcəksiniz.')) return;
+  $('blockBtn').disabled = true;
+  const error = await setBlocked(currentUser.id, profileId, !isBlocked);
+  $('blockBtn').disabled = false;
+  if (error) { alert('Alınmadı. Yenidən cəhd edin.'); return; }
+  showBlocked(!isBlocked);
+}
+
+// ── Hesabın silinməsi
+function openDeleteAccount() {
+  const modal = document.createElement('div');
+  modal.className = 'report-modal';
+  modal.innerHTML = `
+    <form role="dialog" aria-modal="true" aria-label="Hesabı sil">
+      <h3>Hesabınızı silirsiniz?</h3>
+      <p>Profiliniz, elanlarınız, şəkilləriniz, mesajlarınız, postlarınız, bloqlarınız və rəyləriniz həmişəlik silinəcək. Geri qaytarmaq mümkün deyil.</p>
+      <label class="delete-agree"><input type="checkbox" required> Başa düşürəm, hesabım silinsin</label>
+      <button type="submit" class="report-send delete-send">Hesabı həmişəlik sil</button>
+      <button type="button" class="report-cancel">Ləğv et</button>
+    </form>`;
+  modal.addEventListener('click', e => { if (e.target === modal || e.target.className === 'report-cancel') modal.remove(); });
+  modal.querySelector('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = modal.querySelector('.delete-send');
+    btn.disabled = true;
+    btn.textContent = 'Silinir...';
+    const files = await myFiles();
+    const { error } = await db.rpc('delete_my_account');
+    if (error) {
+      btn.disabled = false;
+      btn.textContent = 'Hesabı həmişəlik sil';
+      alert(error.code === 'P0001' ? error.message + '.' : 'Hesab silinmədi. Yenidən cəhd edin və ya "Əlaqə" səhifəsindən bizə yazın.');
+      return;
+    }
+    // Fayllar hesabdan sonra silinir: hesab silinməsə, şəkillər yerində qalsın
+    for (const [bucket, names] of files)
+      for (let i = 0; i < names.length; i += 100) await db.storage.from(bucket).remove(names.slice(i, i + 100));
+    sessionStorage.clear();
+    await db.auth.signOut({ scope: 'local' });
+    alert('Hesabınız silindi.');
+    location.replace('index.html');
+  });
+  document.body.append(modal);
+}
+async function myFiles() {
+  return Promise.all(['product-images', 'avatars'].map(async bucket => {
+    const names = [];
+    for (let offset = 0; ; offset += 1000) {
+      const { data } = await db.storage.from(bucket).list(currentUser.id, { limit: 1000, offset });
+      names.push(...(data || []).map(f => `${currentUser.id}/${f.name}`));
+      if (!data || data.length < 1000) return [bucket, names];
+    }
+  }));
 }
 
 function openDirectMsg() {

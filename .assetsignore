@@ -6,3 +6,5 @@ SECURITY.md
 wrangler.jsonc
 node_modules
 .wrangler
+mobile
+.github
