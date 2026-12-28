@@ -14,7 +14,12 @@ async function go(page, ready) {
   for (let i = 0; i < 25; i++) { if (await js(ready).catch(() => 0)) return true; await sleep(1000); }
   return false;
 }
-await go('index.html', `document.querySelectorAll('.card').length`);
+// İlk açılış ayrıca yazılır: telefon təzə açılanda internet hazır olmaya bilər
+const first = () => js(`JSON.stringify({ online: navigator.onLine, url: location.href, grid: document.getElementById('productsGrid')?.innerText.trim().slice(0, 120), cards: document.querySelectorAll('.card').length, offline: !!document.querySelector('.app-offline') })`);
+console.log('::notice::ilk açılış: ' + await first());
+const t0 = Date.now(), loaded = await go('index.html', `document.querySelectorAll('.card').length`);
+console.log(`::notice::ana səhifə ${loaded ? 'yükləndi' : 'yüklənmədi'}, ${Math.round((Date.now() - t0) / 1000)} san: ` + await first());
+if (!loaded) await go('index.html', `document.querySelectorAll('.card').length`);
 const home = JSON.parse(await js(`JSON.stringify({ platform: Capacitor.getPlatform(), cards: document.querySelectorAll('.card').length, img: [...document.images].filter(i => i.naturalWidth > 0).length, top: getComputedStyle(document.body).paddingTop, wide: document.documentElement.scrollWidth - innerWidth, font: document.fonts.check('16px Inter'), ua: navigator.userAgent.match(/Chrome\\/\\d+/)?.[0] })`) || '{}');
 check('ana səhifə', home.platform === 'android' && home.cards > 0 && home.img > 0 && home.wide <= 0, JSON.stringify(home));
 check('yuxarı zolaq üçün yer', parseFloat(home.top) > 0 || Number(home.ua?.split('/')[1]) < 140, home.top);
