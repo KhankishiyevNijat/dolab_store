@@ -6,9 +6,13 @@ SDK=${ANDROID_HOME:?}; BIN=$SDK/cmdline-tools/latest/bin; PATH=$SDK/platform-too
 sudo chmod 666 /dev/kvm
 IMG="system-images;android-35;google_apis;x86_64"
 yes | sdkmanager --install "$IMG" emulator platform-tools >/dev/null || true
+# avdmanager və emulator eyni qovluğa baxsın
+export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"
 echo no | avdmanager create avd -n dolab -k "$IMG" -d pixel_6 --force
 emulator -avd dolab -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot >shots/emulator.log 2>&1 &
-timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+trap 'c=$?; [ $c = 0 ] || tail -4 shots/emulator.log | sed "s/^/::error::/"; exit $c' EXIT
+sleep 5; kill -0 $! || { echo '::error::emulyator açılmadı'; exit 1; }
+timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb logcat -c
 adb shell am start -W -n store.dolab.app/.MainActivity
