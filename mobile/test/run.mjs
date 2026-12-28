@@ -36,13 +36,14 @@ const session = { access_token: jwt, refresh_token: 'r', token_type: 'bearer', e
 const product = id => ({ id, title: 'Test gödəkçə', description: 'Yaxşı vəziyyətdə', price: 25, original_price: 50, brand: 'Əlvan', size: 'M', condition: 'good', category: 'Qadın', images: ['u/1.jpg'], seller_id: user.id, is_sold: false, is_approved: true, status: 'active', is_active: true, seller_name: 'Aysel', seller_username: 'aysel', created_at: '2026-12-01T10:00:00Z', profiles: { id: user.id, full_name: 'Aysel', username: 'aysel' } });
 const profile = { id: user.id, full_name: 'Aysel Test', username: 'aysel', is_approved: true, is_admin: true, created_at: '2026-01-01T00:00:00Z' };
 
+const other = { ...profile, id: '22222222-2222-4222-8222-222222222222', full_name: 'Leyla Satıcı', is_admin: false };
 const browser = await chromium.launch();
-let bad = 0; const requests = [];
+let bad = 0;
 const ok = (name, cond, info = '') => { if (!cond) bad++; console.log(cond ? 'PASS' : 'FAIL', name, cond ? '' : info); };
 async function open(file, { login = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'az-AZ' });
-  const p = await ctx.newPage(); p.errors = []; p.blocked = []; p.uploads = [];
-  p.on('pageerror', e => p.errors.push(e.message)); p.on('dialog', d => { p.errors.push('dialog: ' + d.message()); d.dismiss(); });
+  const p = await ctx.newPage(); p.errors = []; p.requests = []; p.blocks = []; p.blocked = []; p.uploads = [];
+  p.on('pageerror', e => p.errors.push(e.message)); p.on('dialog', d => { p.errors.push('dialog: ' + d.message()); p.accept ? d.accept() : d.dismiss(); });
   await ctx.route('**/*', async r => {
     const req = r.request(), u = new URL(req.url());
     if (u.origin === HOST) {
@@ -51,7 +52,7 @@ async function open(file, { login = false } = {}) {
       return fs.existsSync(f) ? r.fulfill({ path: f }) : (p.blocked.push('404 ' + u.pathname), r.fulfill({ status: 404 }));
     }
     if (u.hostname.endsWith('.supabase.co')) {
-      requests.push(req.method() + ' ' + u.pathname + u.search + ' ' + (req.postData() || ''));
+      p.requests.push(req.method() + ' ' + u.pathname + u.search + ' ' + (req.postData() || ''));
       const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*', 'content-range': '0-3/4' };
       if (req.method() === 'OPTIONS') return r.fulfill({ status: 200, headers: h });
       const json = b => r.fulfill({ status: 200, headers: h, contentType: 'application/json', body: JSON.stringify(b) });
@@ -62,7 +63,8 @@ async function open(file, { login = false } = {}) {
       if (u.pathname.endsWith('/signup')) return json({ ...user, identities: [{}] });
       if (u.pathname.includes('/auth/')) return json({});
       const one = (req.headers().accept || '').includes('vnd.pgrst.object'), t = u.pathname.split('/').pop();
-      const rows = t.startsWith('products') ? [1, 2, 3, 4].map(product) : t.includes('profile') ? [profile] : [];
+      const rows = t.startsWith('products') ? [...[1, 2, 3, 4].map(product), { ...product(5), seller_id: other.id, seller_name: other.full_name }] : t === 'my_profile' ? [profile] : t.includes('profile') ? [profile, other] : t === 'blocks' ? p.blocks : t.startsWith('posts') ? [{ id: 7, user_id: other.id, author_name: "D'Leyla", content: 'Salam', images: [], created_at: profile.created_at }] : [];
+      if (t === 'blocks' && req.method() !== 'GET') { p.blocks = req.method() === 'DELETE' ? [] : [{ blocked_id: other.id }]; return r.fulfill({ status: 201, headers: h }); }
       const id = (u.searchParams.get('id') || '').replace('eq.', ''), found = rows.filter(r => !id || String(r.id) === id);
       return json(one ? found[0] || null : found);
     }
@@ -94,16 +96,16 @@ const tests = {
     ok('google: brauzer tətbiqin içində, qayıdış ünvanı düz', u.searchParams.get('redirect_to') === 'store.dolab.app://auth' && u.searchParams.get('code_challenge') && u.searchParams.get('provider') === 'google', o.url);
     await p.evaluate(() => fire('App.appUrlOpen', { url: 'store.dolab.app://auth?code=abc123' })); await p.waitForURL('**/sell.html', { timeout: 5000 }).catch(() => {});
     ok('google: giriş tamamlanır və istənilən səhifə açılır', p.url().endsWith('/sell.html'), p.url());
-    ok('google: kod gizli açarla dəyişilir', requests.some(r => r.includes('grant_type=pkce') && r.includes('abc123') && /code_verifier":"\w{20,}/.test(r)));
+    ok('google: kod gizli açarla dəyişilir', p.requests.some(r => r.includes('grant_type=pkce') && r.includes('abc123') && /code_verifier":"\w{20,}/.test(r)));
     ok('google: sessiya telefon yaddaşında', await p.evaluate(() => /access_token/.test(localStorage.getItem('kv:sb-xgmnwhwcselxiyfzfbtm-auth-token') || '')));
     await p.done();
     const q = await open('login.html'); await q.evaluate(() => fire('App.appUrlOpen', { url: 'evil://auth?code=x' })); await q.evaluate(() => fire('App.appUrlOpen', { url: 'store.dolab.app://auth?error=access_denied&error_description=imtina' })); await q.waitForTimeout(300);
     ok('google: imtina aydın mesajla bildirilir', q.errors.length === 1 && q.errors[0].includes('imtina'), JSON.stringify(q.errors)); await q.done();
   },
   async epoct() {
-    const p = await open('login.html'); requests.length = 0;
+    const p = await open('login.html'); p.requests.length = 0;
     await p.evaluate(async () => { await db.auth.resetPasswordForEmail('a@example.com'); await db.auth.signUp({ email: 'a@example.com', password: '12345678', options: { data: { full_name: 'A' } } }); });
-    const r = requests.filter(x => /recover|signup/.test(x) && x.startsWith('POST'));
+    const r = p.requests.filter(x => /recover|signup/.test(x) && x.startsWith('POST'));
     ok('e-poçt linkləri sayta aparır və hər cihazda açılır', r.length === 2 && r.every(x => x.includes('redirect_to=https%3A%2F%2Fdolab.store%2Flogin.html') && !/code_challenge":"\w/.test(x)), JSON.stringify(r)); await p.done();
   },
   async kamera() {
@@ -116,6 +118,28 @@ const tests = {
     await p.evaluate(() => document.getElementById('fileInput').click()); await p.evaluate(() => fire('App.backButton', { canGoBack: true })); await p.waitForTimeout(100);
     ok('geri düyməsi seçim pəncərəsini bağlayır', !await p.$('.app-sheet') && p.url().endsWith('sell.html')); 
     ok('VIP ödənişi tətbiqdə görünmür', !await p.isVisible('#vipCheck')); await p.done();
+  },
+  async sikayet() {
+    const p = await open('product.html?id=5', { login: true }); await p.click('.btn-share + .report-link');
+    await p.selectOption('#reportReason', 'Spam'); await p.fill('#reportText', 'yoxlama <b>'); if (shots) await p.screenshot({ path: shots + '/sikayet.png' });
+    p.requests.length = 0; await p.click('.report-send'); await p.waitForTimeout(300);
+    const s = p.requests.find(r => r.startsWith('POST') && r.includes('contact_messages')) || '';
+    ok('şikayət admin panelə göndərilir', s.includes('Şikayət: Elan') && s.includes('Səbəb: Spam') && s.includes('https://dolab.store/product.html?id=5') && !await p.$('.report-modal'), s);
+    await p.click('.btn-share + .report-link'); await p.waitForSelector('.report-modal'); await p.evaluate(() => fire('App.backButton', { canGoBack: true })); await p.waitForTimeout(150);
+    ok('geri düyməsi şikayət pəncərəsini bağlayır', !await p.$('.report-modal') && p.url().includes('product.html')); await p.done();
+    const own = await open('product.html?id=1', { login: true }); ok('öz elanında şikayət düyməsi yoxdur', !await own.$('.report-link')); await own.done();
+    const out = await open('product.html?id=5'); await out.click('.btn-share + .report-link'); await out.waitForURL('**/login.html**', { timeout: 3000 }).catch(() => {}); ok('şikayət üçün giriş tələb olunur', out.url().includes('login.html'), out.url()); await out.done();
+    const f = await open('feed.html', { login: true }); await f.click('#post_7 .post-more'); ok('postdan şikayət etmək olur', (await f.textContent('.report-modal p')).includes("D'Leyla")); await f.done();
+  },
+  async blok() {
+    const p = await open('profile.html?id=' + other.id, { login: true }); p.accept = true; if (shots) await p.screenshot({ path: shots + '/blok.png' });
+    await p.click('#blockBtn'); await p.waitForTimeout(300);
+    ok('bloklama işləyir', p.blocks.length === 1 && (await p.textContent('#blockBtn')).includes('Blokdan çıxar') && !await p.isVisible('.profile-actions .btn-msg'), await p.textContent('#blockBtn'));
+    p.requests.length = 0; await p.goto(HOST + '/index.html'); await p.waitForTimeout(400); await p.goto(HOST + '/feed.html'); await p.waitForTimeout(400);
+    const hides = t => p.requests.filter(r => r.includes('/' + t) && r.startsWith('GET')).some(r => decodeURIComponent(r).includes('not.in.(' + other.id + ')'));
+    ok('bloklananın elanları və postları gizlədilir', hides('products_with_seller') && hides('posts_with_details'), p.requests.join('\n').slice(0, 900));
+    await p.goto(HOST + '/profile.html?id=' + other.id); await p.waitForTimeout(400); await p.click('#blockBtn'); await p.waitForTimeout(300);
+    ok('blokdan çıxarmaq olur', !p.blocks.length && await p.isVisible('.profile-actions .btn-msg')); await p.done();
   },
   async paylas() {
     const p = await open('product.html?id=1', { login: true });

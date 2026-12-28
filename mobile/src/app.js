@@ -167,7 +167,7 @@ function showNetwork({ connected }) {
 function closeOpenLayer() {
   const sheet = document.querySelector('.app-sheet');
   if (sheet) { sheet.remove(); return true; }
-  const layer = [...document.querySelectorAll('.modal-overlay, .msg-modal, .share-modal, .lightbox, .filter-overlay')]
+  const layer = [...document.querySelectorAll('.report-modal, .modal-overlay, .msg-modal, .share-modal, .lightbox, .filter-overlay')]
     .find(el => getComputedStyle(el).display !== 'none');
   if (!layer) return false;
   layer.click(); // sayt bu pəncərələri fona toxunanda bağlayır

@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261227"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261228"/>
   <style>
     .breadcrumb { flex-wrap:wrap; max-width:1224px; margin:0 auto; padding:18px 2rem 0; display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
     .breadcrumb a { color:var(--muted); text-decoration:none; } .breadcrumb a:hover { color:var(--olive); }
@@ -292,8 +292,8 @@
   <a href="profile.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</a>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261227"></script>
-<script src="assets/site.js?v=20261227"></script>
+<script src="assets/supabase-client.js?v=20261228"></script>
+<script src="assets/site.js?v=20261228"></script>
 <script>
 const productId = new URLSearchParams(window.location.search).get('id');
 
@@ -439,6 +439,7 @@ async function loadProduct() {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         Paylaş
       </button>
+      ${isOwner ? '' : `<button type="button" class="report-link" onclick="openReport('Elan', currentProduct.title, 'product.html?id=' + encodeURIComponent(currentProduct.id))">🚩 Bu elandan şikayət et</button>`}
 
       <div class="trust-badges">
         <div class="trust-item"><div class="trust-icon">🤝</div><span>Ödəniş və çatdırılma birbaşa satıcı ilə razılaşdırılır — <a href="odenis.html">ətraflı</a></span></div>
