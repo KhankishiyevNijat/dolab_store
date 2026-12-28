@@ -1,0 +1,33 @@
+/* Yalnız tətbiqdə: saytın üslubunun üzərinə telefon uyğunlaşdırması */
+:root {
+  --top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.16s; }
+
+html { -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; }
+body { padding-top: var(--top); -webkit-tap-highlight-color: transparent; }
+/* saat/batareya zolağının fonu */
+body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: var(--top); background: var(--navy); z-index: 950; }
+.topbar { display: none; }
+nav:not(.mobile-bottom-nav) { top: var(--top); }
+nav, .bnav-item, button, .card-img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, select, textarea { font-size: max(16px, 1em); } /* iPhone yazı xanasında ekranı böyütməsin */
+
+@media (max-width: 768px) {
+  body { padding-bottom: calc(62px + var(--bottom)); }
+  .mobile-bottom-nav { padding-bottom: max(6px, var(--bottom)); }
+  footer { padding-bottom: calc(84px + var(--bottom)); margin-bottom: calc(-62px - var(--bottom)); }
+}
+/* uzun footer yalnız ana səhifədə və məlumat səhifələrində qalır */
+body.app-tool footer { display: none; }
+
+/* VIP ödənişi: mağaza qaydaları həll olunana qədər tətbiqdə satılmır */
+.vip-box, .form-section:has(#vipCheck), .plan-featured, .faq-item:has(.app-vip) { display: none !important; }
+
+.app-offline { position: fixed; left: 12px; right: 12px; bottom: calc(76px + var(--bottom)); z-index: 3000; background: var(--navy); color: #fff; border-radius: 12px; padding: 13px 16px; font-size: 14px; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,0.25); }
+.app-sheet { position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,0.45); display: flex; align-items: flex-end; }
+.app-sheet > div { width: 100%; background: var(--white); border-radius: 20px 20px 0 0; padding: 14px 14px calc(14px + var(--bottom)); display: grid; gap: 8px; }
+.app-sheet button { font: inherit; font-size: 16px; font-weight: 500; color: var(--navy); background: var(--cream2); border: none; border-radius: 12px; padding: 16px; }
+.app-sheet button:last-child { background: none; color: var(--muted); }
