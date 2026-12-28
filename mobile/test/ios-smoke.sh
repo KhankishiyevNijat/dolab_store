@@ -9,7 +9,7 @@ sudo xcode-select -s /Applications/Xcode.app; xcodebuild -version | tee shots/xc
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build > shots/build.log 2>&1 \
   || { grep -E "error:" shots/build.log | sort -u | head -8 | sed 's/^/::error::/'; tail -20 shots/build.log; exit 1; }
-ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+ID=$(xcrun simctl list devices available -j | python3 -c "import json,re,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if re.match(r'iPhone \d+', x['name'])][-1])")
 test -f /tmp/dd/Build/Products/Debug-iphonesimulator/App.app/PrivacyInfo.xcprivacy
 echo "::notice::yığıldı; simulyator: $(xcrun simctl list devices available | grep "$ID" | xargs)"
 # macOS-da timeout yoxdur: ilişən addımı 5 dəqiqədən sonra dayandırır
@@ -19,7 +19,8 @@ echo "::notice::simulyator açıldı"
 limit xcrun simctl install "$ID" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
 echo "::notice::quraşdırıldı"
 limit xcrun simctl launch "$ID" store.dolab.app
-sleep 25; xcrun simctl io "$ID" screenshot shots/ios-1.png
+echo "::notice::tətbiq açıldı"
+sleep 25; limit xcrun simctl io "$ID" screenshot shots/ios-1.png
 xcrun simctl spawn "$ID" launchctl list | grep store.dolab.app
 echo "::notice::ekran şəkli çəkildi"
 TEXT=$(limit swift test/ocr.swift shots/ios-1.png); echo "::notice::iPhone ekranı: $TEXT"
