@@ -36,8 +36,8 @@ jobs:
         with: { name: android-ekran, path: mobile/shots, if-no-files-found: ignore }
 
   ios:
-    runs-on: macos-latest
-    concurrency: { group: 'ios-${{ github.ref }}', cancel-in-progress: false }
+    runs-on: xcode-27 # Capacitor 9 Xcode 27 tələb edir, macos-latest-də Xcode 26-dır
+    concurrency: { group: 'ios-${{ github.ref }}', cancel-in-progress: true }
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6

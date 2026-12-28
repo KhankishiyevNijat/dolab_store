@@ -2,7 +2,7 @@
 # Tətbiqi iPhone simulyatoru üçün yığır, açır və ekran şəklini çəkir
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p shots
-XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -1); sudo xcode-select -s "$XCODE"; xcodebuild -version | tee shots/xcode.txt
+sudo xcode-select -s /Applications/Xcode.app; xcodebuild -version | tee shots/xcode.txt
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build > shots/build.log 2>&1 \
   || { grep -E "error:" shots/build.log | sort -u | head -8 | sed 's/^/::error::/'; tail -20 shots/build.log; exit 1; }
