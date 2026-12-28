@@ -31,3 +31,6 @@ body.app-tool footer { display: none; }
 .app-sheet > div { width: 100%; background: var(--white); border-radius: 20px 20px 0 0; padding: 14px 14px calc(14px + var(--bottom)); display: grid; gap: 8px; }
 .app-sheet button { font: inherit; font-size: 16px; font-weight: 500; color: var(--navy); background: var(--cream2); border: none; border-radius: 12px; padding: 16px; }
 .app-sheet button:last-child { background: none; color: var(--muted); }
+
+/* Apple-ın qaydası: düymə digər giriş düymələrindən kiçik və solğun olmamalıdır */
+.btn-social.app-apple { color: #fff; background: #000; border-color: #000; }

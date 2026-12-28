@@ -1,6 +1,6 @@
 // Dolab tətbiqi: saytın səhifələri ilə telefonun imkanları arasında körpü.
 // supabase.js-dən sonra, supabase-client.js-dən əvvəl yüklənir (build.mjs yerləşdirir).
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Camera } from '@capacitor/camera';
@@ -49,6 +49,30 @@ window.supabase = {
     return client;
   }
 };
+
+// ── Apple ilə giriş (yalnız iPhone): Google girişi olan tətbiqdə App Store bunu tələb edir ──
+const AppleSignIn = registerPlugin('AppleSignIn');
+async function appleLogin() {
+  const nonce = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('');
+  let apple;
+  try { apple = await AppleSignIn.authorize({ nonce }); } catch (e) {
+    if (e.code !== 'CANCELED') alert('Apple ilə giriş alınmadı. Yenidən cəhd edin.');
+    return;
+  }
+  const { data, error } = await client.auth.signInWithIdToken({ provider: 'apple', token: apple.identityToken, nonce });
+  if (error) { alert('Apple ilə giriş alınmadı. Yenidən cəhd edin.\n' + error.message); return; }
+  if (apple.fullName) await client.from('profiles').update({ full_name: apple.fullName }).eq('id', data.user.id).eq('full_name', '');
+  location.replace(window.nextUrl());
+}
+function addAppleButton() {
+  const google = document.getElementById('googleBtn');
+  if (!google || Capacitor.getPlatform() !== 'ios') return;
+  const button = document.createElement('button');
+  button.type = 'button'; button.id = 'appleBtn'; button.className = 'btn-social app-apple';
+  button.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 12.54c-.03-2.7 2.2-4 2.3-4.06-1.25-1.83-3.2-2.08-3.9-2.11-1.66-.17-3.24.98-4.08.98-.84 0-2.14-.96-3.52-.93-1.81.03-3.48 1.05-4.41 2.67-1.88 3.26-.48 8.09 1.35 10.74.9 1.3 1.96 2.75 3.36 2.7 1.35-.05 1.86-.87 3.49-.87s2.09.87 3.51.84c1.45-.02 2.37-1.32 3.26-2.62 1.03-1.5 1.45-2.96 1.47-3.03-.03-.01-2.82-1.08-2.83-4.31zM14.37 4.62c.74-.9 1.25-2.15 1.11-3.4-1.07.04-2.37.72-3.14 1.61-.69.8-1.29 2.07-1.13 3.29 1.2.09 2.42-.61 3.16-1.5z"/></svg> Apple ilə daxil ol';
+  button.addEventListener('click', async () => { button.disabled = true; try { await appleLogin(); } finally { button.disabled = false; } });
+  google.before(button);
+}
 
 // Google-dan qayıdış: store.dolab.app://auth?code=...
 async function handleAppUrl(url) {
@@ -178,6 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (/^(login|sell|profile|product|category|favorites|feed|swipe|auction)\.html$/.test(page)) document.body.classList.add('app-tool');
   document.querySelectorAll('.faq-q').forEach(q => { if (/VIP/.test(q.textContent)) q.classList.add('app-vip'); });
   if (!Capacitor.isNativePlatform()) return;
+  addAppleButton();
   App.addListener('appUrlOpen', ({ url }) => handleAppUrl(url));
   App.getLaunchUrl().then(launch => handleAppUrl(launch && launch.url));
   App.addListener('backButton', ({ canGoBack }) => {
