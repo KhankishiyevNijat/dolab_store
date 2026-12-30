@@ -273,6 +273,7 @@
       <div class="footer-col">
         <h4>Satıcılar</h4>
         <a href="howtosell.html">Necə satmalı</a>
+        <a href="paltar-satmaq.html">Harada satmalı</a>
         <a href="tariflər.html">Tariflər</a>
         <a href="catdirilma.html">Çatdırılma</a>
         <a href="odenis.html">Ödəniş</a>
@@ -333,7 +334,7 @@ async function loadProduct() {
   }
 
   currentProduct = product;
-  document.title = product.title + ' — Dolab.az';
+  document.title = `${product.title} — ${product.price} AZN | Dolab`;
 
   const isOwner = currentUser && currentUser.id === product.seller_id;
   const discount = discountPercent(product);
