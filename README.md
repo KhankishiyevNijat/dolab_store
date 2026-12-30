@@ -12,6 +12,7 @@ brauzerdə birbaşa işləyən HTML/CSS/JS fayllarıdır.
 - ❤️ Sevimlilər (favorites)
 - 💬 Alıcı–satıcı mesajlaşması + qiymət təklifləri (offers)
 - 👑 VIP elanlar (gündə ₼5, admin təsdiqi ilə; `vip_requests` cədvəli)
+- 🎁 Dostunu dəvət et: 3 dost ən azı 1 elan yerləşdirəndə 3 gün pulsuz VIP (`referrals` cədvəli, `my_invites()`, `use_free_vip()`)
 - 🔨 Auksiyonlar (vaxtlı və təklifli) — hələ aktiv deyil, menyuda gizlədilib
 - 📱 Kəşf et rejimi (sürüşdürərək seçim)
 - 📝 Bloq (admin təsdiqi ilə)

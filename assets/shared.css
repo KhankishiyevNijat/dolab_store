@@ -765,7 +765,27 @@ a:focus-visible, button:focus-visible, [role=button]:focus-visible {
 .vip-fields select, .vip-fields input { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 14px; color: var(--navy); background: var(--white); border: 1.5px solid var(--border); border-radius: 9px; padding: 11px 12px; }
 .vip-fields select:focus, .vip-fields input:focus { outline: none; border-color: var(--olive); }
 .vip-fields p { grid-column: 1 / -1; font-size: 13px; line-height: 1.6; color: var(--muted); }
+
+/* ── DOSTUNU DƏVƏT ET ── */
+.invite-link { display: block; font-size: 13px; line-height: 1.5; color: var(--olive); text-decoration: underline; text-underline-offset: 3px; }
+.invite-link[hidden], .invite-box[hidden] { display: none; }
+.form-section > .invite-link { margin-top: 14px; }
+.invite-box { background: #fdf8ea; border: 1px solid #ecd9a0; border-radius: 16px; padding: 22px 24px; margin-bottom: 24px; display: grid; gap: 14px; color: var(--navy); font-size: 14px; line-height: 1.6; }
+.invite-box h2 { font-family: inherit; letter-spacing: normal; font-size: 18px; font-weight: 600; line-height: 1.35; }
+.invite-steps { display: flex; align-items: center; gap: 8px; }
+.invite-steps span { width: 34px; height: 34px; border-radius: 50%; border: 2px dashed #d8c078; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #7a6520; }
+.invite-steps span.on { background: var(--olive); border: 2px solid var(--olive); color: var(--white); }
+.invite-steps strong { margin-left: 6px; font-weight: 600; }
+.invite-won { background: var(--white); border-radius: 10px; padding: 12px 14px; }
+.invite-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.invite-friends { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.invite-friends li { background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 13px; overflow-wrap: anywhere; }
+.invite-friends li.on { border-color: var(--olive); color: var(--olive); font-weight: 500; }
+.invite-hint { font-size: 13px; color: var(--muted); }
+
 @media (max-width: 768px) {
+  .invite-box { padding: 18px 16px; margin-bottom: 16px; }
+  .invite-actions button { flex: 1 1 100%; }
   .vip-fields { grid-template-columns: 1fr; }
   .vip-fields select, .vip-fields input { font-size: 16px; }
 }

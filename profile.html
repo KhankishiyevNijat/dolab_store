@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261228"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261230"/>
   <style>
     .profile-header { background:var(--white); border-bottom:1px solid var(--border); padding:40px 2rem 32px; }
     .profile-header-inner { max-width:1160px; margin:0 auto; display:flex; align-items:flex-start; gap:28px; flex-wrap:wrap; }
@@ -203,6 +203,7 @@
 
 <div class="profile-content">
   <div class="tab-content active" id="tab-listings">
+    <section class="invite-box" id="inviteBox" hidden></section>
     <div class="grid" id="listingsGrid">
       <div style="color:var(--muted);padding:32px;grid-column:1/-1;text-align:center;">Yüklənir...</div>
     </div>
@@ -298,8 +299,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261228"></script>
-<script src="assets/site.js?v=20261228"></script>
+<script src="assets/supabase-client.js?v=20261230"></script>
+<script src="assets/site.js?v=20261230"></script>
 <script>
 const profileIdParam = new URLSearchParams(window.location.search).get('id');
 const $ = id => document.getElementById(id);
@@ -389,12 +390,49 @@ async function loadProfile() {
     $('messagesTab').style.display = 'block';
     fillEditForm(profile);
     loadMessages();
+    loadInvites();
     if (location.hash === '#messages') $('messagesTab').click();
   }
 
   loadListings();
   loadSold();
   loadReviews(profileId);
+}
+
+// ── Dostunu dəvət et (yalnız öz profilində)
+async function loadInvites() {
+  const v = await getInvites();
+  if (!v) return;
+  const step = v.free ? v.need : v.listed % v.need;
+  const waiting = v.friends.filter(f => !f.listed).length;
+  $('inviteBox').innerHTML = `
+    <h2>🎁 ${v.need} dost dəvət edin, 1 pulsuz VIP elan qazanın</h2>
+    <p>Dostlarınız sizin linklə qeydiyyatdan keçsin və hər biri ən azı 1 elan yerləşdirsin. Hədiyyəniz: elanınız ${v.days} gün hamıdan yuxarıda görünür.</p>
+    <div class="invite-steps" role="img" aria-label="${step} / ${v.need}">${
+      Array.from({ length: v.need }, (_, i) => `<span class="${i < step ? 'on' : ''}">${i < step ? '✓' : i + 1}</span>`).join('')}
+      <strong>${v.free ? 'Hazırdır!' : `${step} / ${v.need} dost`}</strong></div>
+    ${v.free ? `<p class="invite-won">👑 <strong>${v.free} pulsuz VIP hüququnuz var!</strong> Aşağıdan elanınızı açın və “Pulsuz VIP et” düyməsinə basın.</p>` : ''}
+    <div class="invite-actions">
+      <button type="button" class="btn-save" onclick="shareInvite('${jsString(v.code)}')">Dəvət linkini paylaş</button>
+      <button type="button" class="btn-msg" onclick="copyInvite(this, '${jsString(v.code)}')">Linki kopyala</button>
+    </div>
+    ${v.friends.length ? `<ul class="invite-friends">${v.friends.map(f =>
+      `<li class="${f.listed ? 'on' : ''}">${f.listed ? '✓' : '⏳'} ${escapeHtml(f.name || 'İstifadəçi')}</li>`).join('')}</ul>` : ''}
+    ${waiting ? `<p class="invite-hint">⏳ — qeydiyyatdan keçib, amma hələ elanı yoxdur. Ona xatırladın!</p>` : ''}`;
+  $('inviteBox').hidden = false;
+  if (location.hash === '#invite') $('inviteBox').scrollIntoView({ block: 'center' });
+}
+
+async function shareInvite(code) {
+  const text = 'Geyinmədiyin paltarları Dolab-da pulsuz sat 👗 Mənim linkimlə qeydiyyatdan keç:';
+  if (!navigator.share) { await copyText(inviteUrl(code)); alert('Link kopyalandı. Dostunuza göndərin.'); return; }
+  try { await navigator.share({ text, url: inviteUrl(code) }); } catch (e) { /* istifadəçi pəncərəni bağladı */ }
+}
+
+async function copyInvite(btn, code) {
+  await copyText(inviteUrl(code));
+  btn.textContent = 'Kopyalandı ✓';
+  setTimeout(() => { btn.textContent = 'Linki kopyala'; }, 2000);
 }
 
 async function loadListings() {

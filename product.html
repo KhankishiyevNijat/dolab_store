@@ -8,14 +8,16 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261228"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261230"/>
   <style>
     .breadcrumb { flex-wrap:wrap; max-width:1224px; margin:0 auto; padding:18px 2rem 0; display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
     .breadcrumb a { color:var(--muted); text-decoration:none; } .breadcrumb a:hover { color:var(--olive); }
     .product-page { max-width:1224px; margin:0 auto; padding:28px 2rem 64px; display:grid; grid-template-columns:minmax(0,1fr) 420px; gap:48px; align-items:start; }
     .gallery { display:flex; flex-direction:column; gap:12px; position:sticky; top:84px; }
     .gallery-main { width:100%; aspect-ratio:3/4; border-radius:16px; border:1px solid var(--border); overflow:hidden; position:relative; background:var(--cream2); display:flex; align-items:center; justify-content:center; font-size:80px; }
-    .gallery-main img { width:100%; height:100%; object-fit:cover; object-position:top; }
+    /* Şəkil tam görünür (heç yeri kəsilmir); boş qalan yeri onun bulanıq surəti doldurur */
+    .gallery-main img { width:100%; height:100%; object-fit:contain; position:relative; }
+    .gallery-main .gallery-blur { position:absolute; inset:0; object-fit:cover; filter:blur(22px); transform:scale(1.15); opacity:0.55; }
     .gallery-fav { position:absolute; top:16px; right:16px; width:40px; height:40px; border-radius:50%; background:white; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer; z-index:2; }
     .gallery-thumbs { display:flex; gap:10px; overflow-x:auto; }
     .thumb { width:72px; height:90px; border-radius:10px; border:1.5px solid var(--border); overflow:hidden; cursor:pointer; flex-shrink:0; transition:border-color 0.18s; }
@@ -64,6 +66,8 @@
     .btn-vip { font-family:inherit; font-size:14px; font-weight:600; color:var(--navy); background:#f0c95a; border:none; border-radius:10px; padding:12px; cursor:pointer; }
     .btn-vip:hover { background:#e8bd43; }
     .btn-vip:disabled { opacity:0.6; }
+    .btn-gift { background:var(--olive); color:var(--white); }
+    .btn-gift:hover { background:var(--olive-dark); }
     .btn-edit { flex:1; font-family:inherit; font-size:14px; font-weight:400; color:var(--navy); background:transparent; border:1.5px solid var(--border); border-radius:10px; padding:12px; cursor:pointer; transition:border-color 0.18s; }
     .btn-edit:hover { border-color:var(--navy); }
     .btn-delete { flex:1; font-family:inherit; font-size:14px; font-weight:400; color:#c93f3f; background:transparent; border:1.5px solid rgba(217,79,79,0.3); border-radius:10px; padding:12px; cursor:pointer; transition:all 0.18s; }
@@ -107,7 +111,7 @@
       .breadcrumb { padding: 10px 12px 0; font-size: 12px; }
       .product-page { grid-template-columns: minmax(0,1fr); padding: 14px 12px 80px; gap: 20px; }
       .gallery { position: static; }
-      .gallery-main { aspect-ratio: 1/1; border-radius: 10px; }
+      .gallery-main { border-radius: 10px; }
       .product-title { font-size: 20px; }
       .product-price { font-size: 22px; }
       .product-price-old { font-size: 14px; }
@@ -292,8 +296,8 @@
   <a href="profile.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</a>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261228"></script>
-<script src="assets/site.js?v=20261228"></script>
+<script src="assets/supabase-client.js?v=20261230"></script>
+<script src="assets/site.js?v=20261230"></script>
 <script>
 const productId = new URLSearchParams(window.location.search).get('id');
 
@@ -342,7 +346,7 @@ async function loadProduct() {
   // Build images
   const images = product.images && product.images.length > 0 ? product.images : [];
   const mainImgHtml = images.length > 0
-    ? `<img id="mainImg" src="${safeUrl(getProductImageUrl(images[0]))}" alt="${escapeHtml(product.title)}">`
+    ? `<img class="gallery-blur" id="blurImg" src="${safeUrl(getProductImageUrl(images[0]))}" alt="" aria-hidden="true"><img id="mainImg" src="${safeUrl(getProductImageUrl(images[0]))}" alt="${escapeHtml(product.title)}">`
     : `<span>👗</span>`;
 
   const thumbsHtml = images.map((img, i) => `
@@ -470,17 +474,33 @@ async function loadSellerInstagram(sellerId) {
 
 // ── VIP (yalnız elanın sahibinə görünür)
 async function loadVipBox() {
-  const { data, error } = await db.from('vip_requests').select('days,amount')
-    .eq('product_id', productId).eq('status', 'pending').limit(1);
+  const [{ data, error }, invites] = await Promise.all([
+    db.from('vip_requests').select('days,amount').eq('product_id', productId).eq('status', 'pending').limit(1),
+    getInvites()
+  ]);
   if (error) return;
   const until = currentProduct.vip_until;
   const active = until ? `<p>👑 <strong>Elanınız VIP-dir</strong> — ${formatDate(until)}, saat ${formatTime(until)}-dək.</p>` : '';
   const box = document.getElementById('vipBox');
   box.hidden = false;
+  const gift = !invites ? '' : invites.free
+    ? `<button type="button" class="btn-vip btn-gift" onclick="useFreeVip(this)">🎁 Pulsuz VIP et — ${escapeHtml(invites.days)} gün</button>`
+    : `<a class="invite-link" href="profile.html#invite">${escapeHtml(INVITE_LINK_TEXT(invites))}</a>`;
   box.innerHTML = active + (data.length
     ? `<p>⏳ <strong>VIP sorğunuz göndərilib</strong> (${escapeHtml(data[0].days)} gün — ${formatPrice(data[0].amount)}). Ödəniş üçün sizinlə əlaqə saxlayacağıq.</p>`
     : `${active ? '' : '<p>👑 <strong>Elanı VIP et</strong> — ana səhifədə və öz kateqoriyasında ən üstdə görünsün.</p>'}
-       <button type="button" class="btn-vip" onclick="openVipForm(this)">${active ? 'Müddəti uzat' : 'VIP et'} — gündə ${formatPrice(VIP_DAY_PRICE)}</button>`);
+       <button type="button" class="btn-vip" onclick="openVipForm(this)">${active ? 'Müddəti uzat' : 'VIP et'} — gündə ${formatPrice(VIP_DAY_PRICE)}</button>`) + gift;
+}
+
+// ── Dəvətlə qazanılan hədiyyə: ödənişsiz, dərhal VIP olur
+async function useFreeVip(btn) {
+  if (!confirm('Pulsuz VIP hüququnuzu bu elana işlədək? Elan dərhal VIP olacaq.')) return;
+  btn.disabled = true;
+  const { error } = await db.rpc('use_free_vip', { product: String(productId) });
+  if (error) { alert('Alınmadı: ' + error.message); btn.disabled = false; return; }
+  const { data } = await db.from('products_with_seller').select('vip_until').eq('id', productId).maybeSingle();
+  if (data) currentProduct.vip_until = data.vip_until;
+  loadVipBox();
 }
 
 function openVipForm(btn) {
@@ -510,7 +530,7 @@ async function loadSimilar(categoryId, excludeId) {
 }
 
 function switchImg(thumb) {
-  document.getElementById('mainImg').src = thumb.querySelector('img').dataset.full;
+  document.getElementById('mainImg').src = document.getElementById('blurImg').src = thumb.querySelector('img').dataset.full;
   document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
   thumb.classList.add('active');
 }

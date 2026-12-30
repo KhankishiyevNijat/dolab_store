@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261228"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261230"/>
   <style>
     .page-hero { background:var(--cream2); border-bottom:1px solid var(--border); padding:52px 2rem 40px; }
     .page-hero-inner { max-width:720px; margin:0 auto; }
@@ -140,6 +140,7 @@
       <div class="plan-feature"><span class="check">✓</span> Öz kateqoriyasında ilk sıralarda çıxır</div>
       <div class="plan-feature"><span class="check">✓</span> Elanda 👑 VIP nişanı</div>
       <div class="plan-feature"><span class="check">✓</span> Ən son VIP olan elan ən qabaqda durur</div>
+      <div class="plan-feature"><span class="check">🎁</span> 3 dost dəvət edin, 3 günü pulsuz qazanın</div>
       <div class="plan-cta">
         <button class="btn-plan-featured" onclick="location.href='sell.html'">VIP elan yerləşdir</button>
       </div>
@@ -158,6 +159,10 @@
     <div class="faq-item">
       <button class="faq-q" onclick="toggleFaq(this)">Elanımı necə VIP edə bilərəm? <span>＋</span></button>
       <div class="faq-a">Elan yerləşdirərkən “Elanımı VIP et” seçin və ya artıq yerləşdirdiyiniz elanın səhifəsində “VIP et” düyməsinə basın. Ödəniş üçün sizinlə əlaqə saxlayacağıq, ödənişdən sonra elan VIP olur və müddət həmin andan başlayır.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Pulsuz VIP necə qazanılır? <span>＋</span></button>
+      <div class="faq-a">Profilinizdəki dəvət linkini dostlarınıza göndərin. 3 dostunuz həmin linklə qeydiyyatdan keçib hər biri ən azı 1 elan yerləşdirəndə, sizə 1 pulsuz VIP elan (3 gün) verilir. Onu istədiyiniz elanda işlədə bilərsiniz. Hər növbəti 3 dost üçün yenisini qazanırsınız.</div>
     </div>
     <div class="faq-item">
       <button class="faq-q" onclick="toggleFaq(this)">Neçə elan yerləşdirə bilərəm? <span>＋</span></button>
@@ -215,8 +220,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261228"></script>
-<script src="assets/site.js?v=20261228"></script>
+<script src="assets/supabase-client.js?v=20261230"></script>
+<script src="assets/site.js?v=20261230"></script>
 <script>
 updateNavAuth();
 function toggleFaq(btn) {

@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261228"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261230"/>
   <style>
     nav { justify-content:space-between; }
     .nav-back { font-family:inherit; font-size:14px; font-weight:400; color:var(--muted); text-decoration:none; display:flex; align-items:center; gap:6px; transition:color 0.15s; }
@@ -44,6 +44,8 @@
     .alert { padding:12px 16px; border-radius:10px; font-size:14px; margin-bottom:16px; display:none; }
     .alert-error { background:#fff0f0; color:#c93f3f; border:1px solid rgba(217,79,79,0.2); }
     .alert-success { background:#f0faf0; color:var(--olive); border:1px solid rgba(107,124,74,0.2); }
+    .invite-note { background:#eef2e4; border:1px solid #cfdab8; border-radius:10px; padding:14px 16px; font-size:14px; line-height:1.55; color:var(--navy); margin-bottom:18px; }
+    .invite-note[hidden] { display:none; }
     .pending-notice { background:var(--cream2); border:1px solid var(--border); border-radius:10px; padding:16px; font-size:14px; color:var(--muted); margin-top:16px; text-align:center; display:none; }
     @media (max-width: 768px) {
       .auth-page { padding:20px 12px 40px; align-items:flex-start; }
@@ -103,6 +105,11 @@
 
     <!-- REGISTER -->
     <form id="registerForm" style="display:none;" onsubmit="event.preventDefault();doRegister()">
+      <p class="invite-note" id="inviteNote" hidden>🎁 <strong>Dostunuz sizi Dolab-a dəvət edib!</strong> Qeydiyyatdan keçin və ilk elanınızı pulsuz yerləşdirin.</p>
+      <div id="inviteGoogle" hidden>
+        <button type="button" class="btn-social" onclick="doGoogleLogin()">Google ilə davam et</button>
+        <div class="divider-text">və ya</div>
+      </div>
       <div class="form-row">
         <div class="form-group">
           <label class="form-label" for="regFirstName">Ad</label>
@@ -164,8 +171,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261228"></script>
-<script src="assets/site.js?v=20261228"></script>
+<script src="assets/supabase-client.js?v=20261230"></script>
+<script src="assets/site.js?v=20261230"></script>
 <script>
 const $ = id => document.getElementById(id);
 const FORMS = ['loginForm', 'registerForm', 'resetForm'];
@@ -265,7 +272,7 @@ async function doRegister() {
     const { data, error } = await db.auth.signUp({
       email,
       password,
-      options: { data: { full_name, phone }, emailRedirectTo: location.origin + '/login.html' }
+      options: { data: { full_name, phone, ...(savedInvite() && { ref: savedInvite() }) }, emailRedirectTo: location.origin + '/login.html' }
     });
     if (error) { showError(authError(error)); return; }
     // Artıq mövcud e-poçt üçün Supabase xəta yox, boş identities qaytarır
@@ -340,7 +347,12 @@ db.auth.onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY' && !recov
     return;
   }
   const user = await getCurrentUser();
-  if (user && !recoveryMode) location.replace(nextUrl());
+  if (recoveryMode) return;
+  if (user) { location.replace(nextUrl()); return; }
+  if (savedInvite()) {
+    $('inviteNote').hidden = $('inviteGoogle').hidden = false;
+    if (new URLSearchParams(location.search).has('ref')) showRegister();
+  }
 })();
 </script>
 </body>
