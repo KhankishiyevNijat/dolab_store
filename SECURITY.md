@@ -1,4 +1,4 @@
-# Təhlükəsizlik qeydləri — Dolab.az
+# Təhlükəsizlik qeydləri — Dolab.store
 
 Bu sənəd tətbiqin təhlükəsizlik modelini və əməl olunmalı qaydaları izah edir.
 
