@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
-  <title>Kateqoriya — Dolab.az</title>
+  <title>İkinci əl və yeni geyimlər — bütün elanlar | Dolab</title>
   <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
@@ -241,6 +241,7 @@
       <div class="footer-col">
         <h4>Satıcılar</h4>
         <a href="howtosell.html">Necə satmalı</a>
+        <a href="paltar-satmaq.html">Harada satmalı</a>
         <a href="tariflər.html">Tariflər</a>
         <a href="catdirilma.html">Çatdırılma</a>
         <a href="odenis.html">Ödəniş</a>
@@ -283,6 +284,7 @@ const GRID_SKELETON = '<div class="skeleton"></div>'.repeat(6);
 let categories = [];
 let shown = [];      // ekranda olan məhsullar
 let offset = 0;      // növbəti səhifənin başlanğıcı
+let headingReady = false;
 let requestId = 0;   // köhnə (gecikmiş) cavabları atmaq üçün
 
 $('searchInput').value = params.get('q') || '';
@@ -295,7 +297,9 @@ function updateHeading() {
   const q = $('searchInput').value.trim();
   const title = q ? `"${q}"` : cats.length ? cats.map(categoryLabel).join(', ') : 'Bütün məhsullar';
   $('resultsTitle').textContent = title;
-  document.title = title + ' — Dolab.az';
+  // İlk açılışda worker.js-in verdiyi ətraflı başlıq qalır
+  if (headingReady) document.title = title + ' | Dolab';
+  headingReady = true;
   const tab = cats.length === 1 ? cats[0] : cats.length ? null : '';
   document.querySelectorAll('.cat-item').forEach(el => el.classList.toggle('active', el.dataset.cat === tab));
 

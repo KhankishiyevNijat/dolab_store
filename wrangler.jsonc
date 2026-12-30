@@ -1,12 +1,16 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "dolabstore",
+  "main": "worker.js",
   "compatibility_date": "2026-05-29",
   "observability": {
     "enabled": true
   },
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "binding": "ASSETS",
+    // Yalnız bu ünvanlar worker.js-dən keçir, qalan hər şey birbaşa statik fayldır
+    "run_worker_first": ["/product", "/category", "/sitemap.xml"]
   },
   "compatibility_flags": [
     "nodejs_compat"
