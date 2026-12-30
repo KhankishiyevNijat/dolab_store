@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261228"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261230"/>
   <style>
     .nav-title { font-family:inherit; font-weight:600; font-size:17px; color:var(--navy); }
     .btn-cancel { font-family:inherit; font-size:14px; font-weight:400; color:var(--muted); background:none; border:1.5px solid var(--border); border-radius:8px; padding:8px 16px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; transition:border-color 0.18s; }
@@ -301,6 +301,7 @@
         <span><strong>Elanımı VIP et</strong> <span class="hint">(könüllü, 1 gün ₼5)</span><br>Elanınız ana səhifədə və öz kateqoriyasında ən üstdə görünəcək.</span>
       </label>
       <div id="vipFields" hidden></div>
+      <a class="invite-link" id="inviteHint" href="profile.html#invite" target="_blank" hidden></a>
     </div>
 
   </div>
@@ -324,8 +325,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261228"></script>
-<script src="assets/site.js?v=20261228"></script>
+<script src="assets/supabase-client.js?v=20261230"></script>
+<script src="assets/site.js?v=20261230"></script>
 <script>
 const MAX_PHOTOS = 8;
 let selectedSize = '';
@@ -357,6 +358,11 @@ async function loadCategories() {
   loadCategories();
   $('vipFields').innerHTML = vipFieldsHtml();
   prefillVipPhone();
+  getInvites().then(v => {
+    if (!v) return;
+    $('inviteHint').textContent = v.free ? '🎁 Pulsuz VIP hüququnuz var: elanı yerləşdirin, sonra onun səhifəsində "Pulsuz VIP et" basın.' : INVITE_LINK_TEXT(v);
+    $('inviteHint').hidden = false;
+  });
 
   const { data: profile, error } = await db.from('profiles').select('is_approved').eq('id', currentUser.id).maybeSingle();
   if (!error && !(profile && profile.is_approved)) {

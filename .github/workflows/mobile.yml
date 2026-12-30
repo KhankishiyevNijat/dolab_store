@@ -46,6 +46,7 @@ jobs:
       - run: npm ci
       - run: npm run sync -- ios
       - name: Yığ və simulyatorda aç
+        timeout-minutes: 20
         run: bash test/ios-smoke.sh
       - uses: actions/upload-artifact@v6
         if: always()

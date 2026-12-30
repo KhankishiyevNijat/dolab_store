@@ -8,14 +8,16 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261228"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261230"/>
   <style>
     .breadcrumb { flex-wrap:wrap; max-width:1224px; margin:0 auto; padding:18px 2rem 0; display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
     .breadcrumb a { color:var(--muted); text-decoration:none; } .breadcrumb a:hover { color:var(--olive); }
     .product-page { max-width:1224px; margin:0 auto; padding:28px 2rem 64px; display:grid; grid-template-columns:minmax(0,1fr) 420px; gap:48px; align-items:start; }
     .gallery { display:flex; flex-direction:column; gap:12px; position:sticky; top:84px; }
     .gallery-main { width:100%; aspect-ratio:3/4; border-radius:16px; border:1px solid var(--border); overflow:hidden; position:relative; background:var(--cream2); display:flex; align-items:center; justify-content:center; font-size:80px; }
-    .gallery-main img { width:100%; height:100%; object-fit:cover; object-position:top; }
+    /* Şəkil tam görünür (heç yeri kəsilmir); boş qalan yeri onun bulanıq surəti doldurur */
+    .gallery-main img { width:100%; height:100%; object-fit:contain; position:relative; }
+    .gallery-main .gallery-blur { position:absolute; inset:0; object-fit:cover; filter:blur(22px); transform:scale(1.15); opacity:0.55; }
     .gallery-fav { position:absolute; top:16px; right:16px; width:40px; height:40px; border-radius:50%; background:white; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer; z-index:2; }
     .gallery-thumbs { display:flex; gap:10px; overflow-x:auto; }
     .thumb { width:72px; height:90px; border-radius:10px; border:1.5px solid var(--border); overflow:hidden; cursor:pointer; flex-shrink:0; transition:border-color 0.18s; }
@@ -64,6 +66,8 @@
     .btn-vip { font-family:inherit; font-size:14px; font-weight:600; color:var(--navy); background:#f0c95a; border:none; border-radius:10px; padding:12px; cursor:pointer; }
     .btn-vip:hover { background:#e8bd43; }
     .btn-vip:disabled { opacity:0.6; }
+    .btn-gift { background:var(--olive); color:var(--white); }
+    .btn-gift:hover { background:var(--olive-dark); }
     .btn-edit { flex:1; font-family:inherit; font-size:14px; font-weight:400; color:var(--navy); background:transparent; border:1.5px solid var(--border); border-radius:10px; padding:12px; cursor:pointer; transition:border-color 0.18s; }
     .btn-edit:hover { border-color:var(--navy); }
     .btn-delete { flex:1; font-family:inherit; font-size:14px; font-weight:400; color:#c93f3f; background:transparent; border:1.5px solid rgba(217,79,79,0.3); border-radius:10px; padding:12px; cursor:pointer; transition:all 0.18s; }
@@ -107,7 +111,7 @@
       .breadcrumb { padding: 10px 12px 0; font-size: 12px; }
       .product-page { grid-template-columns: minmax(0,1fr); padding: 14px 12px 80px; gap: 20px; }
       .gallery { position: static; }
-      .gallery-main { aspect-ratio: 1/1; border-radius: 10px; }
+      .gallery-main { border-radius: 10px; }
       .product-title { font-size: 20px; }
       .product-price { font-size: 22px; }
       .product-price-old { font-size: 14px; }
@@ -254,6 +258,10 @@
       <div class="footer-logo">
         <img src="assets/logo.png" alt="Dolab.az">
         <p>Azərbaycanda ikinci əl moda platforması. Komissiya yoxdur.</p>
+        <div class="footer-social">
+          <a href="https://www.instagram.com/dolabstoreaz" target="_blank" rel="noopener" aria-label="Dolab Instagram-da" title="Dolab Instagram-da"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg></a>
+          <a href="https://www.tiktok.com/@dolabstoreaz" target="_blank" rel="noopener" aria-label="Dolab TikTok-da" title="Dolab TikTok-da"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+        </div>
       </div>
       <div class="footer-col">
         <h4>Kəşf et</h4>
@@ -292,8 +300,8 @@
   <a href="profile.html" class="bnav-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</a>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261228"></script>
-<script src="assets/site.js?v=20261228"></script>
+<script src="assets/supabase-client.js?v=20261230"></script>
+<script src="assets/site.js?v=20261230"></script>
 <script>
 const productId = new URLSearchParams(window.location.search).get('id');
 
@@ -342,7 +350,7 @@ async function loadProduct() {
   // Build images
   const images = product.images && product.images.length > 0 ? product.images : [];
   const mainImgHtml = images.length > 0
-    ? `<img id="mainImg" src="${safeUrl(getProductImageUrl(images[0]))}" alt="${escapeHtml(product.title)}">`
+    ? `<img class="gallery-blur" id="blurImg" src="${safeUrl(getProductImageUrl(images[0]))}" alt="" aria-hidden="true"><img id="mainImg" src="${safeUrl(getProductImageUrl(images[0]))}" alt="${escapeHtml(product.title)}">`
     : `<span>👗</span>`;
 
   const thumbsHtml = images.map((img, i) => `
@@ -470,17 +478,33 @@ async function loadSellerInstagram(sellerId) {
 
 // ── VIP (yalnız elanın sahibinə görünür)
 async function loadVipBox() {
-  const { data, error } = await db.from('vip_requests').select('days,amount')
-    .eq('product_id', productId).eq('status', 'pending').limit(1);
+  const [{ data, error }, invites] = await Promise.all([
+    db.from('vip_requests').select('days,amount').eq('product_id', productId).eq('status', 'pending').limit(1),
+    getInvites()
+  ]);
   if (error) return;
   const until = currentProduct.vip_until;
   const active = until ? `<p>👑 <strong>Elanınız VIP-dir</strong> — ${formatDate(until)}, saat ${formatTime(until)}-dək.</p>` : '';
   const box = document.getElementById('vipBox');
   box.hidden = false;
+  const gift = !invites ? '' : invites.free
+    ? `<button type="button" class="btn-vip btn-gift" onclick="useFreeVip(this)">🎁 Pulsuz VIP et — ${escapeHtml(invites.days)} gün</button>`
+    : `<a class="invite-link" href="profile.html#invite">${escapeHtml(INVITE_LINK_TEXT(invites))}</a>`;
   box.innerHTML = active + (data.length
     ? `<p>⏳ <strong>VIP sorğunuz göndərilib</strong> (${escapeHtml(data[0].days)} gün — ${formatPrice(data[0].amount)}). Ödəniş üçün sizinlə əlaqə saxlayacağıq.</p>`
     : `${active ? '' : '<p>👑 <strong>Elanı VIP et</strong> — ana səhifədə və öz kateqoriyasında ən üstdə görünsün.</p>'}
-       <button type="button" class="btn-vip" onclick="openVipForm(this)">${active ? 'Müddəti uzat' : 'VIP et'} — gündə ${formatPrice(VIP_DAY_PRICE)}</button>`);
+       <button type="button" class="btn-vip" onclick="openVipForm(this)">${active ? 'Müddəti uzat' : 'VIP et'} — gündə ${formatPrice(VIP_DAY_PRICE)}</button>`) + gift;
+}
+
+// ── Dəvətlə qazanılan hədiyyə: ödənişsiz, dərhal VIP olur
+async function useFreeVip(btn) {
+  if (!confirm('Pulsuz VIP hüququnuzu bu elana işlədək? Elan dərhal VIP olacaq.')) return;
+  btn.disabled = true;
+  const { error } = await db.rpc('use_free_vip', { product: String(productId) });
+  if (error) { alert('Alınmadı: ' + error.message); btn.disabled = false; return; }
+  const { data } = await db.from('products_with_seller').select('vip_until').eq('id', productId).maybeSingle();
+  if (data) currentProduct.vip_until = data.vip_until;
+  loadVipBox();
 }
 
 function openVipForm(btn) {
@@ -510,7 +534,7 @@ async function loadSimilar(categoryId, excludeId) {
 }
 
 function switchImg(thumb) {
-  document.getElementById('mainImg').src = thumb.querySelector('img').dataset.full;
+  document.getElementById('mainImg').src = document.getElementById('blurImg').src = thumb.querySelector('img').dataset.full;
   document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
   thumb.classList.add('active');
 }

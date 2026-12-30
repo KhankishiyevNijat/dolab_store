@@ -70,8 +70,29 @@ async function updateNavAuth() {
   applyNavAuth(session && session.user);
 }
 
+// ── Dəvət linki (login?ref=kod): kod qeydiyyata qədər brauzerdə saxlanılır
+const INVITE_KEY = 'dolab-invite';
+function savedInvite() {
+  try { return localStorage.getItem(INVITE_KEY) || ''; } catch (e) { return ''; }
+}
+(() => {
+  const ref = (new URLSearchParams(location.search).get('ref') || '').toLowerCase();
+  if (/^[0-9a-f]{8}$/.test(ref)) try { localStorage.setItem(INVITE_KEY, ref); } catch (e) { /* yaddaş bağlıdır */ }
+})();
+// İlk girişdə dəvət bazaya yazılır (köhnə hesabı baza özü saymır)
+async function claimInvite() {
+  const code = savedInvite();
+  if (!code) return;
+  const { error } = await db.rpc('claim_invite', { code });
+  if (!error) localStorage.removeItem(INVITE_KEY);
+}
+
 // ── Auth state dinlə
-db.auth.onAuthStateChange((event, session) => applyNavAuth(session && session.user));
+db.auth.onAuthStateChange((event, session) => {
+  applyNavAuth(session && session.user);
+  // Bu funksiyanın içindən birbaşa sorğu göndərmək Supabase-i kilidləyir
+  if (session && savedInvite()) setTimeout(claimInvite, 0);
+});
 
 // ── Məhsul şəkli URL-i al
 function getProductImageUrl(path) {
@@ -212,8 +233,40 @@ function htmlToText(html) {
   return div.textContent.replace(/\s+/g, ' ').trim();
 }
 
+// ── Şəklin qara zolaqlardan sonra qalan hissəsi: {x, y, w, h, trimmed}
+function withoutBlackBars(bitmap) {
+  const W = bitmap.width, H = bitmap.height;
+  const scale = Math.min(1, 320 / Math.max(W, H));
+  const canvas = document.createElement('canvas');
+  const w = canvas.width = Math.max(1, Math.round(W * scale));
+  const h = canvas.height = Math.max(1, Math.round(H * scale));
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  const px = ctx.getImageData(0, 0, w, h).data;
+  const black = (x, y) => { const i = (y * w + x) * 4; return Math.max(px[i], px[i + 1], px[i + 2]) <= 18; };
+
+  // Kənardan içəri ardıcıl neçə sətir (sütun) tam qaradır
+  function bar(lines, length, isBlack) {
+    let n = 0;
+    for (; n < lines; n++) {
+      let light = 0;
+      for (let i = 0; i < length; i++) if (!isBlack(n, i)) light++;
+      if (light > length * 0.015) break;
+    }
+    return n < lines * 0.03 ? 0 : n + 1; // +1: zolağın bulanıq kənarı
+  }
+  const top = bar(h, w, (n, i) => black(i, n)), bottom = bar(h, w, (n, i) => black(i, h - 1 - n));
+  const left = bar(w, h, (n, i) => black(n, i)), right = bar(w, h, (n, i) => black(w - 1 - n, i));
+  const rest = { w: w - left - right, h: h - top - bottom };
+  if (!(top + bottom + left + right) || rest.w < w * 0.25 || rest.h < h * 0.25) return { x: 0, y: 0, w: W, h: H, trimmed: false };
+  return { x: left / w * W, y: top / h * H, w: rest.w / w * W, h: rest.h / h * H, trimmed: true };
+}
+
 // ── Şəkli yükləməzdən əvvəl kiçilt (telefon şəkilləri 5-10 MB olur).
 // Oxuna bilməyən fayl üçün istifadəçiyə göstəriləcək xəta atır.
+// Kənardakı qara zolaqlar (ekran görüntülərində olur) avtomatik kəsilir.
 async function prepareImage(file, maxSide = 1600, quality = 0.85) {
   let bitmap;
   try {
@@ -221,14 +274,15 @@ async function prepareImage(file, maxSide = 1600, quality = 0.85) {
   } catch (e) {
     throw new Error(`"${file.name}" açıla bilmədi. JPG və ya PNG şəkil seçin.`);
   }
-  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const crop = withoutBlackBars(bitmap);
+  const scale = Math.min(1, maxSide / Math.max(crop.w, crop.h));
   const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.width = Math.max(1, Math.round(crop.w * scale));
+  canvas.height = Math.max(1, Math.round(crop.h * scale));
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, crop.x, crop.y, crop.w, crop.h, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
   if (!blob) throw new Error(`"${file.name}" emal edilə bilmədi.`);
@@ -472,6 +526,14 @@ async function requestVip(productId, sellerId, fields) {
   // 23505 — bu elan üçün gözləyən sorğu artıq var
   return error && error.code !== '23505' ? error.message : null;
 }
+
+// ── Dostunu dəvət et: neçə dost, neçə hədiyyə (baza hesablayır). Skript işlədilməyibsə null
+async function getInvites() {
+  const { data, error } = await db.rpc('my_invites');
+  return error || !data || !data.code ? null : data;
+}
+const inviteUrl = code => 'https://dolab.store/login?ref=' + encodeURIComponent(code);
+const INVITE_LINK_TEXT = v => `🎁 ${v.need} dost dəvət edin — ${v.days} gün pulsuz VIP qazanın`;
 
 // ── PostgREST or() filtri üçün dəyəri dırnaqla
 function pgQuote(value) {

@@ -1,0 +1,29 @@
+# iPhone tətbiqini yığıb TestFlight-a göndərir. Yalnız əl ilə işə salınır (Actions → TestFlight → Run workflow).
+# Lazım olan secrets: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (App Store Connect API açarı)
+name: TestFlight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: testflight, cancel-in-progress: false }
+defaults:
+  run:
+    working-directory: mobile
+jobs:
+  upload:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm run sync -- ios
+      - name: Yığ və göndər
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUILD: ${{ github.run_number }}
+        run: bash ios-upload.sh

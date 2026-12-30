@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261228"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261230"/>
   <style>
     body { background:#f0f0f5; }
     .admin-wrap { max-width:1224px; margin:0 auto; padding:28px 2rem 80px; }
@@ -228,6 +228,7 @@
             <button type="button" class="filter-btn" onclick="filterProducts('sold')" id="pr-sold">Satılmış</button>
             <button type="button" class="filter-btn" onclick="filterProducts('all')" id="pr-all">Hamısı</button>
             <button type="button" class="filter-btn" onclick="makeThumbs(this)" id="thumbsBtn">🖼️ Köhnə şəkilləri yüngülləşdir</button>
+            <button type="button" class="filter-btn" onclick="cutBlackBars(this)">✂️ Qara zolaqları kəs</button>
             <button type="button" class="filter-btn" onclick="checkStorage(this)" id="storageBtn">🧹 Yaddaşı təmizlə</button>
           </div>
           <p id="thumbsStatus" role="status" style="font-size:13px;color:var(--muted);margin-bottom:14px;" hidden></p>
@@ -242,8 +243,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261228"></script>
-<script src="assets/site.js?v=20261228"></script>
+<script src="assets/supabase-client.js?v=20261230"></script>
+<script src="assets/site.js?v=20261230"></script>
 <script>
 const $ = id => document.getElementById(id);
 const filters = { profiles: 'all', vips: 'pending', blogs: 'pending', products: 'active' };
@@ -398,8 +399,8 @@ function renderVips() {
       const id = jsString(v.id);
       return [
         `${escapeHtml(v.products?.title || '—')}${gone ? `<div style="font-size:12px;color:#c0392b;">${gone}</div>` : ''}<div style="font-size:12px;color:var(--muted);">${time(v.created_at)}</div>`,
-        `${escapeHtml(v.seller?.full_name || 'Adsız')}<br><a href="tel:${escapeHtml(v.phone.replace(/[^\d+]/g, ''))}" style="font-size:13px;color:var(--olive);white-space:nowrap;">📞 ${escapeHtml(v.phone)}</a>`,
-        `${escapeHtml(v.days)} gün<br><span style="color:var(--olive);">${formatPrice(v.amount)}</span>`,
+        `${escapeHtml(v.seller?.full_name || 'Adsız')}<br>${v.is_free ? '<span style="font-size:13px;color:var(--muted);">🎁 Dəvət hədiyyəsi</span>' : `<a href="tel:${escapeHtml(v.phone.replace(/[^\d+]/g, ''))}" style="font-size:13px;color:var(--olive);white-space:nowrap;">📞 ${escapeHtml(v.phone)}</a>`}`,
+        `${escapeHtml(v.days)} gün<br><span style="color:var(--olive);">${v.is_free ? 'Pulsuz' : formatPrice(v.amount)}</span>`,
         v.status === 'pending' ? chip('pending', '⏳ Gözləyir') : v.status === 'rejected' ? chip('rejected', 'Rədd edilib')
           : `${isVipActive(v) ? chip('approved', '👑 Aktiv') : chip('pending', 'Bitib')}<div style="font-size:12px;color:var(--muted);margin-top:4px;">${time(v.ends_at)}-dək</div>`,
         `<div class="row-actions">
@@ -587,6 +588,65 @@ async function makeThumbs(btn) {
   await Promise.all([worker(), worker(), worker()]);
   status.textContent = `Hazırdır: ${total} şəkildən ${made} üçün kiçik nüsxə yaradıldı` +
     (failed ? `, ${failed} alınmadı (${lastError}).` : '.');
+  btn.disabled = false;
+}
+
+// Yerləşdirilmiş elanların şəkillərindən qara zolaqları kəsir. Kəsilmiş şəkil yeni adla
+// yüklənir (köhnəsi brauzer yaddaşında qalmasın), ilkin fayl yaddaş təmizliyinədək durur.
+async function cutBlackBars(btn) {
+  if (!confirm('Aktiv elanların şəkilləri yoxlanılsın və qara zolaqlar kəsilsin?')) return;
+  const status = $('thumbsStatus');
+  btn.disabled = true;
+  status.hidden = false;
+  status.textContent = 'Şəkillər yoxlanılır...';
+  const queue = [];
+  for (let from = 0; ; from += 500) {
+    const { data, error } = await db.from('products').select('id,images').eq('is_active', true).order('id').range(from, from + 499);
+    if (error) { status.textContent = 'Elanlar oxunmadı: ' + error.message; btn.disabled = false; return; }
+    queue.push(...data.filter(p => p.images && p.images.length));
+    if (data.length < 500) break;
+  }
+
+  // Yoxlama kiçik nüsxə ilə gedir ki, internet az işlənsin
+  async function load(path) {
+    const res = await fetch(getProductImageUrl(path));
+    return res.ok ? res.blob() : null;
+  }
+  async function hasBars(blob) {
+    const bitmap = await createImageBitmap(blob);
+    const { trimmed } = withoutBlackBars(bitmap);
+    bitmap.close();
+    return trimmed;
+  }
+  const total = queue.length;
+  let done = 0, made = 0, failed = 0, lastError = '';
+  async function worker() {
+    for (let p; (p = queue.shift());) {
+      try {
+        const images = [...p.images];
+        let cut = 0;
+        for (const [i, path] of images.entries()) {
+          if (!path || path.startsWith('http')) continue;
+          const small = await load(thumbPath(path));
+          if (small && !await hasBars(small)) continue;
+          const full = await load(path);
+          if (!full) throw new Error('şəkil tapılmadı');
+          if (!await hasBars(full)) continue;
+          images[i] = await uploadProductPhoto(path.replace(/(\.[a-z0-9]+)?$/i, '_k' + Date.now()), full);
+          cut++;
+        }
+        if (cut) {
+          const { data, error } = await db.from('products').update({ images }).eq('id', p.id).select('id');
+          if (error || !data.length) throw new Error(error ? error.message : 'admin üçün icazə yoxdur');
+          made += cut;
+        }
+      } catch (e) { failed++; lastError = e.message; }
+      status.textContent = `${++done} / ${total} elan yoxlanıldı. Səhifəni bağlamayın.`;
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  status.textContent = `Hazırdır: ${total} elan yoxlanıldı, ${made} şəkildən qara zolaq kəsildi` +
+    (failed ? `, ${failed} elanda alınmadı (${lastError}).` : '.');
   btn.disabled = false;
 }
 

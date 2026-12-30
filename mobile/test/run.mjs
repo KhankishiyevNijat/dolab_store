@@ -8,24 +8,28 @@ const root = path.join(import.meta.dirname, '..'), www = path.join(root, 'www'),
 const HOST = { android: 'https://localhost' }.android;
 const bridge = fs.readFileSync(path.join(root, 'node_modules/@capacitor/android/capacitor/src/main/assets/native-bridge.js'), 'utf8');
 const M = { App: ['getLaunchUrl', 'exitApp'], Browser: ['open', 'close'], Camera: ['takePhoto', 'chooseFromGallery'], Clipboard: ['write'], Network: ['getStatus'], Preferences: ['get', 'set', 'remove'], Share: ['share'], SystemBars: [], SplashScreen: [] };
-const headers = Object.entries(M).map(([name, list]) => ({ name, methods: [{ name: 'addListener', rtype: 'callback' }, { name: 'removeListener' }, ...list.map(m => ({ name: m, rtype: 'promise' }))] }));
+const makeHeaders = list => Object.entries(list).map(([name, list]) => ({ name, methods: [{ name: 'addListener', rtype: 'callback' }, { name: 'removeListener' }, ...list.map(m => ({ name: m, rtype: 'promise' }))] }));
+const headers = makeHeaders(M), iosHeaders = makeHeaders({ ...M, AppleSignIn: ['authorize'] });
 
-function phone(headers) { // səhifənin içində işləyir
+function phone({ headers, ios }) { // səhifənin içində işləyir
   window.calls = []; window.listeners = {};
   const kv = k => 'kv:' + k;
   const reply = {
     Preferences: { get: o => ({ value: localStorage.getItem(kv(o.key)) }), set: o => { localStorage.setItem(kv(o.key), o.value); }, remove: o => { localStorage.removeItem(kv(o.key)); } },
     Network: { getStatus: () => ({ connected: true, connectionType: 'wifi' }) },
     App: { getLaunchUrl: () => ({}) },
+    AppleSignIn: { authorize: () => window.appleCancel ? { error: { message: 'x', code: 'CANCELED' } } : { identityToken: 'apple-token', fullName: 'Aysel Apple' } },
     Camera: { takePhoto: () => ({ type: 0, webPath: '/_capacitor_file_/foto.jpg' }), chooseFromGallery: o => ({ results: Array.from({ length: o.allowMultipleSelection ? 2 : 1 }, () => ({ type: 0, webPath: '/_capacitor_file_/foto.jpg' })) }) }
   };
-  window.androidBridge = { postMessage(json) {
-    const c = JSON.parse(json); if (!c.pluginId || !c.methodName) return;
+  const receive = { postMessage(json) {
+    const c = ios ? json : JSON.parse(json); if (!c.pluginId || !c.methodName) return;
     if (c.methodName === 'addListener') { (window.listeners[c.pluginId + '.' + c.options.eventName] ??= []).push(c.callbackId); return; }
     if (c.pluginId !== 'Preferences') window.calls.push([c.pluginId + '.' + c.methodName, c.options]);
     const f = (reply[c.pluginId] || {})[c.methodName], data = f ? f(c.options) : {};
-    setTimeout(() => window.Capacitor.fromNative({ callbackId: c.callbackId, pluginId: c.pluginId, methodName: c.methodName, success: true, data: data || {} }), 0);
+    const error = data && data.error;
+    setTimeout(() => window.Capacitor.fromNative({ callbackId: c.callbackId, pluginId: c.pluginId, methodName: c.methodName, success: !error, error, data: error ? undefined : data || {} }), 0);
   } };
+  if (ios) window.webkit = { messageHandlers: { bridge: receive } }; else window.androidBridge = receive;
   window.fire = (event, data) => window.listeners[event].forEach(id => window.Capacitor.fromNative({ callbackId: id, pluginId: event.split('.')[0], methodName: 'addListener', success: true, save: true, data }));
   window.Capacitor = { PluginHeaders: headers, DEBUG: false, isLoggingEnabled: false, Plugins: {} };
 }
@@ -40,7 +44,7 @@ const other = { ...profile, id: '22222222-2222-4222-8222-222222222222', full_nam
 const browser = await chromium.launch();
 let bad = 0;
 const ok = (name, cond, info = '') => { if (!cond) bad++; console.log(cond ? 'PASS' : 'FAIL', name, cond ? '' : info); };
-async function open(file, { login = false } = {}) {
+async function open(file, { login = false, ios = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'az-AZ' });
   const p = await ctx.newPage(); p.errors = []; p.requests = []; p.blocks = []; p.blocked = []; p.uploads = [];
   p.on('pageerror', e => p.errors.push(e.message)); p.on('dialog', d => { p.errors.push('dialog: ' + d.message()); p.accept ? d.accept() : d.dismiss(); });
@@ -72,7 +76,7 @@ async function open(file, { login = false } = {}) {
     }
     p.blocked.push(req.url()); return r.abort();
   });
-  await p.addInitScript(phone, headers); await p.addInitScript({ content: bridge });
+  await p.addInitScript(phone, { headers: ios ? iosHeaders : headers, ios }); await p.addInitScript({ content: bridge });
   if (login) await p.addInitScript(s => localStorage.setItem('kv:sb-xgmnwhwcselxiyfzfbtm-auth-token', JSON.stringify(s)), session);
   await p.goto(HOST + '/' + file, { waitUntil: 'load' }); await p.waitForTimeout(500);
   p.done = () => ctx.close(); p.called = n => p.evaluate(n => window.calls.filter(c => c[0] === n).map(c => c[1]), n);
@@ -103,6 +107,17 @@ const tests = {
     await p.done();
     const q = await open('login.html'); await q.evaluate(() => fire('App.appUrlOpen', { url: 'evil://auth?code=x' })); await q.evaluate(() => fire('App.appUrlOpen', { url: 'store.dolab.app://auth?error=access_denied&error_description=imtina' })); await q.waitForTimeout(300);
     ok('google: imtina aydın mesajla bildirilir', q.errors.length === 1 && q.errors[0].includes('imtina'), JSON.stringify(q.errors)); await q.done();
+  },
+  async apple() {
+    const a = await open('login.html'); ok('apple: Android-də düymə yoxdur', !await a.$('#appleBtn')); await a.done();
+    const p = await open('login.html?next=sell.html', { ios: true }); if (shots) await p.screenshot({ path: shots + '/apple.png', fullPage: true });
+    ok('apple: iPhone-da düymə görünür', await p.evaluate(() => Capacitor.getPlatform()) === 'ios' && await p.isVisible('#appleBtn'));
+    await p.evaluate(() => { window.appleCancel = true; }); await p.click('#appleBtn'); await p.waitForTimeout(200);
+    ok('apple: istifadəçi bağlayanda səhv çıxmır', !p.errors.length && await p.isEnabled('#appleBtn') && !p.requests.some(r => r.includes('id_token')), p.errors.join());
+    await p.evaluate(() => { window.appleCancel = false; }); await p.click('#appleBtn'); await p.waitForURL('**/sell.html', { timeout: 5000 }).catch(() => {});
+    const r = p.requests.find(x => x.includes('grant_type=id_token')) || '', name = p.requests.find(x => x.startsWith('PATCH') && x.includes('/profiles')) || '';
+    ok('apple: giriş tamamlanır', /"provider":"apple"/.test(r) && r.includes('apple-token') && /"nonce":"[0-9a-f]{64}"/.test(r) && p.url().endsWith('/sell.html'), r + p.url() + p.errors);
+    ok('apple: ad yalnız boş olanda yazılır', name.includes('Aysel Apple') && name.includes('full_name=eq.'), name); await p.done();
   },
   async epoct() {
     const p = await open('login.html'); p.requests.length = 0;
