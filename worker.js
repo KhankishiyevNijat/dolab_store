@@ -23,7 +23,8 @@ async function query(env, path, timeout = 2000) {
   return res.json();
 }
 
-const xml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// toWellFormed: yarımçıq emoji HTMLRewriter-i dayandırıb səhifəni boş qoyur
+const xml = s => String(s).toWellFormed().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 async function sitemap(env) {
   const urls = [...PAGES.map(p => [`${SITE}/${encodeURI(p)}`]), ...Object.keys(CATEGORIES).map(c => [categoryUrl(c)])];
@@ -45,7 +46,7 @@ async function sitemap(env) {
 }
 
 // Səhifənin <head> hissəsinə başlıq, təsvir və digər etiketləri yazır
-function withHead(page, { title, description, url, image, type = 'website', data, index = true }, status = 200) {
+async function withHead(page, { title, description, url, image, type = 'website', data, index = true }, status = 200) {
   const tags = [
     `<meta name="description" content="${xml(description)}">`,
     index ? `<link rel="canonical" href="${xml(url)}">` : '<meta name="robots" content="noindex">',
@@ -58,10 +59,13 @@ function withHead(page, { title, description, url, image, type = 'website', data
   ].join('\n');
   const headers = new Headers(page.headers);
   headers.delete('etag');
-  return new HTMLRewriter()
-    .on('title', { element(el) { el.setInnerContent(title); } })
+  headers.delete('content-length');
+  // Nəticə tam hazır olandan sonra göndərilir: xəta olsa, adi səhifə açılır
+  const html = await new HTMLRewriter()
+    .on('title', { element(el) { el.setInnerContent(title.toWellFormed()); } })
     .on('head', { element(el) { el.append(tags, { html: true }); } })
-    .transform(new Response(page.body, { status, headers }));
+    .transform(new Response(page.html)).text();
+  return new Response(html, { status, headers });
 }
 
 async function product(env, page, id) {
@@ -73,7 +77,8 @@ async function product(env, page, id) {
   const image = !path ? '' : path.startsWith('http') ? path : `${DB}/storage/v1/object/public/product-images/${path}`;
   const facts = [p.brand, p.size && 'Ölçü: ' + p.size, p.location].filter(Boolean).join(' · ');
   const text = String(p.description || '').replace(/\s+/g, ' ').trim();
-  const description = [`${p.title} — ${p.price} AZN.`, facts && facts + '.', text].filter(Boolean).join(' ').slice(0, 220);
+  const full = [`${p.title} — ${p.price} AZN.`, facts && facts + '.', text].filter(Boolean).join(' ');
+  const description = [...full].slice(0, 200).join('');
   return withHead(page, {
     title: `${p.title} — ${p.price} AZN | Dolab`, description, url: productUrl(p.id), image, type: 'product',
     data: {
@@ -108,12 +113,13 @@ export default {
     const id = url.pathname === '/product' && url.searchParams.get('id');
     if (!read || !(id || url.pathname === '/category')) return env.ASSETS.fetch(request);
     // Şərti sorğu (304) göndərilmir: səhifənin başlığı bazadan asılıdır
-    const page = await env.ASSETS.fetch(new Request(request.url));
-    if (page.status !== 200) return page;
+    const res = await env.ASSETS.fetch(new Request(request.url));
+    if (res.status !== 200) return res;
+    const page = { html: await res.text(), headers: res.headers };
     try {
-      return id ? await product(env, page, id) : category(page, url.searchParams);
+      return id ? await product(env, page, id) : await category(page, url.searchParams);
     } catch (e) {
-      return page; // baza cavab vermədi: səhifə adi qaydada açılır
+      return new Response(page.html, res); // baza cavab vermədi: səhifə adi qaydada açılır
     }
   }
 };
