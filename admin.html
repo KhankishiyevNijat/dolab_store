@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
-  <title>Admin Panel — Dolab.az</title>
+  <title>Admin Panel — Dolab.store</title>
   <meta name="robots" content="noindex"/>
   <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <meta name="theme-color" content="#1a1f36"/>
@@ -111,11 +111,11 @@
 </head>
 <body>
 
-<div class="topbar">🔐 Admin Panel — Dolab.az</div>
+<div class="topbar">🔐 Admin Panel — Dolab.store</div>
 
 <nav>
   <a class="logo-wrap" href="index.html">
-    <img src="assets/logo.png" alt="Dolab.az" width="112" height="38">
+    <img src="assets/logo.png" alt="Dolab.store" width="112" height="38">
   </a>
   <span style="font-family:inherit;font-size:17px;font-weight:600;color:var(--navy);">Admin Panel</span>
   <div class="nav-right">
@@ -470,7 +470,7 @@ async function loadContacts() {
       <div class="msg-detail" id="contact-${i}">
         <div style="white-space:pre-wrap;overflow-wrap:anywhere;">${escapeHtml(c.message)}</div>
         <div class="row-actions" style="margin-top:12px;">
-          ${c.email ? `<a class="btn-view" href="mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent('Re: ' + (c.subject || 'Dolab.az'))}">Cavab yaz</a>` : ''}
+          ${c.email ? `<a class="btn-view" href="mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent('Re: ' + (c.subject || 'Dolab.store'))}">Cavab yaz</a>` : ''}
           ${!c.is_read ? `<button class="btn-view" onclick="markContactRead('${jsString(c.id)}')">Oxundu işarələ</button>` : ''}
         </div>
       </div>

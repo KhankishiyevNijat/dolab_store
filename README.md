@@ -1,4 +1,4 @@
-# Dolab.az
+# Dolab.store
 
 İkinci əl geyim üçün marketpleys — Azərbaycan dilində statik veb tətbiqi.
 Backend kimi [Supabase](https://supabase.com) (autentifikasiya, Postgres verilənlər

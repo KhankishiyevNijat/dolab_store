@@ -1,5 +1,5 @@
 // ══════════════════════════════════════
-// DOLAB.AZ — bütün səhifələrdə ortaq interfeys davranışı
+// DOLAB.STORE — bütün səhifələrdə ortaq interfeys davranışı
 // (kataloq menyusu, axtarış, mobil alt panel). Supabase-dən asılı deyil.
 // ══════════════════════════════════════
 (function () {

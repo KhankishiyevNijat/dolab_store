@@ -1,5 +1,5 @@
 // ══════════════════════════════════════
-// DOLAB.AZ — Supabase Client
+// DOLAB.STORE — Supabase Client
 // Bütün səhifələr bu faylı import edir
 // ══════════════════════════════════════
 
