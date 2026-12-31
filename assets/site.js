@@ -3,6 +3,14 @@
 // (kataloq menyusu, axtarış, mobil alt panel). Supabase-dən asılı deyil.
 // ══════════════════════════════════════
 (function () {
+  // Yeni il bəzəyi: yalnız bayram günlərində yüklənir
+  if (Date.now() < Date.parse('2027-01-20T00:00+04:00')) {
+    document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="assets/bayram.css?v=20261231">');
+    const js = document.createElement('script');
+    js.src = 'assets/bayram.js?v=20261231';
+    document.body.append(js);
+  }
+
   const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
 
   function closeCatalog() {

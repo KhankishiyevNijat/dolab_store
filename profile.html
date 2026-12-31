@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261230"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261231"/>
   <style>
     .profile-header { background:var(--white); border-bottom:1px solid var(--border); padding:40px 2rem 32px; }
     .profile-header-inner { max-width:1160px; margin:0 auto; display:flex; align-items:flex-start; gap:28px; flex-wrap:wrap; }
@@ -205,6 +205,7 @@
 <div class="profile-content">
   <div class="tab-content active" id="tab-listings">
     <section class="invite-box" id="inviteBox" hidden></section>
+    <a class="ny-banner" id="nyBanner" href="yeni-il.html#menim" hidden></a>
     <div class="grid" id="listingsGrid">
       <div style="color:var(--muted);padding:32px;grid-column:1/-1;text-align:center;">Yüklənir...</div>
     </div>
@@ -305,8 +306,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261230"></script>
-<script src="assets/site.js?v=20261230"></script>
+<script src="assets/supabase-client.js?v=20261231"></script>
+<script src="assets/site.js?v=20261231"></script>
 <script>
 const profileIdParam = new URLSearchParams(window.location.search).get('id');
 const $ = id => document.getElementById(id);
@@ -426,6 +427,12 @@ async function loadInvites() {
       `<li class="${f.listed ? 'on' : ''}">${f.listed ? '✓' : '⏳'} ${escapeHtml(f.name || 'İstifadəçi')}</li>`).join('')}</ul>` : ''}
     ${waiting ? `<p class="invite-hint">⏳ — qeydiyyatdan keçib, amma hələ elanı yoxdur. Ona xatırladın!</p>` : ''}`;
   $('inviteBox').hidden = false;
+  if (Date.now() < Date.parse('2027-01-17T00:00+04:00')) campaign('me').then(({ data: c }) => {
+    if (!c) return;
+    $('nyBanner').innerHTML = `<span class="ny-banner-text"><strong>🎟️ ${c.tickets ? `50 ₼ püşkündə ${c.tickets} biletiniz var` : 'Eyni dostlarla 50 ₼ püşkünə də qoşulun'}</strong><span>${
+      c.entry ? 'Hər 3 dost daha 1 bilet verir.' : 'Hər 3 dost = 1 bilet. Son gün 15 yanvar.'}</span></span><span class="ny-banner-btn">Bax →</span>`;
+    $('nyBanner').hidden = false;
+  });
   if (location.hash === '#invite') $('inviteBox').scrollIntoView({ block: 'center' });
 }
 

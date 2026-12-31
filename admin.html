@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261230"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261231"/>
   <style>
     body { background:#f0f0f5; }
     .admin-wrap { max-width:1224px; margin:0 auto; padding:28px 2rem 80px; }
@@ -148,6 +148,7 @@
         <button class="admin-nav-item" data-section="contacts" onclick="showSection('contacts')">✉️ Əlaqə <span class="admin-nav-badge" hidden id="badge-contacts">0</span></button>
         <button class="admin-nav-item" data-section="messages" onclick="showSection('messages')">💬 Mesajlar</button>
         <button class="admin-nav-item" data-section="products" onclick="showSection('products')">🛍️ Məhsullar</button>
+        <button class="admin-nav-item" data-section="campaign" onclick="showSection('campaign')">🎁 Yeni il püşkü <span class="admin-nav-badge" hidden id="badge-campaign">0</span></button>
       </div>
 
       <!-- CONTENT -->
@@ -221,6 +222,17 @@
           </div>
         </div>
 
+        <!-- YENİ İL PÜŞKÜ -->
+        <div class="admin-section" id="section-campaign">
+          <h2 class="section-title">Yeni il püşkü</h2>
+          <p style="font-size:14px;line-height:1.7;color:var(--muted);margin-bottom:14px;">Hər iştirakçının səhifəsini açın: izləyirmi, postu bəyənibmi, “+” yazıbmı? Hamısı varsa, “Təsdiqlə” basın. Püşkə yalnız təsdiqlənmiş biletlər düşür. Qalibi 16 yanvar saat 20:00-da seçin.</p>
+          <div class="filter-row"><button type="button" class="filter-btn" onclick="drawCampaign(this)" id="drawBtn" disabled>🎉 Qalibi seç</button></div>
+          <p id="campaignNote" role="status" style="font-size:14px;color:var(--navy);margin-bottom:14px;" hidden></p>
+          <div class="admin-table" id="campaignTable">
+            <div class="empty-msg">Yüklənir...</div>
+          </div>
+        </div>
+
         <!-- PRODUCTS -->
         <div class="admin-section" id="section-products">
           <h2 class="section-title">Məhsullar</h2>
@@ -244,8 +256,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261230"></script>
-<script src="assets/site.js?v=20261230"></script>
+<script src="assets/supabase-client.js?v=20261231"></script>
+<script src="assets/site.js?v=20261231"></script>
 <script>
 const $ = id => document.getElementById(id);
 const filters = { profiles: 'all', vips: 'pending', blogs: 'pending', products: 'active' };
@@ -262,7 +274,7 @@ let allProfiles = [], allVips = [], allBlogs = [], allProducts = [];
   }
   $('adminContent').style.display = 'block';
   $('adminName').textContent = profile.full_name || user.email;
-  await Promise.all([loadStats(), loadProfiles(), loadVips(), loadBlogs(), loadContacts(), loadMessages(), loadProducts()]);
+  await Promise.all([loadStats(), loadProfiles(), loadVips(), loadBlogs(), loadContacts(), loadMessages(), loadProducts(), loadCampaign()]);
 })();
 
 const muted = text => `<div class="empty-msg">${text}</div>`;
@@ -743,6 +755,38 @@ async function deleteUnusedPhotos(btn) {
 }
 
 // ── NAVİQASİYA ──
+// ── YENİ İL PÜŞKÜ ──
+async function loadCampaign() {
+  const [{ data: list }, { data: info }] = await Promise.all([campaign('admin'), campaign('public')]);
+  if (!list || !info) { $('campaignTable').innerHTML = muted('Yüklənmədi. Kampaniya skripti Supabase-də işlədilməyibsə, əvvəl onu işlədin.'); return; }
+  const waiting = list.filter(p => p.tickets && !p.confirmed).length, r = info.result;
+  $('badge-campaign').textContent = waiting;
+  $('badge-campaign').hidden = !waiting || !!r;
+  $('drawBtn').disabled = !!r || Date.parse(info.now) < Date.parse(info.ends_at);
+  $('campaignNote').hidden = !r;
+  if (r) $('campaignNote').innerHTML = `🎉 Qalib: <strong>${escapeHtml(r.name)}</strong>, bilet №${r.ticket}. Nəticə <a href="yeni-il.html" target="_blank">kampaniya səhifəsində</a> hamıya görünür.`;
+  const page = p => (p.platform === 'tiktok' ? 'https://www.tiktok.com/@' : 'https://www.instagram.com/') + encodeURIComponent(p.handle);
+  $('campaignTable').innerHTML = !list.length ? muted('Hələ iştirakçı yoxdur') : table('1.2fr 1.2fr 1.8fr 0.6fr 1fr', ['İştirakçı', 'Səhifəsi', 'Dostları', 'Bilet', ''], list.map(p => [
+    `<a href="profile.html?id=${encodeURIComponent(p.id)}" target="_blank"><strong>${escapeHtml(p.name || 'Adsız')}</strong></a>`,
+    `<a href="${page(p)}" target="_blank" rel="noopener">${p.platform === 'tiktok' ? 'TikTok' : 'Instagram'}: @${escapeHtml(p.handle)}</a>`,
+    small((p.friends || []).map(f => `<a href="profile.html?id=${encodeURIComponent(f.id)}" target="_blank">${f.listed ? '✓' : '⏳'} ${escapeHtml(f.name || 'Adsız')}</a>`).join(', ') || '—'),
+    `<strong>${p.tickets}</strong>`,
+    `<div class="row-actions"><button class="${p.confirmed ? 'btn-view' : 'btn-approve'}" onclick="confirmPlayer('${jsString(p.id)}',${!p.confirmed})">${p.confirmed ? '✓ Təsdiqlənib (geri al)' : 'Təsdiqlə'}</button></div>`
+  ]));
+}
+async function confirmPlayer(player, ok) {
+  const { error } = await campaign('confirm', { player, ok });
+  if (error) alert(error);
+  loadCampaign();
+}
+async function drawCampaign(btn) {
+  if (!confirm('Qalib indi təsadüfi seçiləcək və saytda hamıya görünəcək. Bu, yalnız bir dəfə edilir. Davam edək?')) return;
+  btn.disabled = true;
+  const { error } = await campaign('draw');
+  if (error) alert(error);
+  loadCampaign();
+}
+
 function showSection(name) {
   document.querySelectorAll('.admin-section').forEach(s => s.classList.toggle('active', s.id === 'section-' + name));
   document.querySelectorAll('.admin-nav-item').forEach(b => b.classList.toggle('active', b.dataset.section === name));

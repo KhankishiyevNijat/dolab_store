@@ -6,7 +6,7 @@ const DB = 'https://xgmnwhwcselxiyfzfbtm.supabase.co';
 // supabase-client.js-dəki eyni açıq (anon) açar: yalnız hamıya açıq məlumatı oxuyur
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhnbW53aHdjc2VseGl5ZnpmYnRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1MDE4MTEsImV4cCI6MjA5MTA3NzgxMX0._C6i5SgkqdnIMPT77-fyh14tgK_I-teLVOcAgk1B5Gk';
 
-const PAGES = ['', 'category', 'paltar-satmaq', 'howtosell', 'tariflər', 'haqqimizda', 'blog', 'catdirilma', 'odenis', 'elaqe', 'privacy'];
+const PAGES = ['', 'category', 'paltar-satmaq', 'yeni-il', 'howtosell', 'tariflər', 'haqqimizda', 'blog', 'catdirilma', 'odenis', 'elaqe', 'privacy'];
 const CATEGORIES = {
   'Qadın': 'Qadın geyimləri', 'Kişi': 'Kişi geyimləri', 'Uşaq': 'Uşaq geyimləri', 'Dizayner': 'Brend geyimlər',
   'Ayaqqabı': 'Ayaqqabılar', 'İdman': 'İdman geyimləri', 'Aksessuar': 'Aksessuarlar', 'Xüsusi gün geyimi': 'Ziyafət və xüsusi gün geyimləri',

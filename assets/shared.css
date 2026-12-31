@@ -849,3 +849,18 @@ a:focus-visible, button:focus-visible, [role=button]:focus-visible {
 .report-modal .delete-agree { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 .delete-agree input { width: 20px; height: 20px; flex-shrink: 0; }
 .delete-send { background: #c93f3f; }
+
+/* Yeni il püşkü zolağı (ana səhifə, profil) */
+.ny-banner { display: flex; align-items: center; justify-content: space-between; gap: 18px; max-width: 1160px; margin: 26px auto 0; padding: 20px 26px; border-radius: 16px; background: linear-gradient(110deg, #5a0f1b, #9c1c2c); color: #fff; text-decoration: none; }
+.ny-banner[hidden] { display: none; }
+.ny-banner-text { display: grid; gap: 3px; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.88); }
+.ny-banner-text strong { font-size: 20px; line-height: 1.3; font-weight: 700; color: #ffd98a; }
+.ny-banner-btn { flex: none; background: linear-gradient(180deg, #ffe3a3, #f1b843); color: #43210a; font-size: 14px; font-weight: 700; border-radius: 10px; padding: 12px 18px; }
+.profile-main .ny-banner, .invite-box + .ny-banner { margin: 0 0 24px; }
+@media (max-width: 1200px) { .ny-banner { margin-left: 2rem; margin-right: 2rem; } }
+@media (max-width: 768px) {
+  .ny-banner { margin: 14px 12px; padding: 15px 16px; gap: 12px; }
+  .ny-banner-text { font-size: 13px; }
+  .ny-banner-text strong { font-size: 17px; }
+  .ny-banner-btn { padding: 11px 14px; }
+}
