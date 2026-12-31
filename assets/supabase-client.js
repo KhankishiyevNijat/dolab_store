@@ -532,6 +532,11 @@ async function getInvites() {
   const { data, error } = await db.rpc('my_invites');
   return error || !data || !data.code ? null : data;
 }
+// ── Yeni il püşkü (campaign_* funksiyaları). Skript işlədilməyibsə data null olur
+async function campaign(fn, args) {
+  const { data, error } = await db.rpc('campaign_' + fn, args);
+  return { data: error ? null : data, error: error && (error.code === 'P0001' ? error.message : 'Xəta baş verdi. Bir az sonra yenidən yoxlayın.') };
+}
 const inviteUrl = code => 'https://dolab.store/login?ref=' + encodeURIComponent(code);
 const INVITE_LINK_TEXT = v => `🎁 ${v.need} dost dəvət edin — ${v.days} gün pulsuz VIP qazanın`;
 

@@ -18,7 +18,7 @@
   <meta name="theme-color" content="#1a1f36"/>
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
   <link rel="icon" type="image/png" href="assets/favicon.png"/>
-  <link rel="stylesheet" href="assets/shared.css?v=20261230"/>
+  <link rel="stylesheet" href="assets/shared.css?v=20261231"/>
   <style>
     .section { max-width:1224px; margin:0 auto; padding:52px 2rem; }
 
@@ -223,6 +223,13 @@
   </div>
 </section>
 
+<!-- YENİ İL PÜŞKÜ (15 yanvara kimi) -->
+<a class="ny-banner" id="nyBanner" href="yeni-il.html" hidden>
+  <span class="ny-banner-text"><strong>🎁 Dostlarını gətir, 50 ₼ qazan</strong><span>Hər 3 dost = 1 bilet. Son gün 15 yanvar.</span></span>
+  <span class="ny-banner-btn">Qoşul →</span>
+</a>
+<script>document.getElementById('nyBanner').hidden = Date.now() > Date.parse('2027-01-17T00:00+04:00');</script>
+
 <!-- STATS -->
 <div class="stats-strip">
   <div class="stat"><div class="stat-num" id="stat-users">—</div><div class="stat-label">İstifadəçi</div></div>
@@ -323,8 +330,8 @@
 
 <!-- Supabase CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/supabase-client.js?v=20261230"></script>
-<script src="assets/site.js?v=20261230"></script>
+<script src="assets/supabase-client.js?v=20261231"></script>
+<script src="assets/site.js?v=20261231"></script>
 <script>
 // Səhifə nömrəsi linkdə saxlanır (?page=2): "geri" düyməsi və paylaşılan link işləsin
 const PAGE_SIZE = 24;
